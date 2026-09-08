@@ -1,0 +1,71 @@
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environments & Virtual Environments
+.venv/
+venv/
+env/
+.env
+ENV/
+env.bak/
+venv.bak/
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# IDE & Editor Configurations
+.vscode/
+.idea/
+*.swp
+*.swo
+.pyrefly.toml
+
+# Machine Learning Weights & Checkpoints
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.h5
+*.ckpt
+*.bin
+*.safetensors
+*.engine
+
+# Experiment Logs & Training Outputs
+runs/
+wandb/
+tensorboard/
+logs/
+checkpoints/
+*.log
+
+# Build & Package Distributions
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
