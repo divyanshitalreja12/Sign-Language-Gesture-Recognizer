@@ -1,0 +1,24 @@
+model_name: "MediaPipe_LSTM"
+representation: "Hand Landmarks 128D (63 Left + 63 Right + 2 Presence Flags)"
+temporal_model: "2-Layer LSTM"
+
+# Data parameters
+num_frames: 16
+feature_dim: 128
+num_classes: 100
+
+# Model architecture parameters
+hidden_size: 256
+num_lstm_layers: 2
+dropout: 0.3
+
+# Training parameters
+max_epochs: 20
+early_stopping_patience: 5
+batch_size: 16
+learning_rate: 0.001
+weight_decay: 0.0001
+seed: 42
+
+# Evaluation parameters
+confidence_threshold: 0.40
