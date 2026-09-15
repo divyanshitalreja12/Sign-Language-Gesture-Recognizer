@@ -1,0 +1,29 @@
+model_name: "YOLO_CNN_LSTM"
+representation: "YOLO Crop -> MobileNetV2 Feature Extraction"
+temporal_model: "2-Layer LSTM"
+
+# Spatial Detector parameters
+detector_type: "pretrained_yolo"  # Pretrained YOLO detector for hand/person crop
+crop_size: 224
+
+# Data parameters
+num_frames: 16
+image_size: 224
+num_classes: 100
+
+# Model architecture parameters
+feature_dim: 1280
+hidden_size: 256
+num_lstm_layers: 2
+dropout: 0.3
+
+# Training parameters
+max_epochs: 20
+early_stopping_patience: 5
+batch_size: 8
+learning_rate: 0.001
+weight_decay: 0.0001
+seed: 42
+
+# Evaluation parameters
+confidence_threshold: 0.40
