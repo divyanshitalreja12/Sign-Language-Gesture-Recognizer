@@ -1,0 +1,29 @@
+{
+  "raw_top1": 80.0,
+  "raw_top5": 100.0,
+  "confidence_threshold": 0.4,
+  "acceptance_rate": 46.0,
+  "rejection_rate": 54.0,
+  "accepted_top1_acc": 95.65,
+  "total_samples": 50,
+  "accepted_samples": 23,
+  "rejected_samples": 27,
+  "latency_ms": 0.89,
+  "latency_breakdown_ms": {
+    "t_decode": 0.13,
+    "t_detect": 0.0,
+    "t_extract": 0.49,
+    "t_temporal": 0.22,
+    "t_classify": 0.04
+  },
+  "best_epoch": 3,
+  "best_val_loss": 0.6893,
+  "best_val_acc": 80.0,
+  "training_time_minutes": 0.02,
+  "total_params": 4326405,
+  "trainable_params": 2102533,
+  "model_size_mb": 16.634,
+  "model_name": "MobileNetV2_LSTM",
+  "representation": "RGB Frame (224x224)",
+  "temporal_model": "2-Layer LSTM"
+}
