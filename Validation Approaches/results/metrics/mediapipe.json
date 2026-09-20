@@ -1,0 +1,29 @@
+{
+  "raw_top1": 60.0,
+  "raw_top5": 100.0,
+  "confidence_threshold": 0.4,
+  "acceptance_rate": 64.0,
+  "rejection_rate": 36.0,
+  "accepted_top1_acc": 68.75,
+  "total_samples": 50,
+  "accepted_samples": 32,
+  "rejected_samples": 18,
+  "latency_ms": 1.28,
+  "latency_breakdown_ms": {
+    "t_decode": 0.19,
+    "t_detect": 0.0,
+    "t_extract": 0.58,
+    "t_temporal": 0.45,
+    "t_classify": 0.06
+  },
+  "best_epoch": 3,
+  "best_val_loss": 1.0317,
+  "best_val_acc": 60.0,
+  "training_time_minutes": 0.01,
+  "total_params": 939653,
+  "trainable_params": 939653,
+  "model_size_mb": 3.585,
+  "model_name": "MediaPipe_LSTM",
+  "representation": "Hand Landmarks 128D (63 Left + 63 Right + 2 Presence Flags)",
+  "temporal_model": "2-Layer LSTM"
+}
