@@ -1,0 +1,5 @@
+Model Architecture,Representation,Temporal Model,WLASL Top-1 (%),WLASL Top-5 (%),Accepted Top-1 (%),Rejection Rate (%),Latency (ms),Best Epoch,Params (M),Model Size (MB),Training Time (min),Webcam Top-1 (%),Webcam Top-5 (%),Domain Gap (%)
+MobileNetV2 + LSTM (PRD Model),RGB/Landmarks,LSTM/Transformer,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0
+MobileNetV2 + Transformer,RGB/Landmarks,LSTM/Transformer,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0
+MediaPipe + LSTM,RGB/Landmarks,LSTM/Transformer,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0
+YOLO + CNN + LSTM,RGB/Landmarks,LSTM/Transformer,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0
