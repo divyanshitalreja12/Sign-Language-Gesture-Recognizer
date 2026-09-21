@@ -1,0 +1,29 @@
+{
+  "raw_top1": 60.0,
+  "raw_top5": 100.0,
+  "confidence_threshold": 0.4,
+  "acceptance_rate": 80.0,
+  "rejection_rate": 20.0,
+  "accepted_top1_acc": 75.0,
+  "total_samples": 50,
+  "accepted_samples": 40,
+  "rejected_samples": 10,
+  "latency_ms": 0.81,
+  "latency_breakdown_ms": {
+    "t_decode": 0.08,
+    "t_detect": 0.28,
+    "t_extract": 0.28,
+    "t_temporal": 0.12,
+    "t_classify": 0.04
+  },
+  "best_epoch": 3,
+  "best_val_loss": 0.7408,
+  "best_val_acc": 60.0,
+  "training_time_minutes": 0.01,
+  "total_params": 4326405,
+  "trainable_params": 2102533,
+  "model_size_mb": 16.634,
+  "model_name": "YOLO_CNN_LSTM",
+  "representation": "YOLO Crop -> MobileNetV2 Feature Extraction",
+  "temporal_model": "2-Layer LSTM"
+}
