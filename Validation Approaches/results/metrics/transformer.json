@@ -1,0 +1,29 @@
+{
+  "raw_top1": 60.0,
+  "raw_top5": 100.0,
+  "confidence_threshold": 0.4,
+  "acceptance_rate": 40.0,
+  "rejection_rate": 60.0,
+  "accepted_top1_acc": 100.0,
+  "total_samples": 50,
+  "accepted_samples": 20,
+  "rejected_samples": 30,
+  "latency_ms": 1.13,
+  "latency_breakdown_ms": {
+    "t_decode": 0.17,
+    "t_detect": 0.0,
+    "t_extract": 0.51,
+    "t_temporal": 0.4,
+    "t_classify": 0.06
+  },
+  "best_epoch": 3,
+  "best_val_loss": 0.9483,
+  "best_val_acc": 60.0,
+  "training_time_minutes": 0.01,
+  "total_params": 3607301,
+  "trainable_params": 1383429,
+  "model_size_mb": 13.989,
+  "model_name": "MobileNetV2_Transformer",
+  "representation": "RGB Frame (224x224)",
+  "temporal_model": "Lightweight Transformer Encoder"
+}
