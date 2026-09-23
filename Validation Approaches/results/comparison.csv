@@ -1,0 +1,5 @@
+Model Architecture,Representation,Temporal Model,WLASL Top-1 (%),WLASL Top-5 (%),Accepted Top-1 (%),Rejection Rate (%),Latency (ms),Best Epoch,Params (M),Model Size (MB),Training Time (min),Webcam Top-1 (%),Webcam Top-5 (%),Domain Gap (%)
+MobileNetV2 + LSTM (PRD Model),RGB Frame (224x224),2-Layer LSTM,3.03,7.58,0.0,100.0,1.24,2,4.35,16.728,0.05,0.0,0.0,3.03
+MobileNetV2 + Transformer,RGB Frame (224x224),Lightweight Transformer Encoder,0.0,7.58,0.0,100.0,1.54,2,3.63,14.082,0.04,0.0,40.0,0.0
+MediaPipe + LSTM,Hand Landmarks 128D (63 Left + 63 Right + 2 Presence Flags),2-Layer LSTM,1.52,4.55,0.0,100.0,1.38,1,0.96,3.679,0.03,20.0,20.0,0.0
+YOLO + CNN + LSTM,YOLO Crop -> MobileNetV2 Feature Extraction,2-Layer LSTM,0.0,4.55,0.0,100.0,0.99,2,4.35,16.728,0.03,0.0,0.0,0.0
