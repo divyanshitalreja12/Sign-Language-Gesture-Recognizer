@@ -1,0 +1,244 @@
+"""Training pipeline for LandmarkClassifier on MediaPipe spatial-temporal sequences."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import random
+import time
+
+import numpy as np
+import torch
+from torch import nn
+from torch.utils.data import Dataset, DataLoader
+
+from ml.landmark_model import LandmarkClassifier
+from ml.landmarks import FEATURE_DIM
+
+
+def seed_everything(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+class LandmarkDataset(Dataset):
+    def __init__(self, samples, landmark_dir="data/landmarks", augment=False):
+        self.samples = samples
+        self.landmark_dir = Path(landmark_dir)
+        self.augment = augment
+
+    def __len__(self):
+        return len(self.samples)
+
+    def _augment(self, coords):
+        # coords shape: (T=30, D=147) -> reshape to (T, 49, 3)
+        T = coords.shape[0]
+        pts = coords.reshape(T, -1, 3).copy()
+
+        # 1. Scale jitter: ±8%
+        scale = np.random.uniform(0.92, 1.08)
+        mask = np.any(pts != 0, axis=-1, keepdims=True)
+        pts = np.where(mask, pts * scale, 0.0)
+
+        # 2. Planar rotation: ±8 degrees in (x, y)
+        theta = np.radians(np.random.uniform(-8.0, 8.0))
+        cos_t, sin_t = np.cos(theta), np.sin(theta)
+        rot_mat = np.array([[cos_t, -sin_t], [sin_t, cos_t]], dtype=np.float32)
+
+        for t in range(T):
+            xy = pts[t, :, :2]
+            valid = np.any(xy != 0, axis=-1)
+            pts[t, valid, :2] = np.dot(xy[valid], rot_mat)
+
+        # 3. Subtle coordinate Gaussian noise on active points
+        noise = np.random.normal(0, 0.005, pts.shape).astype(np.float32)
+        pts = np.where(mask, pts + noise, 0.0)
+
+        return pts.reshape(T, -1).astype(np.float32)
+
+    def __getitem__(self, idx):
+        sample = self.samples[idx]
+        npy_path = self.landmark_dir / f"{sample['video_id']}.npy"
+
+        if npy_path.exists():
+            coords = np.load(npy_path, allow_pickle=False)
+        else:
+            # Fallback zero tensor if missing
+            coords = np.zeros((30, FEATURE_DIM), dtype=np.float32)
+
+        if self.augment:
+            coords = self._augment(coords)
+
+        return torch.from_numpy(coords), sample["label"]
+
+
+def train_epoch(model, loader, criterion, optimizer, device):
+    model.train()
+    total_loss, correct, total = 0.0, 0, 0
+    for x, y in loader:
+        x, y = x.to(device), y.to(device)
+        optimizer.zero_grad()
+        logits = model(x)
+        loss = criterion(logits, y)
+        loss.backward()
+        nn.utils.clip_grad_norm_(model.parameters(), max_norm=2.0)
+        optimizer.step()
+
+        total_loss += loss.item() * len(y)
+        preds = logits.argmax(dim=-1)
+        correct += (preds == y).sum().item()
+        total += len(y)
+    return total_loss / max(total, 1), correct / max(total, 1)
+
+
+@torch.no_grad()
+def evaluate(model, loader, criterion, device):
+    model.eval()
+    total_loss, correct, top5_correct, total = 0.0, 0, 0, 0
+    all_logits, all_targets = [], []
+    for x, y in loader:
+        x, y = x.to(device), y.to(device)
+        logits = model(x)
+        loss = criterion(logits, y)
+
+        total_loss += loss.item() * len(y)
+        preds = logits.argmax(dim=-1)
+        correct += (preds == y).sum().item()
+
+        # Top-5
+        top5 = logits.topk(min(5, logits.shape[-1]), dim=-1).indices
+        top5_correct += (top5 == y.unsqueeze(-1)).any(dim=-1).sum().item()
+
+        total += len(y)
+        all_logits.append(logits.cpu().numpy())
+        all_targets.append(y.cpu().numpy())
+
+    avg_loss = total_loss / max(total, 1)
+    top1 = correct / max(total, 1)
+    top5 = top5_correct / max(total, 1)
+    return avg_loss, top1, top5, np.concatenate(all_logits), np.concatenate(all_targets)
+
+
+def train_landmark_model(
+    manifest_path="reports/dataset/manifest.json",
+    landmark_dir="data/landmarks",
+    output_dir="artifacts/landmarks",
+    epochs=60,
+    batch_size=32,
+    lr=1e-3,
+    weight_decay=1e-4,
+    seed=42,
+    device="auto"
+):
+    seed_everything(seed)
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    with open(manifest_path) as f:
+        manifest = json.load(f)
+
+    samples = manifest["samples"]
+    labels = manifest["labels"]
+    num_classes = len(labels)
+
+    # Check available landmarks
+    cached_ids = {p.stem for p in Path(landmark_dir).glob("*.npy")}
+    train_samples = [s for s in samples if s["split"] == "train" and s["video_id"] in cached_ids]
+    val_samples = [s for s in samples if s["split"] == "val" and s["video_id"] in cached_ids]
+    test_samples = [s for s in samples if s["split"] == "test" and s["video_id"] in cached_ids]
+
+    print(f"Loaded samples with cached landmarks:")
+    print(f"  Train: {len(train_samples)} | Val: {len(val_samples)} | Test: {len(test_samples)}")
+
+    if not train_samples:
+        raise ValueError("No training samples found in landmark cache. Run extraction first.")
+
+    train_ds = LandmarkDataset(train_samples, landmark_dir=landmark_dir, augment=True)
+    val_ds = LandmarkDataset(val_samples, landmark_dir=landmark_dir, augment=False)
+    test_ds = LandmarkDataset(test_samples, landmark_dir=landmark_dir, augment=False)
+
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, drop_last=True)
+    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
+    test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False)
+
+    # Choose device
+    if device == "auto":
+        dev = torch.device("mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu"))
+    else:
+        dev = torch.device(device)
+    print(f"Using device: {dev}")
+
+    model = LandmarkClassifier(in_features=FEATURE_DIM, num_classes=num_classes).to(dev)
+    criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)
+
+    best_val_top1 = 0.0
+    best_checkpoint = out_dir / "best_landmark_model.pt"
+    history = []
+
+    print(f"\nBeginning Landmark Training for {epochs} epochs...")
+    start_time = time.monotonic()
+
+    for epoch in range(1, epochs + 1):
+        ep_start = time.monotonic()
+        train_loss, train_top1 = train_epoch(model, train_loader, criterion, optimizer, dev)
+        val_loss, val_top1, val_top5, _, _ = evaluate(model, val_loader, criterion, dev)
+        scheduler.step()
+
+        ep_time = time.monotonic() - ep_start
+        is_best = val_top1 > best_val_top1
+        if is_best:
+            best_val_top1 = val_top1
+            torch.save({
+                "epoch": epoch,
+                "model_state": model.state_dict(),
+                "num_classes": num_classes,
+                "labels": labels,
+                "best_val_top1": best_val_top1,
+                "val_top5": val_top5,
+            }, best_checkpoint)
+
+        history.append({
+            "epoch": epoch, "train_loss": train_loss, "train_top1": train_top1,
+            "val_loss": val_loss, "val_top1": val_top1, "val_top5": val_top5
+        })
+
+        star = " ★" if is_best else ""
+        print(f"Epoch {epoch:2d}/{epochs:2d} ({ep_time:.1f}s) | "
+              f"Train Loss: {train_loss:.4f} Acc: {train_top1*100:5.1f}% | "
+              f"Val Loss: {val_loss:.4f} Top-1: {val_top1*100:5.1f}% Top-5: {val_top5*100:5.1f}%{star}")
+
+    total_time = time.monotonic() - start_time
+    print(f"\nTraining completed in {total_time/60:.2f} min! Best Val Top-1: {best_val_top1*100:.1f}%")
+
+    # Evaluate best checkpoint on official Test split
+    if best_checkpoint.exists() and len(test_samples) > 0:
+        checkpoint = torch.load(best_checkpoint, map_location=dev)
+        model.load_state_dict(checkpoint["model_state"])
+        test_loss, test_top1, test_top5, _, _ = evaluate(model, test_loader, criterion, dev)
+        print(f"\n==========================================")
+        print(f"🏆 OFFICIAL TEST SPLIT RESULTS:")
+        print(f"   Top-1 Accuracy: {test_top1*100:.1f}%")
+        print(f"   Top-5 Accuracy: {test_top5*100:.1f}%")
+        print(f"==========================================")
+
+        report = {
+            "best_epoch": checkpoint["epoch"],
+            "best_val_top1": best_val_top1,
+            "test_top1": test_top1,
+            "test_top5": test_top5,
+            "training_time_s": total_time,
+            "history": history
+        }
+        with open(out_dir / "report.json", "w") as f:
+            json.dump(report, f, indent=2)
+
+    return best_checkpoint
+
+
+if __name__ == "__main__":
+    train_landmark_model()
