@@ -77,6 +77,15 @@ def normalize_landmarks(raw_seq):
     3. Return flattened shape (T, 147).
     """
     T = len(raw_seq)
+    out = np.zeros((T, TOTAL_LANDMARKS, 3), dtype=np.float32)
+
+    # Index 43 is l_shoulder, 44 is r_shoulder, 42 is nose
+    l_sh_idx = NUM_HAND_LANDMARKS * 2 + 1  # 43
+    r_sh_idx = NUM_HAND_LANDMARKS * 2 + 2  # 44
+    nose_idx = NUM_HAND_LANDMARKS * 2      # 42
+
+    for t in range(T):
+        frame = raw_seq[t].copy()
 
 
-# [Milestone 8/25: architecture refinement]
+# [Milestone 9/25: architecture refinement]
