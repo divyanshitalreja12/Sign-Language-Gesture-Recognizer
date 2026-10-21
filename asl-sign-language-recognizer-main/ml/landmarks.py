@@ -48,5 +48,15 @@ def extract_raw_frame(results):
     """Extract raw (49, 3) landmarks from a MediaPipe Holistic process() result."""
     coords = np.zeros((TOTAL_LANDMARKS, 3), dtype=np.float32)
 
+    # 1. Left Hand: [0 : 21]
+    if results.left_hand_landmarks:
+        for idx, lm in enumerate(results.left_hand_landmarks.landmark):
+            coords[idx] = [lm.x, lm.y, lm.z]
 
-# [Milestone 5/25: architecture refinement]
+    # 2. Right Hand: [21 : 42]
+    offset = NUM_HAND_LANDMARKS
+    if results.right_hand_landmarks:
+        for idx, lm in enumerate(results.right_hand_landmarks.landmark):
+
+
+# [Milestone 6/25: architecture refinement]
