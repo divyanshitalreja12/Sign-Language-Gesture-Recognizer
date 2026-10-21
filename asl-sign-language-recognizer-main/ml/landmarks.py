@@ -86,6 +86,16 @@ def normalize_landmarks(raw_seq):
 
     for t in range(T):
         frame = raw_seq[t].copy()
+        l_sh = frame[l_sh_idx]
+        r_sh = frame[r_sh_idx]
+        nose = frame[nose_idx]
+
+        # Check if shoulders are detected
+        sh_detected = np.any(l_sh != 0) and np.any(r_sh != 0)
+        if sh_detected:
+            mid_shoulder = (l_sh + r_sh) / 2.0
+            sh_dist = float(np.linalg.norm(l_sh - r_sh))
+            scale = max(sh_dist, 0.15)
 
 
-# [Milestone 9/25: architecture refinement]
+# [Milestone 10/25: architecture refinement]
