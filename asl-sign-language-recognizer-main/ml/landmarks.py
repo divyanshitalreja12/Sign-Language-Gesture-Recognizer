@@ -69,4 +69,14 @@ def extract_raw_frame(results):
     return coords
 
 
-# [Milestone 7/25: architecture refinement]
+def normalize_landmarks(raw_seq):
+    """
+    Normalize coordinate sequence of shape (T, 49, 3):
+    1. Center coordinates at mid-shoulder (or fallback to nose/head).
+    2. Scale by shoulder distance for camera/zoom/body-size invariance.
+    3. Return flattened shape (T, 147).
+    """
+    T = len(raw_seq)
+
+
+# [Milestone 8/25: architecture refinement]
