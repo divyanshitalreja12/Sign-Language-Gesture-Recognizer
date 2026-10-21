@@ -106,6 +106,16 @@ def normalize_landmarks(raw_seq):
 
         # Center and scale non-zero points
         mask = np.any(frame != 0, axis=-1, keepdims=True)
+        centered = np.where(mask, (frame - mid_shoulder) / scale, 0.0)
+        out[t] = centered
+
+    return out.reshape(T, FEATURE_DIM)
 
 
-# [Milestone 11/25: architecture refinement]
+def temporal_resample(seq, target_len=45):
+    """Resample sequence (T, D) to fixed target_len frames using linear interpolation."""
+    T, D = seq.shape
+    if T == target_len:
+
+
+# [Milestone 12/25: architecture refinement]
