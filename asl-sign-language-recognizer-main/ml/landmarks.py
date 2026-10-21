@@ -57,6 +57,16 @@ def extract_raw_frame(results):
     offset = NUM_HAND_LANDMARKS
     if results.right_hand_landmarks:
         for idx, lm in enumerate(results.right_hand_landmarks.landmark):
+            coords[offset + idx] = [lm.x, lm.y, lm.z]
+
+    # 3. Pose subset: [42 : 49]
+    offset = NUM_HAND_LANDMARKS * 2
+    if results.pose_landmarks:
+        for idx, p_idx in enumerate(POSE_INDICES):
+            lm = results.pose_landmarks.landmark[p_idx]
+            coords[offset + idx] = [lm.x, lm.y, lm.z]
+
+    return coords
 
 
-# [Milestone 6/25: architecture refinement]
+# [Milestone 7/25: architecture refinement]
