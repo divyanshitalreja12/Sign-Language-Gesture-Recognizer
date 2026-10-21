@@ -96,6 +96,16 @@ def normalize_landmarks(raw_seq):
             mid_shoulder = (l_sh + r_sh) / 2.0
             sh_dist = float(np.linalg.norm(l_sh - r_sh))
             scale = max(sh_dist, 0.15)
+        elif np.any(nose != 0):
+            # Fallback when shoulders are cut off near image boundary
+            mid_shoulder = nose + np.array([0.0, 0.15, 0.0], dtype=np.float32)
+            scale = 0.35
+        else:
+            mid_shoulder = np.zeros(3, dtype=np.float32)
+            scale = 1.0
+
+        # Center and scale non-zero points
+        mask = np.any(frame != 0, axis=-1, keepdims=True)
 
 
-# [Milestone 10/25: architecture refinement]
+# [Milestone 11/25: architecture refinement]
