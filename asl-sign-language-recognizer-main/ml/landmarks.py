@@ -27,6 +27,16 @@ def preprocess_for_mediapipe(frame_bgr):
     clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
     cl = clahe.apply(l_channel)
 
+    mean_lum = float(np.mean(cl))
+    if mean_lum < 95:
+        gamma = max(0.6, min(2.2, np.log(128.0) / (np.log(mean_lum + 1e-5) + 1e-5)))
+        inv_gamma = 1.0 / gamma
+        table = np.array([((i / 255.0) ** inv_gamma) * 255 for i in np.arange(0, 256)]).astype("uint8")
+        cl = cv2.LUT(cl, table)
+    elif mean_lum > 185:
+        gamma = 1.3
+        inv_gamma = 1.0 / gamma
+        table = np.array([((i / 255.0) ** inv_gamma) * 255 for i in np.arange(0, 256)]).astype("uint8")
 
 
-# [Milestone 3/25: architecture refinement]
+# [Milestone 4/25: architecture refinement]
