@@ -37,6 +37,16 @@ def preprocess_for_mediapipe(frame_bgr):
         gamma = 1.3
         inv_gamma = 1.0 / gamma
         table = np.array([((i / 255.0) ** inv_gamma) * 255 for i in np.arange(0, 256)]).astype("uint8")
+        cl = cv2.LUT(cl, table)
+
+    merged_lab = cv2.merge((cl, a_channel, b_channel))
+    bgr_enhanced = cv2.cvtColor(merged_lab, cv2.COLOR_LAB2BGR)
+    return cv2.cvtColor(bgr_enhanced, cv2.COLOR_BGR2RGB)
 
 
-# [Milestone 4/25: architecture refinement]
+def extract_raw_frame(results):
+    """Extract raw (49, 3) landmarks from a MediaPipe Holistic process() result."""
+    coords = np.zeros((TOTAL_LANDMARKS, 3), dtype=np.float32)
+
+
+# [Milestone 5/25: architecture refinement]
