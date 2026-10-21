@@ -116,6 +116,16 @@ def temporal_resample(seq, target_len=45):
     """Resample sequence (T, D) to fixed target_len frames using linear interpolation."""
     T, D = seq.shape
     if T == target_len:
+        return seq
+    if T < 2:
+        return np.repeat(seq, target_len, axis=0) if T == 1 else np.zeros((target_len, D), dtype=np.float32)
+
+    indices = np.linspace(0, T - 1, target_len)
+    resampled = np.zeros((target_len, D), dtype=np.float32)
+    for d in range(D):
+        resampled[:, d] = np.interp(indices, np.arange(T), seq[:, d])
+    return resampled
 
 
-# [Milestone 12/25: architecture refinement]
+
+# [Milestone 13/25: architecture refinement]
