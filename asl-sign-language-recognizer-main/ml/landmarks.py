@@ -17,6 +17,16 @@ def preprocess_for_mediapipe(frame_bgr):
     Mitigate camera, lighting, and background variation:
     1. CLAHE on L channel in LAB color space (adaptive local contrast normalization).
     2. Adaptive auto-gamma correction to brighten underexposed or dim webcam clips.
+    """
+    if frame_bgr is None or frame_bgr.size == 0:
+        return frame_bgr
+
+    lab = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2LAB)
+    l_channel, a_channel, b_channel = cv2.split(lab)
+
+    clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
+    cl = clahe.apply(l_channel)
 
 
-# [Milestone 2/25: architecture refinement]
+
+# [Milestone 3/25: architecture refinement]
