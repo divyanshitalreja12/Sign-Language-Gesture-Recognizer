@@ -127,5 +127,15 @@ def temporal_resample(seq, target_len=45):
     return resampled
 
 
+def extract_video_landmarks(video_path, holistic=None, target_frames=45):
+    """
+    Process a video file into a normalized landmark tensor (target_frames, 147).
+    Applies CLAHE + auto-gamma lighting normalization and highest-complexity holistic model.
+    """
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        cap.release()
+        raise ValueError(f"Cannot open video: {video_path}")
 
-# [Milestone 13/25: architecture refinement]
+
+# [Milestone 14/25: architecture refinement]
