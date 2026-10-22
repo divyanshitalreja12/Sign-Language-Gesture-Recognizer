@@ -215,6 +215,16 @@ def compute_enhanced_features(coords):
     rh_to_nose = np.where(np.any(rh != 0, axis=-1, keepdims=True), rh - nose, 0.0).reshape(T, -1)
     hand_to_nose = np.concatenate([lh_to_nose, rh_to_nose], axis=-1)
 
+    # 5. Hand-local coordinates (wrist-relative canonical hand shape)
+    l_wrist = pts[:, 0:1, :]
+    r_wrist = pts[:, 21:22, :]
+    lh_local = np.where(np.any(lh != 0, axis=-1, keepdims=True), lh - l_wrist, 0.0).reshape(T, -1)
+    rh_local = np.where(np.any(rh != 0, axis=-1, keepdims=True), rh - r_wrist, 0.0).reshape(T, -1)
+    hand_local = np.concatenate([lh_local, rh_local], axis=-1)
+
+    # 6. Inter-finger and wrist distances (pinching, fist, open palm)
+    def finger_dists(h):
+        t_tip = h[:, 4, :]
 
 
-# [Milestone 22/25: architecture refinement]
+# [Milestone 23/25: architecture refinement]
