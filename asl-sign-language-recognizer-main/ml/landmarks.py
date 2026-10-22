@@ -185,6 +185,16 @@ def compute_enhanced_features(coords):
     """
     Compute 705 kinematic, local-shape, and face-relative features from (T, 147) base coords:
     - Base positions: (T, 147)
+    - Velocity (Δp): (T, 147)
+    - Acceleration (Δ²p): (T, 147)
+    - Hand-to-Nose relative vectors: (T, 126)
+    - Wrist-relative hand shapes: (T, 126)
+    - Inter-finger distances: (T, 12)
+    """
+    T = coords.shape[0]
+    pts = coords.reshape(T, TOTAL_LANDMARKS, 3)
+
+    # 1. Base positions
 
 
-# [Milestone 19/25: architecture refinement]
+# [Milestone 20/25: architecture refinement]
