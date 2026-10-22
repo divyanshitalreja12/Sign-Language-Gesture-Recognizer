@@ -195,6 +195,16 @@ def compute_enhanced_features(coords):
     pts = coords.reshape(T, TOTAL_LANDMARKS, 3)
 
     # 1. Base positions
+    base = coords
+
+    # 2. Velocity
+    vel = np.zeros_like(pts)
+    vel[1:] = pts[1:] - pts[:-1]
+    vel_flat = vel.reshape(T, -1)
+
+    # 3. Acceleration
+    acc = np.zeros_like(vel)
+    acc[1:] = vel[1:] - vel[:-1]
 
 
-# [Milestone 20/25: architecture refinement]
+# [Milestone 21/25: architecture refinement]
