@@ -156,6 +156,15 @@ def extract_video_landmarks(video_path, holistic=None, target_frames=45):
     own_holistic = holistic is None
     if own_holistic:
         holistic = mp.solutions.holistic.Holistic(
+            static_image_mode=False,
+            model_complexity=1,
+            min_detection_confidence=0.5,
+            min_tracking_confidence=0.5,
+            smooth_landmarks=True,
+            enable_segmentation=False,
+        )
+
+    try:
 
 
-# [Milestone 16/25: architecture refinement]
+# [Milestone 17/25: architecture refinement]
