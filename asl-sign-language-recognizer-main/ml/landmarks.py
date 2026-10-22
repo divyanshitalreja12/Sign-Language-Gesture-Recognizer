@@ -146,6 +146,16 @@ def extract_video_landmarks(video_path, holistic=None, target_frames=45):
     cap.release()
 
     if not frames:
+        return np.zeros((target_frames, FEATURE_DIM), dtype=np.float32)
+
+    # Subsample if video is overly long to speed up extraction
+    if len(frames) > 120:
+        step = len(frames) / 120.0
+        frames = [frames[int(i * step)] for i in range(120)]
+
+    own_holistic = holistic is None
+    if own_holistic:
+        holistic = mp.solutions.holistic.Holistic(
 
 
-# [Milestone 15/25: architecture refinement]
+# [Milestone 16/25: architecture refinement]
