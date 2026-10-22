@@ -175,6 +175,16 @@ def extract_video_landmarks(video_path, holistic=None, target_frames=45):
 
     raw_arr = np.array(raw_list, dtype=np.float32)
     norm_seq = normalize_landmarks(raw_arr)
+    return temporal_resample(norm_seq, target_frames)
 
 
-# [Milestone 18/25: architecture refinement]
+ENHANCED_FEATURE_DIM = 705
+
+
+def compute_enhanced_features(coords):
+    """
+    Compute 705 kinematic, local-shape, and face-relative features from (T, 147) base coords:
+    - Base positions: (T, 147)
+
+
+# [Milestone 19/25: architecture refinement]
