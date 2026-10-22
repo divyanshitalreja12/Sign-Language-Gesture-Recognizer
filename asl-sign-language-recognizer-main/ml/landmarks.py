@@ -225,6 +225,16 @@ def compute_enhanced_features(coords):
     # 6. Inter-finger and wrist distances (pinching, fist, open palm)
     def finger_dists(h):
         t_tip = h[:, 4, :]
+        i_tip = h[:, 8, :]
+        m_tip = h[:, 12, :]
+        r_tip = h[:, 16, :]
+        p_tip = h[:, 20, :]
+        w_pt = h[:, 0, :]
+        active = np.any(h != 0, axis=(1, 2))[:, None]
+
+        d_ti = np.linalg.norm(t_tip - i_tip, axis=-1, keepdims=True)
+        d_tm = np.linalg.norm(t_tip - m_tip, axis=-1, keepdims=True)
+        d_iw = np.linalg.norm(i_tip - w_pt, axis=-1, keepdims=True)
 
 
-# [Milestone 23/25: architecture refinement]
+# [Milestone 24/25: architecture refinement]
