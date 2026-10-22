@@ -205,6 +205,16 @@ def compute_enhanced_features(coords):
     # 3. Acceleration
     acc = np.zeros_like(vel)
     acc[1:] = vel[1:] - vel[:-1]
+    acc_flat = acc.reshape(T, -1)
+
+    # 4. Hand-to-Nose relative vectors (chin vs cheek vs mouth vs chest)
+    lh = pts[:, 0:21, :]
+    rh = pts[:, 21:42, :]
+    nose = pts[:, 42:43, :]
+    lh_to_nose = np.where(np.any(lh != 0, axis=-1, keepdims=True), lh - nose, 0.0).reshape(T, -1)
+    rh_to_nose = np.where(np.any(rh != 0, axis=-1, keepdims=True), rh - nose, 0.0).reshape(T, -1)
+    hand_to_nose = np.concatenate([lh_to_nose, rh_to_nose], axis=-1)
 
 
-# [Milestone 21/25: architecture refinement]
+
+# [Milestone 22/25: architecture refinement]
