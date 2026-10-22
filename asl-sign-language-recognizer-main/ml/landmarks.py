@@ -137,5 +137,15 @@ def extract_video_landmarks(video_path, holistic=None, target_frames=45):
         cap.release()
         raise ValueError(f"Cannot open video: {video_path}")
 
+    frames = []
+    while cap.isOpened():
+        ret, frame = cap.read()
+        if not ret:
+            break
+        frames.append(preprocess_for_mediapipe(frame))
+    cap.release()
 
-# [Milestone 14/25: architecture refinement]
+    if not frames:
+
+
+# [Milestone 15/25: architecture refinement]
