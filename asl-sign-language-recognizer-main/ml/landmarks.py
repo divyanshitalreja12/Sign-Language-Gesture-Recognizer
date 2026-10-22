@@ -165,6 +165,16 @@ def extract_video_landmarks(video_path, holistic=None, target_frames=45):
         )
 
     try:
+        raw_list = []
+        for f in frames:
+            res = holistic.process(f)
+            raw_list.append(extract_raw_frame(res))
+    finally:
+        if own_holistic:
+            holistic.close()
+
+    raw_arr = np.array(raw_list, dtype=np.float32)
+    norm_seq = normalize_landmarks(raw_arr)
 
 
-# [Milestone 17/25: architecture refinement]
+# [Milestone 18/25: architecture refinement]
