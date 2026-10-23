@@ -235,6 +235,16 @@ def compute_enhanced_features(coords):
         d_ti = np.linalg.norm(t_tip - i_tip, axis=-1, keepdims=True)
         d_tm = np.linalg.norm(t_tip - m_tip, axis=-1, keepdims=True)
         d_iw = np.linalg.norm(i_tip - w_pt, axis=-1, keepdims=True)
+        d_mw = np.linalg.norm(m_tip - w_pt, axis=-1, keepdims=True)
+        d_rw = np.linalg.norm(r_tip - w_pt, axis=-1, keepdims=True)
+        d_pw = np.linalg.norm(p_tip - w_pt, axis=-1, keepdims=True)
+        dists = np.concatenate([d_ti, d_tm, d_iw, d_mw, d_rw, d_pw], axis=-1)
+        return np.where(active, dists, 0.0)
+
+    finger_features = np.concatenate([finger_dists(lh), finger_dists(rh)], axis=-1)
+
+    return np.concatenate([base, vel_flat, acc_flat, hand_to_nose, hand_local, finger_features], axis=-1).astype(np.float32)
 
 
-# [Milestone 24/25: architecture refinement]
+
+# [Milestone 25/25: architecture refinement]
