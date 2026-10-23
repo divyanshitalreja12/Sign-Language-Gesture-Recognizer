@@ -42,5 +42,12 @@ class ConvTemporalBlock(nn.Module):
         return F.gelu(out + res)
 
 
+class LandmarkClassifier(nn.Module):
+    """
+    State-of-the-art Spatial-Temporal Landmark Model for ASL.
+    Input shape: (Batch, Frames=45, Coordinates=705 or 147)
+    """
+    def __init__(self, in_features=705, num_classes=100, hidden_dim=512, lstm_layers=3, dropout=0.3):
 
-# [Milestone 6/15: architecture refinement]
+
+# [Milestone 7/15: architecture refinement]
