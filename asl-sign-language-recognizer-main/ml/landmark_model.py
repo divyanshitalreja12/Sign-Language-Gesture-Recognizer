@@ -12,6 +12,13 @@ class TemporalAttention(nn.Module):
             nn.Linear(hidden_dim, hidden_dim // 2),
             nn.Tanh(),
             nn.Linear(hidden_dim // 2, 1, bias=False)
+        )
+
+    def forward(self, x):
+        # x: (Batch, Time, Hidden)
+        scores = self.attn(x)  # (Batch, Time, 1)
+        weights = F.softmax(scores, dim=1)  # (Batch, Time, 1)
+        pooled = torch.sum(x * weights, dim=1)  # (Batch, Hidden)
 
 
-# [Milestone 2/15: architecture refinement]
+# [Milestone 3/15: architecture refinement]
