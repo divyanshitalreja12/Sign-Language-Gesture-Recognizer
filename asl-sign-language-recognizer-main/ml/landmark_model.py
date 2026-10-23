@@ -34,6 +34,13 @@ class ConvTemporalBlock(nn.Module):
         self.dropout = nn.Dropout(dropout)
 
     def forward(self, x):
+        # x: (Batch, Channels, Time)
+        res = x
+        out = F.gelu(self.bn1(self.conv1(x)))
+        out = self.dropout(out)
+        out = self.bn2(self.conv2(out))
+        return F.gelu(out + res)
 
 
-# [Milestone 5/15: architecture refinement]
+
+# [Milestone 6/15: architecture refinement]
