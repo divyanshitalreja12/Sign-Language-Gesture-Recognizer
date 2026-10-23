@@ -48,6 +48,14 @@ class LandmarkClassifier(nn.Module):
     Input shape: (Batch, Frames=45, Coordinates=705 or 147)
     """
     def __init__(self, in_features=705, num_classes=100, hidden_dim=512, lstm_layers=3, dropout=0.3):
+        super().__init__()
+        self.in_features = in_features
+        self.num_classes = num_classes
+        self.hidden_dim = hidden_dim
+        self.lstm_layers = lstm_layers
+
+        # 1. Feature projection
+        self.input_proj = nn.Sequential(
 
 
-# [Milestone 7/15: architecture refinement]
+# [Milestone 8/15: architecture refinement]
