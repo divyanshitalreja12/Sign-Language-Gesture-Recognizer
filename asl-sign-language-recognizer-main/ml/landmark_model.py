@@ -27,6 +27,13 @@ class ConvTemporalBlock(nn.Module):
     def __init__(self, channels, kernel_size=3, dropout=0.2):
         super().__init__()
         padding = kernel_size // 2
+        self.conv1 = nn.Conv1d(channels, channels, kernel_size, padding=padding)
+        self.bn1 = nn.BatchNorm1d(channels)
+        self.conv2 = nn.Conv1d(channels, channels, kernel_size, padding=padding)
+        self.bn2 = nn.BatchNorm1d(channels)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
 
 
-# [Milestone 4/15: architecture refinement]
+# [Milestone 5/15: architecture refinement]
