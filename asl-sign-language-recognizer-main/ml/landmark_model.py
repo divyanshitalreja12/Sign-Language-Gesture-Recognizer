@@ -63,6 +63,13 @@ class LandmarkClassifier(nn.Module):
         )
 
         # 2. Multi-scale 1D Temporal Convolutions (finger dynamics & local motion)
+        self.tconv1 = ConvTemporalBlock(hidden_dim, kernel_size=3, dropout=dropout)
+        self.tconv2 = ConvTemporalBlock(hidden_dim, kernel_size=5, dropout=dropout)
+
+        # 3. Bidirectional LSTM for full trajectory modeling
+        self.lstm = nn.LSTM(
+            input_size=hidden_dim,
+            hidden_size=hidden_dim,
 
 
-# [Milestone 9/15: architecture refinement]
+# [Milestone 10/15: architecture refinement]
