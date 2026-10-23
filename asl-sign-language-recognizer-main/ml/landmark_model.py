@@ -56,6 +56,13 @@ class LandmarkClassifier(nn.Module):
 
         # 1. Feature projection
         self.input_proj = nn.Sequential(
+            nn.Linear(in_features, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout)
+        )
+
+        # 2. Multi-scale 1D Temporal Convolutions (finger dynamics & local motion)
 
 
-# [Milestone 8/15: architecture refinement]
+# [Milestone 9/15: architecture refinement]
