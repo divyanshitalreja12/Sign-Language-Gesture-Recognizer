@@ -19,6 +19,14 @@ class TemporalAttention(nn.Module):
         scores = self.attn(x)  # (Batch, Time, 1)
         weights = F.softmax(scores, dim=1)  # (Batch, Time, 1)
         pooled = torch.sum(x * weights, dim=1)  # (Batch, Hidden)
+        return pooled, weights
 
 
-# [Milestone 3/15: architecture refinement]
+class ConvTemporalBlock(nn.Module):
+    """Residual 1D convolutional block to extract local temporal finger dynamics."""
+    def __init__(self, channels, kernel_size=3, dropout=0.2):
+        super().__init__()
+        padding = kernel_size // 2
+
+
+# [Milestone 4/15: architecture refinement]
