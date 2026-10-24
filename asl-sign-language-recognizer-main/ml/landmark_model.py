@@ -85,6 +85,13 @@ class LandmarkClassifier(nn.Module):
             nn.LayerNorm(hidden_dim),
             nn.GELU(),
             nn.Dropout(0.4),
+            nn.Linear(hidden_dim, num_classes)
+        )
+
+    def forward(self, x):
+        # x: (Batch, Time, in_features)
+        h = self.input_proj(x)  # (Batch, Time, Hidden)
 
 
-# [Milestone 12/15: architecture refinement]
+
+# [Milestone 13/15: architecture refinement]
