@@ -99,6 +99,14 @@ class LandmarkClassifier(nn.Module):
         h = h.transpose(1, 2)  # Back to (Batch, Time, Hidden)
 
         # BiLSTM
+        lstm_out, _ = self.lstm(h)  # (Batch, Time, Hidden*2)
+
+        # Attention pooling
+        pooled, attn_weights = self.attention(lstm_out)  # (Batch, Hidden*2)
+
+        # Classification logits
+        logits = self.classifier(pooled)  # (Batch, num_classes)
+        return logits
 
 
-# [Milestone 14/15: architecture refinement]
+# [Milestone 15/15: architecture refinement]
