@@ -50,6 +50,24 @@ class LandmarkDataset(Dataset):
     def _augment(self, coords):
         T = coords.shape[0]
         pts = coords.reshape(T, -1, 3).copy()
+        mask = np.any(pts != 0, axis=-1, keepdims=True)
+
+        # 1. Scale jitter: ±8%
+        scale = np.random.uniform(0.92, 1.08)
+        pts = np.where(mask, pts * scale, 0.0)
+
+        # 2. Planar rotation: ±8 degrees in (x, y)
+        theta = np.radians(np.random.uniform(-8.0, 8.0))
+        cos_t, sin_t = np.cos(theta), np.sin(theta)
+        rot_mat = np.array([[cos_t, -sin_t], [sin_t, cos_t]], dtype=np.float32)
+
+        for t in range(T):
+            xy = pts[t, :, :2]
+            valid = np.any(xy != 0, axis=-1)
+            pts[t, valid, :2] = np.dot(xy[valid], rot_mat)
+
+        # 3. Spatial translation jitter (±0.02 in x, y)
+        shift_xy = np.random.uniform(-0.02, 0.02, size=(1, 1, 2)).astype(np.float32)
 
 
-# [Milestone 3/20: architecture refinement]
+# [Milestone 4/20: architecture refinement]
