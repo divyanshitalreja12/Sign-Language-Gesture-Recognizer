@@ -77,6 +77,14 @@ class LandmarkClassifier(nn.Module):
         )
 
         # 4. Temporal Attention Pooling
+        self.attention = TemporalAttention(hidden_dim * 2)
+
+        # 5. Classification head
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(0.4),
 
 
-# [Milestone 11/15: architecture refinement]
+# [Milestone 12/15: architecture refinement]
