@@ -70,6 +70,13 @@ class LandmarkClassifier(nn.Module):
         self.lstm = nn.LSTM(
             input_size=hidden_dim,
             hidden_size=hidden_dim,
+            num_layers=lstm_layers,
+            batch_first=True,
+            bidirectional=True,
+            dropout=0.35 if lstm_layers > 1 else 0.0
+        )
+
+        # 4. Temporal Attention Pooling
 
 
-# [Milestone 10/15: architecture refinement]
+# [Milestone 11/15: architecture refinement]
