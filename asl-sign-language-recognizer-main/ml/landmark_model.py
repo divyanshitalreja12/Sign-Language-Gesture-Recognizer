@@ -92,6 +92,13 @@ class LandmarkClassifier(nn.Module):
         # x: (Batch, Time, in_features)
         h = self.input_proj(x)  # (Batch, Time, Hidden)
 
+        # Transpose for Conv1d: (Batch, Hidden, Time)
+        h = h.transpose(1, 2)
+        h = self.tconv1(h)
+        h = self.tconv2(h)
+        h = h.transpose(1, 2)  # Back to (Batch, Time, Hidden)
+
+        # BiLSTM
 
 
-# [Milestone 13/15: architecture refinement]
+# [Milestone 14/15: architecture refinement]
