@@ -33,6 +33,23 @@ class FocalLoss(nn.Module):
 
     def forward(self, inputs, targets):
         ce_loss = torch.nn.functional.cross_entropy(inputs, targets, reduction='none', label_smoothing=self.label_smoothing)
+        pt = torch.exp(-ce_loss)
+        focal_loss = ((1.0 - pt) ** self.gamma) * ce_loss
+        return focal_loss.mean()
 
 
-# [Milestone 2/20: architecture refinement]
+class LandmarkDataset(Dataset):
+    def __init__(self, samples, landmark_dir="data/landmarks", augment=False):
+        self.samples = samples
+        self.landmark_dir = Path(landmark_dir)
+        self.augment = augment
+
+    def __len__(self):
+        return len(self.samples)
+
+    def _augment(self, coords):
+        T = coords.shape[0]
+        pts = coords.reshape(T, -1, 3).copy()
+
+
+# [Milestone 3/20: architecture refinement]
