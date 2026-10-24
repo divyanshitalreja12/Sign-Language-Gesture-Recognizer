@@ -68,6 +68,23 @@ class LandmarkDataset(Dataset):
 
         # 3. Spatial translation jitter (±0.02 in x, y)
         shift_xy = np.random.uniform(-0.02, 0.02, size=(1, 1, 2)).astype(np.float32)
+        pts[:, :, :2] = np.where(mask[:, :, :2], pts[:, :, :2] + shift_xy, 0.0)
+
+        # 4. Subtle coordinate Gaussian noise on active points
+        noise = np.random.normal(0, 0.005, pts.shape).astype(np.float32)
+        pts = np.where(mask, pts + noise, 0.0)
+
+        # 5. Temporal Frame Cutout (dropout 1-3 consecutive frames with 50% prob)
+        if np.random.random() < 0.5:
+            drop_len = np.random.randint(1, 4)
+            start_t = np.random.randint(0, max(1, T - drop_len))
+            pts[start_t:start_t + drop_len] = 0.0
+
+        # 6. Hand Occlusion / tracking dropout (with 25% prob, briefly zero out one hand)
+        if np.random.random() < 0.25:
+            hand_idx = 0 if np.random.random() < 0.5 else 21  # Left hand: 0-21, Right hand: 21-42
+            occ_len = np.random.randint(2, 6)
+            start_occ = np.random.randint(0, max(1, T - occ_len))
 
 
-# [Milestone 4/20: architecture refinement]
+# [Milestone 5/20: architecture refinement]
