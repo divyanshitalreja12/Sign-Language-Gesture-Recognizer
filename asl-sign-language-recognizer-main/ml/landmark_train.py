@@ -208,6 +208,23 @@ def train_landmark_model(
     test_samples = [s for s in samples if s["split"] == "test" and s["video_id"] in cached_ids]
 
     print(f"Loaded samples with cached landmarks:")
+    print(f"  Train: {len(train_samples)} | Val: {len(val_samples)} | Test: {len(test_samples)}")
+
+    if not train_samples:
+        raise ValueError("No training samples found in landmark cache. Run extraction first.")
+
+    train_ds = LandmarkDataset(train_samples, landmark_dir=landmark_dir, augment=True)
+    val_ds = LandmarkDataset(val_samples, landmark_dir=landmark_dir, augment=False)
+    test_ds = LandmarkDataset(test_samples, landmark_dir=landmark_dir, augment=False)
+
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, drop_last=True)
+    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
+    test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False)
+
+    # Choose device
+    if device == "auto":
+        dev = torch.device("mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu"))
+    else:
 
 
-# [Milestone 12/20: architecture refinement]
+# [Milestone 13/20: architecture refinement]
