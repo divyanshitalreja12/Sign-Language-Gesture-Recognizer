@@ -120,6 +120,24 @@ class LandmarkDataset(Dataset):
 
 def train_epoch(model, loader, criterion, optimizer, scheduler, device, mixup_prob=0.3):
     model.train()
+    total_loss, correct, total = 0.0, 0, 0
+    for x, y in loader:
+        x, y = x.to(device), y.to(device)
+        optimizer.zero_grad()
+
+        # Mixup regularization
+        if mixup_prob > 0 and np.random.random() < mixup_prob and len(y) > 1:
+            lam = float(np.random.beta(0.3, 0.3))
+            perm = torch.randperm(len(y), device=device)
+            mixed_x = lam * x + (1.0 - lam) * x[perm]
+            logits = model(mixed_x)
+            loss = lam * criterion(logits, y) + (1.0 - lam) * criterion(logits, y[perm])
+        else:
+            logits = model(x)
+            loss = criterion(logits, y)
+
+        loss.backward()
+        nn.utils.clip_grad_norm_(model.parameters(), max_norm=2.0)
 
 
-# [Milestone 7/20: architecture refinement]
+# [Milestone 8/20: architecture refinement]
