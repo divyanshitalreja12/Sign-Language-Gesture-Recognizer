@@ -138,6 +138,23 @@ def train_epoch(model, loader, criterion, optimizer, scheduler, device, mixup_pr
 
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), max_norm=2.0)
+        optimizer.step()
+        if scheduler is not None:
+            scheduler.step()
+
+        total_loss += loss.item() * len(y)
+        preds = logits.argmax(dim=-1)
+        correct += (preds == y).sum().item()
+        total += len(y)
+    return total_loss / max(total, 1), correct / max(total, 1)
 
 
-# [Milestone 8/20: architecture refinement]
+@torch.no_grad()
+def evaluate(model, loader, criterion, device):
+    model.eval()
+    total_loss, correct, top5_correct, total = 0.0, 0, 0, 0
+    all_logits, all_targets = [], []
+    for x, y in loader:
+
+
+# [Milestone 9/20: architecture refinement]
