@@ -85,6 +85,24 @@ class LandmarkDataset(Dataset):
             hand_idx = 0 if np.random.random() < 0.5 else 21  # Left hand: 0-21, Right hand: 21-42
             occ_len = np.random.randint(2, 6)
             start_occ = np.random.randint(0, max(1, T - occ_len))
+            pts[start_occ:start_occ + occ_len, hand_idx:hand_idx + 21, :] = 0.0
+
+        # 7. Mirror (Horizontal Flip & Hand Swap) with 50% prob for handedness invariance
+        if np.random.random() < 0.5:
+            pts[:, :, 0] = -pts[:, :, 0]
+            # Swap left hand (0:21) and right hand (21:42)
+            left_hand = pts[:, 0:21, :].copy()
+            right_hand = pts[:, 21:42, :].copy()
+            pts[:, 0:21, :] = right_hand
+            pts[:, 21:42, :] = left_hand
+
+        # 8. Depth (Z-axis) perturbation ±15% (camera distance / pitch variation)
+        z_scale = np.random.uniform(0.85, 1.15)
+        pts[:, :, 2] = np.where(pts[:, :, 2] != 0, pts[:, :, 2] * z_scale, 0.0)
+
+        return pts.reshape(T, -1).astype(np.float32)
+
+    def __getitem__(self, idx):
 
 
-# [Milestone 5/20: architecture refinement]
+# [Milestone 6/20: architecture refinement]
