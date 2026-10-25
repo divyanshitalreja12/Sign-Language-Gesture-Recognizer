@@ -103,6 +103,23 @@ class LandmarkDataset(Dataset):
         return pts.reshape(T, -1).astype(np.float32)
 
     def __getitem__(self, idx):
+        sample = self.samples[idx]
+        npy_path = self.landmark_dir / f"{sample['video_id']}.npy"
+
+        if npy_path.exists():
+            coords = np.load(npy_path, allow_pickle=False)
+        else:
+            coords = np.zeros((30, FEATURE_DIM), dtype=np.float32)
+
+        if self.augment:
+            coords = self._augment(coords)
+
+        features = compute_enhanced_features(coords)
+        return torch.from_numpy(features), sample["label"]
 
 
-# [Milestone 6/20: architecture refinement]
+def train_epoch(model, loader, criterion, optimizer, scheduler, device, mixup_prob=0.3):
+    model.train()
+
+
+# [Milestone 7/20: architecture refinement]
