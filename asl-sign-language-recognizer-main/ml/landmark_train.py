@@ -173,6 +173,23 @@ def evaluate(model, loader, criterion, device):
 
     avg_loss = total_loss / max(total, 1)
     top1 = correct / max(total, 1)
+    top5 = top5_correct / max(total, 1)
+    return avg_loss, top1, top5, np.concatenate(all_logits), np.concatenate(all_targets)
 
 
-# [Milestone 10/20: architecture refinement]
+def train_landmark_model(
+    manifest_path="reports/dataset/manifest.json",
+    landmark_dir="data/landmarks",
+    output_dir="artifacts/landmarks",
+    epochs=75,
+    batch_size=32,
+    lr=1e-3,
+    weight_decay=1e-3,
+    hidden_dim=512,
+    lstm_layers=3,
+    seed=42,
+    device="auto"
+):
+
+
+# [Milestone 11/20: architecture refinement]
