@@ -190,6 +190,24 @@ def train_landmark_model(
     seed=42,
     device="auto"
 ):
+    seed_everything(seed)
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    with open(manifest_path) as f:
+        manifest = json.load(f)
+
+    samples = manifest["samples"]
+    labels = manifest["labels"]
+    num_classes = len(labels)
+
+    # Check available landmarks
+    cached_ids = {p.stem for p in Path(landmark_dir).glob("*.npy")}
+    train_samples = [s for s in samples if s["split"] == "train" and s["video_id"] in cached_ids]
+    val_samples = [s for s in samples if s["split"] == "val" and s["video_id"] in cached_ids]
+    test_samples = [s for s in samples if s["split"] == "test" and s["video_id"] in cached_ids]
+
+    print(f"Loaded samples with cached landmarks:")
 
 
-# [Milestone 11/20: architecture refinement]
+# [Milestone 12/20: architecture refinement]
