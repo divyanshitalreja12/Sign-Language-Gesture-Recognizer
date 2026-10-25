@@ -225,6 +225,23 @@ def train_landmark_model(
     if device == "auto":
         dev = torch.device("mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu"))
     else:
+        dev = torch.device(device)
+    print(f"Using device: {dev}")
+
+    model = LandmarkClassifier(
+        in_features=ENHANCED_FEATURE_DIM,
+        num_classes=num_classes,
+        hidden_dim=hidden_dim,
+        lstm_layers=lstm_layers,
+    ).to(dev)
+    criterion = FocalLoss(gamma=2.2, label_smoothing=0.08)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = torch.optim.lr_scheduler.OneCycleLR(
+        optimizer,
+        max_lr=lr,
+        steps_per_epoch=len(train_loader),
+        epochs=epochs,
+        pct_start=0.15,
 
 
-# [Milestone 13/20: architecture refinement]
+# [Milestone 14/20: architecture refinement]
