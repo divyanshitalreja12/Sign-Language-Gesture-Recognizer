@@ -260,6 +260,24 @@ def train_landmark_model(
 
         ep_time = time.monotonic() - ep_start
         is_best = val_top1 > best_val_top1
+        if is_best:
+            best_val_top1 = val_top1
+            torch.save({
+                "epoch": epoch,
+                "model_state": model.state_dict(),
+                "in_features": ENHANCED_FEATURE_DIM,
+                "hidden_dim": hidden_dim,
+                "lstm_layers": lstm_layers,
+                "num_classes": num_classes,
+                "labels": labels,
+                "best_val_top1": best_val_top1,
+                "val_top5": val_top5,
+            }, best_checkpoint)
+
+        history.append({
+            "epoch": epoch, "train_loss": train_loss, "train_top1": train_top1,
+            "val_loss": val_loss, "val_top1": val_top1, "val_top5": val_top5
+        })
 
 
-# [Milestone 15/20: architecture refinement]
+# [Milestone 16/20: architecture refinement]
