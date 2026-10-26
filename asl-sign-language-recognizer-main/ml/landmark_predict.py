@@ -46,6 +46,30 @@ class LandmarkPredictor:
             lstm_layers = 3 if "lstm.weight_ih_l2" in state_dict else 2
 
         self.target_frames = checkpoint.get("target_frames", 45)
+        self.model = LandmarkClassifier(
+            in_features=self.in_features,
+            num_classes=self.num_classes,
+            hidden_dim=hidden_dim,
+            lstm_layers=lstm_layers
+        )
+        self.model.load_state_dict(state_dict)
+        self.model.to(self.device)
+        self.model.eval()
+
+    @torch.no_grad()
+    def predict_video(self, video_path, threshold=0.20):
+        if not self.is_available():
+            raise RuntimeError("Landmark model checkpoint not available")
+
+        current_mtime = self.checkpoint_path.stat().st_mtime_ns
+        if self.model is None or getattr(self, "_mtime", None) != current_mtime:
+            self._load()
+
+        if self.model is None:
+            raise RuntimeError("Landmark model could not be loaded")
+
+        start = time.monotonic()
+        target_frames = getattr(self, "target_frames", 45)
 
 
-# [Milestone 2/4: architecture refinement]
+# [Milestone 3/4: architecture refinement]
