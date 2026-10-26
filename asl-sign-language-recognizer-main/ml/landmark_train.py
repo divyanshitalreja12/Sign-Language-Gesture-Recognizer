@@ -313,6 +313,23 @@ def train_landmark_model(
                 per_class_summary.append({
                     "gloss": labels[i],
                     "support": int(support[i]),
+                    "correct": int(tp[i]),
+                    "recall": float(recall[i])
+                })
+
+        # Sort by recall
+        per_class_summary.sort(key=lambda x: x["recall"])
+        worst_10 = per_class_summary[:10]
+        best_10 = per_class_summary[-10:]
+
+        print("\n── 10 Hardest Classes on Test Split ──")
+        for item in worst_10:
+            print(f"  {item['gloss']:<15} {item['correct']}/{item['support']} ({item['recall']*100:.0f}%)")
+
+        print("\n── 10 Best Classes on Test Split ──")
+        for item in best_10:
+            print(f"  {item['gloss']:<15} {item['correct']}/{item['support']} ({item['recall']*100:.0f}%)")
 
 
-# [Milestone 18/20: architecture refinement]
+
+# [Milestone 19/20: architecture refinement]
