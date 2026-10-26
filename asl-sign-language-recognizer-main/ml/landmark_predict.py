@@ -22,6 +22,30 @@ class LandmarkPredictor:
         self._load()
 
     def is_available(self):
+        return self.checkpoint_path.exists()
+
+    def _load(self):
+        if not self.is_available():
+            return
+        self._mtime = self.checkpoint_path.stat().st_mtime_ns
+        checkpoint = torch.load(self.checkpoint_path, map_location=self.device)
+        self.labels = checkpoint["labels"]
+        self.num_classes = checkpoint["num_classes"]
+        self.in_features = checkpoint.get("in_features", ENHANCED_FEATURE_DIM)
+        state_dict = checkpoint["model_state"]
+
+        # Infer architecture dimensions from checkpoint if not stored
+        hidden_dim = checkpoint.get("hidden_dim")
+        if hidden_dim is None and "input_proj.0.weight" in state_dict:
+            hidden_dim = state_dict["input_proj.0.weight"].shape[0]
+        else:
+            hidden_dim = hidden_dim or 512
+
+        lstm_layers = checkpoint.get("lstm_layers")
+        if lstm_layers is None:
+            lstm_layers = 3 if "lstm.weight_ih_l2" in state_dict else 2
+
+        self.target_frames = checkpoint.get("target_frames", 45)
 
 
-# [Milestone 1/4: architecture refinement]
+# [Milestone 2/4: architecture refinement]
