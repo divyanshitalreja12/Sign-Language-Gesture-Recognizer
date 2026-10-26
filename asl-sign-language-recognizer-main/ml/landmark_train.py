@@ -279,5 +279,22 @@ def train_landmark_model(
             "val_loss": val_loss, "val_top1": val_top1, "val_top5": val_top5
         })
 
+        star = " ★" if is_best else ""
+        print(f"Epoch {epoch:2d}/{epochs:2d} ({ep_time:.1f}s) | "
+              f"Train Loss: {train_loss:.4f} Acc: {train_top1*100:5.1f}% | "
+              f"Val Loss: {val_loss:.4f} Top-1: {val_top1*100:5.1f}% Top-5: {val_top5*100:5.1f}%{star}")
 
-# [Milestone 16/20: architecture refinement]
+    total_time = time.monotonic() - start_time
+    print(f"\nTraining completed in {total_time/60:.2f} min! Best Val Top-1: {best_val_top1*100:.1f}%")
+
+    # Evaluate best checkpoint on official Test split
+    if best_checkpoint.exists() and len(test_samples) > 0:
+        checkpoint = torch.load(best_checkpoint, map_location=dev)
+        model.load_state_dict(checkpoint["model_state"])
+        test_loss, test_top1, test_top5, all_logits, all_targets = evaluate(model, test_loader, criterion, dev)
+        print(f"\n==========================================")
+        print(f"🏆 OFFICIAL TEST SPLIT RESULTS:")
+        print(f"   Top-1 Accuracy: {test_top1*100:.1f}%")
+
+
+# [Milestone 17/20: architecture refinement]
