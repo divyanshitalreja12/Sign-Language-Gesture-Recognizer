@@ -330,6 +330,24 @@ def train_landmark_model(
         for item in best_10:
             print(f"  {item['gloss']:<15} {item['correct']}/{item['support']} ({item['recall']*100:.0f}%)")
 
+        report = {
+            "best_epoch": checkpoint["epoch"],
+            "best_val_top1": best_val_top1,
+            "test_top1": test_top1,
+            "test_top5": test_top5,
+            "training_time_s": total_time,
+            "worst_classes": worst_10,
+            "best_classes": best_10,
+            "history": history
+        }
+        with open(out_dir / "report.json", "w") as f:
+            json.dump(report, f, indent=2)
+
+    return best_checkpoint
 
 
-# [Milestone 19/20: architecture refinement]
+if __name__ == "__main__":
+    train_landmark_model()
+
+
+# [Milestone 20/20: architecture refinement]
