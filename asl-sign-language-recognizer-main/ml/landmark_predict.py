@@ -70,6 +70,31 @@ class LandmarkPredictor:
 
         start = time.monotonic()
         target_frames = getattr(self, "target_frames", 45)
+        landmarks = extract_video_landmarks(video_path, target_frames=target_frames)
+        if self.in_features == ENHANCED_FEATURE_DIM:
+            feats = compute_enhanced_features(landmarks)
+        else:
+            feats = landmarks
+        x = torch.from_numpy(feats).unsqueeze(0).to(self.device)
+
+        logits = self.model(x)
+        probs = F.softmax(logits, dim=-1)[0].cpu().numpy()
+        elapsed_ms = (time.monotonic() - start) * 1000
+
+        ranking = np.argsort(-probs, kind="stable")[:5]
+        top5 = [{"gloss": self.labels[idx], "score": float(probs[idx])} for idx in ranking]
+        top1_score = top5[0]["score"]
+        rejected = top1_score < threshold
+
+        return {
+            "rejected": rejected,
+            "threshold": threshold,
+            "top1": None if rejected else top5[0],
+            "top5": top5,
+            "latency_ms": elapsed_ms,
+            "model_type": "mediapipe_spatial_temporal_bilstm",
+            "device": str(self.device),
+        }
 
 
-# [Milestone 3/4: architecture refinement]
+# [Milestone 4/4: architecture refinement]
