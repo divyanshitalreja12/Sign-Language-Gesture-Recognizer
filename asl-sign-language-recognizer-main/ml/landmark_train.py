@@ -295,6 +295,24 @@ def train_landmark_model(
         print(f"\n==========================================")
         print(f"🏆 OFFICIAL TEST SPLIT RESULTS:")
         print(f"   Top-1 Accuracy: {test_top1*100:.1f}%")
+        print(f"   Top-5 Accuracy: {test_top5*100:.1f}%")
+        print(f"==========================================")
+
+        # Compute per-class accuracy
+        all_preds = np.argmax(all_logits, axis=1)
+        matrix = np.zeros((num_classes, num_classes), dtype=np.int64)
+        for t, p in zip(all_targets, all_preds):
+            matrix[t, p] += 1
+        support = matrix.sum(axis=1)
+        tp = matrix.diagonal()
+        recall = np.where(support > 0, tp / support, 0.0)
+
+        per_class_summary = []
+        for i in range(num_classes):
+            if support[i] > 0:
+                per_class_summary.append({
+                    "gloss": labels[i],
+                    "support": int(support[i]),
 
 
-# [Milestone 17/20: architecture refinement]
+# [Milestone 18/20: architecture refinement]
