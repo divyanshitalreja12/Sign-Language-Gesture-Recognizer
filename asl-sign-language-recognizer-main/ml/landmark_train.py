@@ -242,6 +242,24 @@ def train_landmark_model(
         steps_per_epoch=len(train_loader),
         epochs=epochs,
         pct_start=0.15,
+        div_factor=10.0,
+        final_div_factor=100.0,
+    )
+
+    best_val_top1 = 0.0
+    best_checkpoint = out_dir / "best_landmark_model.pt"
+    history = []
+
+    print(f"\nBeginning Landmark Training for {epochs} epochs (Enhanced 705-dim + FocalLoss + OneCycleLR)...")
+    start_time = time.monotonic()
+
+    for epoch in range(1, epochs + 1):
+        ep_start = time.monotonic()
+        train_loss, train_top1 = train_epoch(model, train_loader, criterion, optimizer, scheduler, dev)
+        val_loss, val_top1, val_top5, _, _ = evaluate(model, val_loader, criterion, dev)
+
+        ep_time = time.monotonic() - ep_start
+        is_best = val_top1 > best_val_top1
 
 
-# [Milestone 14/20: architecture refinement]
+# [Milestone 15/20: architecture refinement]
