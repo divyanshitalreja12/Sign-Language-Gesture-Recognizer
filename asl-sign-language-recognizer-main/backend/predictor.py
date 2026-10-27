@@ -9,6 +9,12 @@ import torch
 from ml.evaluate import load_artifact
 from ml.io import read_json
 from ml.metrics import probabilities
+from ml.video import read_clip
+from ml.landmark_predict import LandmarkPredictor
 
 
-# [Milestone 2/35: architecture refinement]
+class ModelArtifactError(RuntimeError):
+    """The exported model cannot be loaded safely."""
+
+
+# [Milestone 3/35: architecture refinement]
