@@ -27,6 +27,36 @@ def test_frozen_and_finetuned_gradients_and_bn_statistics():
         assert all(not m.training for m in model.cnn.modules() if isinstance(m, torch.nn.BatchNorm2d))
 
 
+def test_rng_and_checkpoint_resume(tmp_path):
+    seed_everything(17)
+    states = rng_state()
+    expected = (torch.rand(4), np.random.rand(4))
+    atomic_checkpoint(tmp_path / "resume.pt", {"rng": states})
+    saved = torch.load(tmp_path / "resume.pt", weights_only=True)
+    restore_rng(saved["rng"])
+    assert torch.equal(expected[0], torch.rand(4))
+    assert np.array_equal(expected[1], np.random.rand(4))
 
 
-# [Milestone 1/3: architecture refinement]
+def test_feature_cache_provenance_and_budget(tmp_path):
+    cache = FeatureCache(tmp_path, budget=600)
+    keys = [cache.key("weights", "dataset", {"v": 1}, "clip", 16, s) for s in (1, 2)]
+    assert len(set(keys)) == 2
+    assert cache.key("newweights", "dataset", {"v": 1}, "clip", 16, 1) != keys[0]
+    for key in keys:
+        cache.put(key, np.ones((40,), np.float32))
+    assert sum(p.stat().st_size for p in tmp_path.glob("*.npy")) <= 600
+    assert cache.get(keys[-1]) is not None
+
+
+def test_missing_training_class_blocks_full_run():
+    manifest = {"labels": ["a", "b"], "samples": [
+        {"split": "train", "status": "usable", "label": 0, "sha256": "a"},
+        {"split": "val", "status": "usable", "label": 0, "sha256": "b"}]}
+    with pytest.raises(ValueError, match="missing training classes"):
+        prepare_rows(manifest, "frozen")
+
+
+
+
+# [Milestone 2/3: architecture refinement]
