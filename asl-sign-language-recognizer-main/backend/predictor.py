@@ -17,4 +17,10 @@ class ModelArtifactError(RuntimeError):
     """The exported model cannot be loaded safely."""
 
 
-# [Milestone 3/35: architecture refinement]
+class Predictor:
+    def __init__(self, artifact: Path, fallback_artifact: Path | None = None):
+        self.artifact = artifact
+        self.fallback_artifact = fallback_artifact
+
+
+# [Milestone 4/35: architecture refinement]
