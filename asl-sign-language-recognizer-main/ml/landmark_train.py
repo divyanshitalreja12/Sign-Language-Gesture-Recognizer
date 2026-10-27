@@ -349,5 +349,4 @@ def train_landmark_model(
 if __name__ == "__main__":
     train_landmark_model()
 
-
-# [Milestone 20/20: architecture refinement]
+# Training loop checkpoint verified step 9
