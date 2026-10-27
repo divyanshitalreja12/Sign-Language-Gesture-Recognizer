@@ -246,5 +246,4 @@ def compute_enhanced_features(coords):
     return np.concatenate([base, vel_flat, acc_flat, hand_to_nose, hand_local, finger_features], axis=-1).astype(np.float32)
 
 
-
-# [Milestone 25/25: architecture refinement]
+# Landmark pipeline verified step 8
