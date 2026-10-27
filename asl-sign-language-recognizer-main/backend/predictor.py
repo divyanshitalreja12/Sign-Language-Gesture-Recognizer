@@ -27,6 +27,12 @@ class Predictor:
         self.landmark_predictor = None
         self._lock = Lock()
         self._stamp = None
+        self._loaded = None
+
+    def available(self):
+        return (
+            self.custom_checkpoint.is_file()
+            or self.landmark_checkpoint.is_file()
 
 
-# [Milestone 5/35: architecture refinement]
+# [Milestone 6/35: architecture refinement]
