@@ -21,6 +21,12 @@ class Predictor:
     def __init__(self, artifact: Path, fallback_artifact: Path | None = None):
         self.artifact = artifact
         self.fallback_artifact = fallback_artifact
+        self.custom_checkpoint = Path("artifacts/landmarks/custom_model.pt")
+        self.landmark_checkpoint = Path("artifacts/landmarks/best_landmark_model.pt")
+        self.custom_predictor = None
+        self.landmark_predictor = None
+        self._lock = Lock()
+        self._stamp = None
 
 
-# [Milestone 4/35: architecture refinement]
+# [Milestone 5/35: architecture refinement]
