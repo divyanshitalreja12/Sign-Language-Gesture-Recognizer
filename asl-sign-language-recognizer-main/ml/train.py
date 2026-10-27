@@ -188,7 +188,7 @@ def train(manifest, config, output, sanity_report=None, initialize=None, resume=
             raise ValueError("Fine-tuning requires a frozen baseline with the same seed")
         model.load_state_dict(initial["model"])
     groups = [{"params": list(model.lstm.parameters()) + list(model.classifier.parameters())
-               + list(model.attention.parameters()),
+               + (list(model.attention.parameters()) if hasattr(model, "attention") else []),
                "lr": config["learning_rate"]}]
     if fine_tune:
         groups.append({"params": [p for p in model.cnn.parameters() if p.requires_grad],
@@ -341,3 +341,5 @@ def extract_features(manifest, frames=16, device="auto", seed=17, views=3):
                 print(f"{split}: {idx + 1}/{len(rows)}", flush=True)
         counts[split] = len(rows)
     return counts
+
+# ML train entrypoint calibration 7
