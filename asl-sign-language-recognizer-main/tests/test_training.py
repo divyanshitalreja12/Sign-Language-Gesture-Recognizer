@@ -57,6 +57,36 @@ def test_missing_training_class_blocks_full_run():
         prepare_rows(manifest, "frozen")
 
 
+def test_temperature_fit_does_not_increase_validation_loss():
+    logits = np.array([[9, 0], [9, 0], [0, 9]], dtype=np.float32)
+    targets = np.array([0, 1, 1])
+    t = fit_temperature(logits, targets)
+    assert classification_metrics(logits / t, targets, ["a", "b"])["loss"] <= classification_metrics(logits, targets, ["a", "b"])["loss"]
 
 
-# [Milestone 2/3: architecture refinement]
+def test_webcam_signers_cannot_leak_between_roles(tmp_path):
+    rows = [{"video_id": "a", "role": "calibration", "signer_id": "person1", "sha256": "one"},
+            {"video_id": "b", "role": "test", "signer_id": "person1", "sha256": "two"}]
+    path = tmp_path / "webcam.json"
+    write_json(path, {"labels": ["book"], "samples": rows, "fingerprint": fingerprint(rows)})
+    with pytest.raises(ValueError, match="disjoint"):
+        validate_webcam(path, ["book"])
+
+
+def test_cpu_device_probe():
+    device, note = choose_device("cpu")
+    assert device.type == "cpu"
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="Apple MPS not available")
+def test_mps_cpu_prediction_parity():
+    seed_everything(17)
+    model = CNNLSTM(5, pretrained=False).eval()
+    clip = torch.randn(1, 2, 3, 64, 64)
+    with torch.no_grad():
+        cpu = model(clip)
+        accelerated = model.to("mps")(clip.to("mps")).cpu()
+    torch.testing.assert_close(cpu, accelerated, atol=1e-4, rtol=1e-4)
+
+
+# [Milestone 3/3: architecture refinement]
