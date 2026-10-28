@@ -39,6 +39,11 @@ class Predictor:
     def _active_artifact(self):
         if (self.artifact / "artifact.json").is_file():
             return self.artifact
+        if self.fallback_artifact and (self.fallback_artifact / "artifact.json").is_file():
+            return self.fallback_artifact
+        return None
+
+    def metadata(self):
 
 
-# [Milestone 7/35: architecture refinement]
+# [Milestone 8/35: architecture refinement]
