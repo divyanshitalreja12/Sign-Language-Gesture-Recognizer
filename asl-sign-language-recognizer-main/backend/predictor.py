@@ -44,6 +44,12 @@ class Predictor:
         return None
 
     def metadata(self):
+        if not self.available():
+            return None
+        if self._active_artifact() is not None:
+            try:
+                return read_json(self._active_artifact() / "artifact.json")
+            except (OSError, ValueError, KeyError) as exc:
 
 
-# [Milestone 8/35: architecture refinement]
+# [Milestone 9/35: architecture refinement]
