@@ -74,6 +74,12 @@ class Predictor:
         path = artifact / "artifact.json"
         stamp = (str(artifact), path.stat().st_mtime_ns)
         if self._loaded is None or self._stamp != stamp:
+            try:
+                self._loaded = load_artifact(artifact, "auto")
+            except (OSError, ValueError, RuntimeError, KeyError) as exc:
+                raise ModelArtifactError(str(exc)) from exc
+            self._stamp = stamp
+        return self._loaded
 
 
-# [Milestone 13/35: architecture refinement]
+# [Milestone 14/35: architecture refinement]
