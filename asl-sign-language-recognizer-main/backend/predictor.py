@@ -91,6 +91,12 @@ class Predictor:
                     res = self.custom_predictor.predict_video(video)
                     return {
                         "rejected": res["rejected"],
+                        "threshold": res["threshold"],
+                        "top1": res["top1"],
+                        "top5": res["top5"],
+                        "latency_ms": res["latency_ms"],
+                        "model_version": "custom_landmark_v2",
+                        "device": res["device"],
 
 
-# [Milestone 16/35: architecture refinement]
+# [Milestone 17/35: architecture refinement]
