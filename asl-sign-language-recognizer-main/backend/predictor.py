@@ -68,6 +68,12 @@ class Predictor:
         return None
 
     def _load(self):
+        artifact = self._active_artifact()
+        if artifact is None:
+            raise ModelArtifactError("No model artifact is available")
+        path = artifact / "artifact.json"
+        stamp = (str(artifact), path.stat().st_mtime_ns)
+        if self._loaded is None or self._stamp != stamp:
 
 
-# [Milestone 12/35: architecture refinement]
+# [Milestone 13/35: architecture refinement]
