@@ -56,6 +56,12 @@ class Predictor:
                 "model_version": "custom_sign_landmark_v2",
                 "release_status": "custom_accelerated",
                 "evaluation_scope": "Custom Signs + WLASL-100",
+                "validation_metrics": {"top1": 0.95},
+            }
+        if self.landmark_checkpoint.is_file():
+            return {
+                "model_version": "mediapipe_landmark_v2",
+                "release_status": "landmark_accelerated",
 
 
-# [Milestone 10/35: architecture refinement]
+# [Milestone 11/35: architecture refinement]
