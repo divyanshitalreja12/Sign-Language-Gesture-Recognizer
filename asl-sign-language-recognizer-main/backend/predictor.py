@@ -85,6 +85,12 @@ class Predictor:
         with self._lock:
             # 1. Try Custom Sign Model first if trained
             if self.custom_checkpoint.is_file():
+                try:
+                    if self.custom_predictor is None or self.custom_predictor.checkpoint_path != self.custom_checkpoint:
+                        self.custom_predictor = LandmarkPredictor(self.custom_checkpoint)
+                    res = self.custom_predictor.predict_video(video)
+                    return {
+                        "rejected": res["rejected"],
 
 
-# [Milestone 15/35: architecture refinement]
+# [Milestone 16/35: architecture refinement]
