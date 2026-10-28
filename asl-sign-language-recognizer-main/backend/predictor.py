@@ -33,6 +33,12 @@ class Predictor:
         return (
             self.custom_checkpoint.is_file()
             or self.landmark_checkpoint.is_file()
+            or self._active_artifact() is not None
+        )
+
+    def _active_artifact(self):
+        if (self.artifact / "artifact.json").is_file():
+            return self.artifact
 
 
-# [Milestone 6/35: architecture refinement]
+# [Milestone 7/35: architecture refinement]
