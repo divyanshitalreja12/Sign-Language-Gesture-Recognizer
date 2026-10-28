@@ -50,6 +50,12 @@ class Predictor:
             try:
                 return read_json(self._active_artifact() / "artifact.json")
             except (OSError, ValueError, KeyError) as exc:
+                raise ModelArtifactError(str(exc)) from exc
+        if self.custom_checkpoint.is_file():
+            return {
+                "model_version": "custom_sign_landmark_v2",
+                "release_status": "custom_accelerated",
+                "evaluation_scope": "Custom Signs + WLASL-100",
 
 
-# [Milestone 9/35: architecture refinement]
+# [Milestone 10/35: architecture refinement]
