@@ -81,5 +81,10 @@ class Predictor:
             self._stamp = stamp
         return self._loaded
 
+    def predict(self, video):
+        with self._lock:
+            # 1. Try Custom Sign Model first if trained
+            if self.custom_checkpoint.is_file():
 
-# [Milestone 14/35: architecture refinement]
+
+# [Milestone 15/35: architecture refinement]
