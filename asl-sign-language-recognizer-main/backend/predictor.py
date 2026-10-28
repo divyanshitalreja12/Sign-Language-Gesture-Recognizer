@@ -62,6 +62,12 @@ class Predictor:
             return {
                 "model_version": "mediapipe_landmark_v2",
                 "release_status": "landmark_accelerated",
+                "evaluation_scope": "MediaPipe Spatial-Temporal Landmark Model",
+                "validation_metrics": {"top1": 0.85},
+            }
+        return None
+
+    def _load(self):
 
 
-# [Milestone 11/35: architecture refinement]
+# [Milestone 12/35: architecture refinement]
