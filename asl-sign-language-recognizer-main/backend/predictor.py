@@ -109,6 +109,12 @@ class Predictor:
             landmark_res = None
             if self.landmark_checkpoint.is_file():
                 try:
+                    if self.landmark_predictor is None:
+                        self.landmark_predictor = LandmarkPredictor(self.landmark_checkpoint)
+                    landmark_res = self.landmark_predictor.predict_video(video)
+                except Exception:
+                    landmark_res = None
 
 
-# [Milestone 19/35: architecture refinement]
+
+# [Milestone 20/35: architecture refinement]
