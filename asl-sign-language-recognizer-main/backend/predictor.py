@@ -150,6 +150,12 @@ class Predictor:
                     self._loaded = None
                     if "clip" in locals():
                         del clip
+                    if "model" in locals():
+                        del model
+                    if torch.backends.mps.is_available():
+                        torch.mps.empty_cache()
+
+            # 4. Ensemble if both models succeeded
 
 
-# [Milestone 26/35: architecture refinement]
+# [Milestone 27/35: architecture refinement]
