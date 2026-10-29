@@ -132,6 +132,12 @@ class Predictor:
                     ranking = np.argsort(-cnn_scores, kind="stable")[:5]
                     cnn_top5 = [{"gloss": cnn_labels[int(idx)], "score": float(cnn_scores[idx])} for idx in ranking]
                     cnn_res = {
+                        "rejected": cnn_top5[0]["score"] < calibration["threshold"],
+                        "threshold": calibration["threshold"],
+                        "top1": None if cnn_top5[0]["score"] < calibration["threshold"] else cnn_top5[0],
+                        "top5": cnn_top5,
+                        "latency_ms": cnn_elapsed,
+                        "model_version": meta["model_version"],
 
 
-# [Milestone 23/35: architecture refinement]
+# [Milestone 24/35: architecture refinement]
