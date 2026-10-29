@@ -97,6 +97,12 @@ class Predictor:
                         "latency_ms": res["latency_ms"],
                         "model_version": "custom_landmark_v2",
                         "device": res["device"],
+                        "device_note": "MediaPipe Holistic Keypoints + Custom Signs",
+                        "threshold_status": "calibrated",
+                        "model_status": "custom_accelerated",
+                        "evaluation_scope": "Custom Signs + WLASL-100",
+                    }
+                except Exception as exc:
 
 
-# [Milestone 17/35: architecture refinement]
+# [Milestone 18/35: architecture refinement]
