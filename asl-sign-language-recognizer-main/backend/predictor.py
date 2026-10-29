@@ -121,6 +121,11 @@ class Predictor:
             cnn_labels = None
             if self._active_artifact() is not None:
                 try:
+                    loaded = self._load()
+                    model, saved, device, device_note, meta, calibration = loaded
+                    started = time.monotonic()
+                    clip = torch.from_numpy(read_clip(video, saved["config"]["frames"])).unsqueeze(0).to(device)
+                    with torch.no_grad():
 
 
-# [Milestone 21/35: architecture refinement]
+# [Milestone 22/35: architecture refinement]
