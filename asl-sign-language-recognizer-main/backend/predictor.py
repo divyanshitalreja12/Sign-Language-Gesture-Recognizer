@@ -138,6 +138,12 @@ class Predictor:
                         "top5": cnn_top5,
                         "latency_ms": cnn_elapsed,
                         "model_version": meta["model_version"],
+                        "device": str(device),
+                        "device_note": device_note,
+                        "threshold_status": calibration["threshold_status"],
+                        "model_status": meta.get("release_status", "unknown"),
+                        "evaluation_scope": meta.get("evaluation_scope"),
+                    }
 
 
-# [Milestone 24/35: architecture refinement]
+# [Milestone 25/35: architecture refinement]
