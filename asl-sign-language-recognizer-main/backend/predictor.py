@@ -103,6 +103,12 @@ class Predictor:
                         "evaluation_scope": "Custom Signs + WLASL-100",
                     }
                 except Exception as exc:
+                    pass
+
+            # 2. Try Base Landmark Model
+            landmark_res = None
+            if self.landmark_checkpoint.is_file():
+                try:
 
 
-# [Milestone 18/35: architecture refinement]
+# [Milestone 19/35: architecture refinement]
