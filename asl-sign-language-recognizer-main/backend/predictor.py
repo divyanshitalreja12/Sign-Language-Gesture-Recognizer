@@ -115,6 +115,12 @@ class Predictor:
                 except Exception:
                     landmark_res = None
 
+            # 3. Try CNN-LSTM Model
+            cnn_res = None
+            cnn_scores = None
+            cnn_labels = None
+            if self._active_artifact() is not None:
+                try:
 
 
-# [Milestone 20/35: architecture refinement]
+# [Milestone 21/35: architecture refinement]
