@@ -162,6 +162,11 @@ class Predictor:
                 for entry in landmark_res["top5"]:
                     combined_scores[entry["gloss"]] = combined_scores.get(entry["gloss"], 0.0) + 0.65 * entry["score"]
                 for idx, score in enumerate(cnn_scores):
+                    gloss = cnn_labels[idx]
+                    combined_scores[gloss] = combined_scores.get(gloss, 0.0) + 0.35 * float(score)
+
+                ranked = sorted(combined_scores.items(), key=lambda x: -x[1])[:5]
+                ensemble_top5 = [{"gloss": g, "score": float(s)} for g, s in ranked]
 
 
-# [Milestone 28/35: architecture refinement]
+# [Milestone 29/35: architecture refinement]
