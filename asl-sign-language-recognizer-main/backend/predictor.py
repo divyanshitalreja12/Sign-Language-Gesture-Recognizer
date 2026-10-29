@@ -126,6 +126,12 @@ class Predictor:
                     started = time.monotonic()
                     clip = torch.from_numpy(read_clip(video, saved["config"]["frames"])).unsqueeze(0).to(device)
                     with torch.no_grad():
+                        cnn_scores = probabilities(model(clip).cpu().numpy(), calibration["temperature"])[0]
+                    cnn_labels = saved["labels"]
+                    cnn_elapsed = (time.monotonic() - started) * 1000
+                    ranking = np.argsort(-cnn_scores, kind="stable")[:5]
+                    cnn_top5 = [{"gloss": cnn_labels[int(idx)], "score": float(cnn_scores[idx])} for idx in ranking]
+                    cnn_res = {
 
 
-# [Milestone 22/35: architecture refinement]
+# [Milestone 23/35: architecture refinement]
