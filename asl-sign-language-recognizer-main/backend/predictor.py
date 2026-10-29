@@ -144,6 +144,12 @@ class Predictor:
                         "model_status": meta.get("release_status", "unknown"),
                         "evaluation_scope": meta.get("evaluation_scope"),
                     }
+                except Exception:
+                    cnn_res = None
+                finally:
+                    self._loaded = None
+                    if "clip" in locals():
+                        del clip
 
 
-# [Milestone 25/35: architecture refinement]
+# [Milestone 26/35: architecture refinement]
