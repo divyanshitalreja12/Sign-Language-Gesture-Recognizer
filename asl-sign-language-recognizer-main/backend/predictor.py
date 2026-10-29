@@ -167,6 +167,12 @@ class Predictor:
 
                 ranked = sorted(combined_scores.items(), key=lambda x: -x[1])[:5]
                 ensemble_top5 = [{"gloss": g, "score": float(s)} for g, s in ranked]
+                threshold = 0.30
+                top1_val = ensemble_top5[0]
+                rejected = top1_val["score"] < threshold
+                return {
+                    "rejected": rejected,
+                    "threshold": threshold,
 
 
-# [Milestone 29/35: architecture refinement]
+# [Milestone 30/35: architecture refinement]
