@@ -156,6 +156,12 @@ class Predictor:
                         torch.mps.empty_cache()
 
             # 4. Ensemble if both models succeeded
+            if landmark_res is not None and cnn_res is not None and cnn_scores is not None:
+                combined_scores = {}
+                # Weight landmark 65%, CNN 35% (landmarks are camera/lighting invariant)
+                for entry in landmark_res["top5"]:
+                    combined_scores[entry["gloss"]] = combined_scores.get(entry["gloss"], 0.0) + 0.65 * entry["score"]
+                for idx, score in enumerate(cnn_scores):
 
 
-# [Milestone 27/35: architecture refinement]
+# [Milestone 28/35: architecture refinement]
