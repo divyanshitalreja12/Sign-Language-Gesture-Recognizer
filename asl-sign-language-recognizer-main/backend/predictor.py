@@ -179,6 +179,12 @@ class Predictor:
                     "model_version": f"ensemble({landmark_res['model_type']}+{cnn_res['model_version']})",
                     "device": landmark_res["device"],
                     "device_note": "Soft-vote Ensemble: 65% Landmark (Light/Angle Invariant) + 35% CNN",
+                    "threshold_status": "calibrated",
+                    "model_status": "ensemble_accelerated",
+                    "evaluation_scope": "Multi-Modal Ensemble",
+                }
+
+            if landmark_res is not None:
 
 
-# [Milestone 31/35: architecture refinement]
+# [Milestone 32/35: architecture refinement]
