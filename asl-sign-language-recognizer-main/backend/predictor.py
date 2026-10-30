@@ -197,6 +197,12 @@ class Predictor:
                     "threshold_status": "calibrated",
                     "model_status": "landmark_accelerated",
                     "evaluation_scope": "MediaPipe Spatial-Temporal Landmark Model",
+                }
+
+            if cnn_res is not None:
+                return cnn_res
+
+            raise RuntimeError("No prediction model could process this video clip.")
 
 
-# [Milestone 34/35: architecture refinement]
+# [Milestone 35/35: architecture refinement]
