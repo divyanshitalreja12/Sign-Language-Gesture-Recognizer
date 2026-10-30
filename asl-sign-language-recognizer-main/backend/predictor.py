@@ -185,6 +185,12 @@ class Predictor:
                 }
 
             if landmark_res is not None:
+                return {
+                    "rejected": landmark_res["rejected"],
+                    "threshold": landmark_res["threshold"],
+                    "top1": landmark_res["top1"],
+                    "top5": landmark_res["top5"],
+                    "latency_ms": landmark_res["latency_ms"],
 
 
-# [Milestone 32/35: architecture refinement]
+# [Milestone 33/35: architecture refinement]
