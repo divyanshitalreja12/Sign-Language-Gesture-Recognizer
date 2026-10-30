@@ -24,6 +24,15 @@ LEVEL_DEFINITIONS = [
         "title": "Level 1: Daily Essentials & Questions",
         "description": "Fundamental conversational words and question markers for everyday exchange.",
         "icon": "💬",
+        "words": [
+            "yes", "no", "help", "fine", "who", "what", "how", "now",
+            "later", "before", "last", "year", "time", "right", "wrong", "same", "but"
+        ],
+    },
+    {
+        "id": "level-2",
+        "title": "Level 2: Food & Drinks",
+        "description": "Common nourishment, fruit, meal, and dining vocabulary.",
 
 
-# [Milestone 3/35: architecture refinement]
+# [Milestone 4/35: architecture refinement]
