@@ -42,6 +42,15 @@ LEVEL_DEFINITIONS = [
     {
         "id": "level-3",
         "title": "Level 3: People, Family & Animals",
+        "description": "Words for relatives, professions, identity, and domestic animals.",
+        "icon": "👥",
+        "words": [
+            "family", "mother", "man", "woman", "son", "cousin", "doctor",
+            "secretary", "deaf", "hearing", "meet", "kiss", "dog", "cow", "bird"
+        ],
+    },
+    {
+        "id": "level-4",
 
 
-# [Milestone 5/35: architecture refinement]
+# [Milestone 6/35: architecture refinement]
