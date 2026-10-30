@@ -33,6 +33,15 @@ LEVEL_DEFINITIONS = [
         "id": "level-2",
         "title": "Level 2: Food & Drinks",
         "description": "Common nourishment, fruit, meal, and dining vocabulary.",
+        "icon": "🍎",
+        "words": [
+            "drink", "eat", "apple", "candy", "corn", "fish", "orange",
+            "pizza", "cook", "full"
+        ],
+    },
+    {
+        "id": "level-3",
+        "title": "Level 3: People, Family & Animals",
 
 
-# [Milestone 4/35: architecture refinement]
+# [Milestone 5/35: architecture refinement]
