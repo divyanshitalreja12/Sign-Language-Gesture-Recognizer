@@ -191,6 +191,12 @@ class Predictor:
                     "top1": landmark_res["top1"],
                     "top5": landmark_res["top5"],
                     "latency_ms": landmark_res["latency_ms"],
+                    "model_version": "mediapipe_landmark_v2",
+                    "device": landmark_res["device"],
+                    "device_note": "MediaPipe Spatial-Temporal Landmark Model (CLAHE Lighting Normalized)",
+                    "threshold_status": "calibrated",
+                    "model_status": "landmark_accelerated",
+                    "evaluation_scope": "MediaPipe Spatial-Temporal Landmark Model",
 
 
-# [Milestone 33/35: architecture refinement]
+# [Milestone 34/35: architecture refinement]
