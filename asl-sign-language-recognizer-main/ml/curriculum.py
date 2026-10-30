@@ -15,6 +15,15 @@ LABEL_MAP_PATH = Path("data/wlasl100/metadata/label_map.json")
 RECORDS_PATH = Path("data/wlasl100/metadata/records.json")
 ARCHIVE_DIR = Path("data/wlasl100/processed_archive")
 WEB_VIDEOS_DIR = Path("data/wlasl100/web_reference_videos")
+CUSTOM_SIGNS_DIR = Path("data/custom_signs")
 
 
-# [Milestone 2/35: architecture refinement]
+LEVEL_DEFINITIONS = [
+    {
+        "id": "level-1",
+        "title": "Level 1: Daily Essentials & Questions",
+        "description": "Fundamental conversational words and question markers for everyday exchange.",
+        "icon": "💬",
+
+
+# [Milestone 3/35: architecture refinement]
