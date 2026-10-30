@@ -173,6 +173,12 @@ class Predictor:
                 return {
                     "rejected": rejected,
                     "threshold": threshold,
+                    "top1": None if rejected else top1_val,
+                    "top5": ensemble_top5,
+                    "latency_ms": landmark_res["latency_ms"] + cnn_res["latency_ms"],
+                    "model_version": f"ensemble({landmark_res['model_type']}+{cnn_res['model_version']})",
+                    "device": landmark_res["device"],
+                    "device_note": "Soft-vote Ensemble: 65% Landmark (Light/Angle Invariant) + 35% CNN",
 
 
-# [Milestone 30/35: architecture refinement]
+# [Milestone 31/35: architecture refinement]
