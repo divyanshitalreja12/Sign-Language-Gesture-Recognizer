@@ -69,6 +69,15 @@ LEVEL_DEFINITIONS = [
             "black", "blue", "brown", "color", "dark", "pink", "purple",
             "white", "cool", "hot", "thin", "tall", "short", "many", "all"
         ],
+    },
+    {
+        "id": "level-6",
+        "title": "Level 6: Actions, Verbs & Dynamic Signs",
+        "description": "Dynamic verbs, movement signs, and complex two-handed gestures.",
+        "icon": "⚡",
+        "words": [
+            "go", "walk", "dance", "play", "study", "work", "want", "give",
+            "tell", "pull", "change", "finish", "forget", "enjoy", "like",
 
 
-# [Milestone 8/35: architecture refinement]
+# [Milestone 9/35: architecture refinement]
