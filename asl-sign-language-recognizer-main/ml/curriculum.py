@@ -78,6 +78,15 @@ LEVEL_DEFINITIONS = [
         "words": [
             "go", "walk", "dance", "play", "study", "work", "want", "give",
             "tell", "pull", "change", "finish", "forget", "enjoy", "like",
+            "can", "decide", "need", "paint", "cheat", "basketball", "bowling",
+            "accident", "language"
+        ],
+    },
+]
+
+# Signing tips and kinematic hints for signs
+SIGN_HINTS: Dict[str, Dict[str, str]] = {
+    "yes": {
 
 
-# [Milestone 9/35: architecture refinement]
+# [Milestone 10/35: architecture refinement]
