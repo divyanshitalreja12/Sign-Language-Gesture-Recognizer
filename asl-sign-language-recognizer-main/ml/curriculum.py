@@ -122,6 +122,15 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "position": "mouth/lips",
         "motion": "repeated tap at mouth",
     },
+    "mother": {
+        "tip": "Place your open dominant thumb against your chin with fingers spread open.",
+        "hand_count": "one",
+        "position": "chin",
+        "motion": "tap thumb on chin",
+    },
+    "computer": {
+        "tip": "Make a 'C' hand shape and sweep it along your non-dominant forearm.",
+        "hand_count": "two",
 
 
-# [Milestone 14/35: architecture refinement]
+# [Milestone 15/35: architecture refinement]
