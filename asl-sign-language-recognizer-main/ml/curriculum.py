@@ -96,6 +96,14 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "tip": "Snap your index and middle fingers together with your thumb quickly.",
         "hand_count": "one",
         "position": "chest",
+        "motion": "quick finger snap",
+    },
+    "help": {
+        "tip": "Place your dominant 'thumbs up' fist on top of your flat non-dominant palm, then lift both together.",
+        "hand_count": "two",
+        "position": "chest rising up",
+        "motion": "upward lift",
+    },
 
 
-# [Milestone 11/35: architecture refinement]
+# [Milestone 12/35: architecture refinement]
