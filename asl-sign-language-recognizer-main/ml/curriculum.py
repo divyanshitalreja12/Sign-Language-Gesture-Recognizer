@@ -60,6 +60,15 @@ LEVEL_DEFINITIONS = [
             "africa", "thursday", "birthday", "thanksgiving", "graduate"
         ],
     },
+    {
+        "id": "level-5",
+        "title": "Level 5: Colors & Descriptions",
+        "description": "Visual hues, physical dimensions, temperature, and quantity descriptors.",
+        "icon": "🎨",
+        "words": [
+            "black", "blue", "brown", "color", "dark", "pink", "purple",
+            "white", "cool", "hot", "thin", "tall", "short", "many", "all"
+        ],
 
 
-# [Milestone 7/35: architecture refinement]
+# [Milestone 8/35: architecture refinement]
