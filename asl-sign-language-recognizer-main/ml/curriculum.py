@@ -104,6 +104,15 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "position": "chest rising up",
         "motion": "upward lift",
     },
+    "book": {
+        "tip": "Put both flat palms together, then open them like opening a book, keeping pinkies joined.",
+        "hand_count": "two",
+        "position": "chest level",
+        "motion": "palms open outward",
+    },
+    "drink": {
+        "tip": "Form a 'C' hand shape as if holding a cup, and tilt it toward your mouth.",
+        "hand_count": "one",
 
 
-# [Milestone 12/35: architecture refinement]
+# [Milestone 13/35: architecture refinement]
