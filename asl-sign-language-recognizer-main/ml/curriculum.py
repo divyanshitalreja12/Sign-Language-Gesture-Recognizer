@@ -87,6 +87,15 @@ LEVEL_DEFINITIONS = [
 # Signing tips and kinematic hints for signs
 SIGN_HINTS: Dict[str, Dict[str, str]] = {
     "yes": {
+        "tip": "Make an 'S' fist and nod it forward from the wrist twice like a nodding head.",
+        "hand_count": "one",
+        "position": "chest/shoulder",
+        "motion": "wrist nod down",
+    },
+    "no": {
+        "tip": "Snap your index and middle fingers together with your thumb quickly.",
+        "hand_count": "one",
+        "position": "chest",
 
 
-# [Milestone 10/35: architecture refinement]
+# [Milestone 11/35: architecture refinement]
