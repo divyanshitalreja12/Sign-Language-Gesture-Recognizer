@@ -51,6 +51,15 @@ LEVEL_DEFINITIONS = [
     },
     {
         "id": "level-4",
+        "title": "Level 4: Everyday Objects & Places",
+        "description": "Household items, attire, learning venues, and calendar occasions.",
+        "icon": "🏠",
+        "words": [
+            "book", "chair", "table", "bed", "clothes", "shirt", "jacket",
+            "hat", "computer", "letter", "paper", "medicine", "city", "school",
+            "africa", "thursday", "birthday", "thanksgiving", "graduate"
+        ],
+    },
 
 
-# [Milestone 6/35: architecture refinement]
+# [Milestone 7/35: architecture refinement]
