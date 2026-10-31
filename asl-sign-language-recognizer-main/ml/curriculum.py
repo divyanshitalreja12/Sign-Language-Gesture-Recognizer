@@ -113,6 +113,15 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
     "drink": {
         "tip": "Form a 'C' hand shape as if holding a cup, and tilt it toward your mouth.",
         "hand_count": "one",
+        "position": "mouth",
+        "motion": "tilting toward face",
+    },
+    "eat": {
+        "tip": "Bring your pinched fingertips (O-shape) repeatedly to your lips.",
+        "hand_count": "one",
+        "position": "mouth/lips",
+        "motion": "repeated tap at mouth",
+    },
 
 
-# [Milestone 13/35: architecture refinement]
+# [Milestone 14/35: architecture refinement]
