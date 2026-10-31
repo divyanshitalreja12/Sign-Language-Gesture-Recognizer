@@ -131,6 +131,15 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
     "computer": {
         "tip": "Make a 'C' hand shape and sweep it along your non-dominant forearm.",
         "hand_count": "two",
+        "position": "forearm",
+        "motion": "circular/sweeping along arm",
+    },
+    "family": {
+        "tip": "Form 'F' hand shapes with both hands touching at index/thumb, then circle out and join pinkies.",
+        "hand_count": "two",
+        "position": "chest",
+        "motion": "horizontal outward circle",
+    },
 
 
-# [Milestone 15/35: architecture refinement]
+# [Milestone 16/35: architecture refinement]
