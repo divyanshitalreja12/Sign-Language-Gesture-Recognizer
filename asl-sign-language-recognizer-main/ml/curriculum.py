@@ -220,6 +220,15 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
     return curriculum
 
 
+def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
+    """Return cached curriculum or build it, appending custom signs as an active level."""
+    if not CURRICULUM_PATH.exists():
+        data = build_curriculum(save=True)
+    else:
+        with open(CURRICULUM_PATH) as f:
+            data = json.load(f)
+
+    if include_custom and CUSTOM_SIGNS_DIR.exists():
 
 
-# [Milestone 25/35: architecture refinement]
+# [Milestone 26/35: architecture refinement]
