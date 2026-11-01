@@ -185,6 +185,15 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
                 "hand_count": "one_or_two",
                 "position": "chest/face",
                 "motion": "clear gesture",
+            })
+            words_data.append({
+                "gloss": word,
+                "video_id": vid_id,
+                "video_url": f"/api/v1/learn/reference/{word}",
+                "tip": hint.get("tip"),
+                "hand_count": hint.get("hand_count"),
+                "position": hint.get("position"),
+                "motion": hint.get("motion"),
 
 
-# [Milestone 21/35: architecture refinement]
+# [Milestone 22/35: architecture refinement]
