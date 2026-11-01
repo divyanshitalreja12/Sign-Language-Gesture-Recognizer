@@ -212,5 +212,14 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
         "levels": processed_levels,
     }
 
+    if save:
+        CURRICULUM_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(CURRICULUM_PATH, "w") as f:
+            json.dump(curriculum, f, indent=2)
 
-# [Milestone 24/35: architecture refinement]
+    return curriculum
+
+
+
+
+# [Milestone 25/35: architecture refinement]
