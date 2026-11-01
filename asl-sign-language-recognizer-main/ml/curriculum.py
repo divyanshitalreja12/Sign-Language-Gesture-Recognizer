@@ -167,6 +167,15 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
         def _score(item):
             src = str(item.get("source", "")).lower()
             src_score = 10 if "signschool" in src else (8 if "asl" in src else 5)
+            split_score = 3 if item.get("split") == "train" else (2 if item.get("split") == "val" else 1)
+            return src_score + split_score
+
+        best = max(items, key=_score)
+        best_video_by_gloss[gloss] = best["video_id"]
+
+    processed_levels = []
+    total_words = 0
 
 
-# [Milestone 19/35: architecture refinement]
+
+# [Milestone 20/35: architecture refinement]
