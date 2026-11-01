@@ -203,6 +203,14 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
             "title": lvl["title"],
             "description": lvl["description"],
             "icon": lvl["icon"],
+            "words": words_data,
+        })
+
+    curriculum = {
+        "total_levels": len(processed_levels),
+        "total_words": total_words,
+        "levels": processed_levels,
+    }
 
 
-# [Milestone 23/35: architecture refinement]
+# [Milestone 24/35: architecture refinement]
