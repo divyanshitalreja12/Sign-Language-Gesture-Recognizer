@@ -176,6 +176,15 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
     processed_levels = []
     total_words = 0
 
+    for lvl in LEVEL_DEFINITIONS:
+        words_data = []
+        for word in lvl["words"]:
+            vid_id = best_video_by_gloss.get(word, "")
+            hint = SIGN_HINTS.get(word, {
+                "tip": f"Perform the natural sign for '{word}'. Keep hand shapes distinct and within frame.",
+                "hand_count": "one_or_two",
+                "position": "chest/face",
+                "motion": "clear gesture",
 
 
-# [Milestone 20/35: architecture refinement]
+# [Milestone 21/35: architecture refinement]
