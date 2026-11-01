@@ -149,6 +149,15 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
 }
 
 
+def build_curriculum(save: bool = True) -> Dict[str, Any]:
+    """Scan archive and metadata to generate comprehensive curriculum JSON."""
+    records_by_gloss: Dict[str, List[Dict[str, Any]]] = {}
+    if RECORDS_PATH.exists():
+        with open(RECORDS_PATH) as f:
+            records = json.load(f)
+        for r in records:
+            vid = r.get("video_id")
+            if vid and (ARCHIVE_DIR / f"{vid}.mp4").exists():
 
 
-# [Milestone 17/35: architecture refinement]
+# [Milestone 18/35: architecture refinement]
