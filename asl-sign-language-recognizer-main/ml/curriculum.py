@@ -194,6 +194,15 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
                 "hand_count": hint.get("hand_count"),
                 "position": hint.get("position"),
                 "motion": hint.get("motion"),
+                "is_custom": False,
+            })
+            total_words += 1
+
+        processed_levels.append({
+            "id": lvl["id"],
+            "title": lvl["title"],
+            "description": lvl["description"],
+            "icon": lvl["icon"],
 
 
-# [Milestone 22/35: architecture refinement]
+# [Milestone 23/35: architecture refinement]
