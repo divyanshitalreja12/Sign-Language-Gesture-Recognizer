@@ -158,6 +158,15 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
         for r in records:
             vid = r.get("video_id")
             if vid and (ARCHIVE_DIR / f"{vid}.mp4").exists():
+                records_by_gloss.setdefault(r["gloss"], []).append(r)
+
+    # Sort candidates by preference: signschool/asl5200 > others, reasonable length
+    best_video_by_gloss: Dict[str, str] = {}
+    for gloss, items in records_by_gloss.items():
+        # Prefer signschool or asl5200 sources if available
+        def _score(item):
+            src = str(item.get("source", "")).lower()
+            src_score = 10 if "signschool" in src else (8 if "asl" in src else 5)
 
 
-# [Milestone 18/35: architecture refinement]
+# [Milestone 19/35: architecture refinement]
