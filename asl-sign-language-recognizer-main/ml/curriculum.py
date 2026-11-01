@@ -140,6 +140,15 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "position": "chest",
         "motion": "horizontal outward circle",
     },
+    "school": {
+        "tip": "Clap your dominant flat palm downward onto your non-dominant palm twice.",
+        "hand_count": "two",
+        "position": "chest",
+        "motion": "horizontal downward clap",
+    },
+}
 
 
-# [Milestone 16/35: architecture refinement]
+
+
+# [Milestone 17/35: architecture refinement]
