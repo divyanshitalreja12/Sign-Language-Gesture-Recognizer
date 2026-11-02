@@ -13,6 +13,11 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ml.curriculum import SIGN_HINTS, get_curriculum, resolve_reference_video
+from ml.landmarks import extract_video_landmarks
 
 
-# [Milestone 3/40: architecture refinement]
+# Curated confusion tips between commonly confused signs
+CONFUSION_TIPS: Dict[Tuple[str, str], str] = {
+
+
+# [Milestone 4/40: architecture refinement]
