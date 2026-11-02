@@ -8,6 +8,11 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+
+from ml.curriculum import SIGN_HINTS, get_curriculum, resolve_reference_video
 
 
-# [Milestone 2/40: architecture refinement]
+# [Milestone 3/40: architecture refinement]
