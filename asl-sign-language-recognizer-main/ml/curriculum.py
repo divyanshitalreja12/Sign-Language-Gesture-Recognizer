@@ -248,5 +248,14 @@ def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
                     "is_custom": True,
                 })
 
+        if custom_words:
+            custom_level = {
+                "id": "level-custom",
+                "title": "Level 7: 🌟 My Custom Signs",
+                "description": "Your own recorded and trained custom sign library.",
+                "icon": "✨",
+                "words": custom_words,
+            }
 
-# [Milestone 28/35: architecture refinement]
+
+# [Milestone 29/35: architecture refinement]
