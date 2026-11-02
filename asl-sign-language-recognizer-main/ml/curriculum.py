@@ -293,5 +293,14 @@ def resolve_reference_video(gloss: str, is_custom: bool = False) -> Optional[Pat
                     if candidate.exists():
                         return candidate
 
+    # Fallback to direct search in records.json
+    if RECORDS_PATH.exists():
+        with open(RECORDS_PATH) as f:
+            records = json.load(f)
+        for r in records:
+            if r.get("gloss", "").lower() == gloss.lower():
+                vid = r.get("video_id")
+                candidate = ARCHIVE_DIR / f"{vid}.mp4"
 
-# [Milestone 33/35: architecture refinement]
+
+# [Milestone 34/35: architecture refinement]
