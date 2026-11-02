@@ -256,6 +256,15 @@ def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
                 "icon": "✨",
                 "words": custom_words,
             }
+            # Deep copy to avoid mutating cache
+            res = {
+                "total_levels": data["total_levels"] + 1,
+                "total_words": data["total_words"] + len(custom_words),
+                "levels": list(data["levels"]) + [custom_level],
+            }
+            return res
+
+    return data
 
 
-# [Milestone 29/35: architecture refinement]
+# [Milestone 30/35: architecture refinement]
