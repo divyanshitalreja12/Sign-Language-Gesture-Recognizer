@@ -267,4 +267,13 @@ def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
     return data
 
 
-# [Milestone 30/35: architecture refinement]
+def resolve_reference_video(gloss: str, is_custom: bool = False) -> Optional[Path]:
+    """Resolve file path to the reference video for a standard or custom sign."""
+    clean_gloss = gloss.lower().strip()
+    if is_custom or (CUSTOM_SIGNS_DIR / clean_gloss).is_dir():
+        custom_dir = CUSTOM_SIGNS_DIR / clean_gloss
+        if custom_dir.is_dir():
+            clips = sorted(list(custom_dir.glob("*.webm")) + list(custom_dir.glob("*.mp4")))
+
+
+# [Milestone 31/35: architecture refinement]
