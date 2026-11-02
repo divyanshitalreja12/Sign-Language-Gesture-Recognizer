@@ -274,6 +274,15 @@ def resolve_reference_video(gloss: str, is_custom: bool = False) -> Optional[Pat
         custom_dir = CUSTOM_SIGNS_DIR / clean_gloss
         if custom_dir.is_dir():
             clips = sorted(list(custom_dir.glob("*.webm")) + list(custom_dir.glob("*.mp4")))
+            if clips:
+                return clips[0]
+
+    # 1. Prefer web-compatible H.264 video
+    web_clip = WEB_VIDEOS_DIR / f"{clean_gloss}.mp4"
+    if web_clip.is_file():
+        return web_clip
+
+    # 2. Standard WLASL sign fallback to processed_archive
 
 
-# [Milestone 31/35: architecture refinement]
+# [Milestone 32/35: architecture refinement]
