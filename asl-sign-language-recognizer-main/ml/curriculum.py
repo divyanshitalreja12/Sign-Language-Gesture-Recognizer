@@ -229,6 +229,15 @@ def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
             data = json.load(f)
 
     if include_custom and CUSTOM_SIGNS_DIR.exists():
+        custom_words = []
+        for sign_dir in sorted(CUSTOM_SIGNS_DIR.iterdir()):
+            if not sign_dir.is_dir() or sign_dir.name.startswith("."):
+                continue
+            sign_name = sign_dir.name
+            # Look for video clips
+            clips = sorted(list(sign_dir.glob("*.webm")) + list(sign_dir.glob("*.mp4")))
+            if clips:
+                custom_words.append({
 
 
-# [Milestone 26/35: architecture refinement]
+# [Milestone 27/35: architecture refinement]
