@@ -238,6 +238,15 @@ def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
             clips = sorted(list(sign_dir.glob("*.webm")) + list(sign_dir.glob("*.mp4")))
             if clips:
                 custom_words.append({
+                    "gloss": sign_name,
+                    "video_id": clips[0].stem,
+                    "video_url": f"/api/v1/learn/reference/{sign_name}?custom=true",
+                    "tip": f"User-created custom sign '{sign_name}'. Matches your recorded demonstration.",
+                    "hand_count": "dynamic",
+                    "position": "custom",
+                    "motion": "custom motion",
+                    "is_custom": True,
+                })
 
 
-# [Milestone 27/35: architecture refinement]
+# [Milestone 28/35: architecture refinement]
