@@ -283,6 +283,15 @@ def resolve_reference_video(gloss: str, is_custom: bool = False) -> Optional[Pat
         return web_clip
 
     # 2. Standard WLASL sign fallback to processed_archive
+    curriculum = get_curriculum(include_custom=False)
+    for lvl in curriculum.get("levels", []):
+        for w in lvl.get("words", []):
+            if w["gloss"].lower() == clean_gloss:
+                vid_id = w.get("video_id")
+                if vid_id:
+                    candidate = ARCHIVE_DIR / f"{vid_id}.mp4"
+                    if candidate.exists():
+                        return candidate
 
 
-# [Milestone 32/35: architecture refinement]
+# [Milestone 33/35: architecture refinement]
