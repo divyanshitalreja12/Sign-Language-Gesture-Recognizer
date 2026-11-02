@@ -18,6 +18,12 @@ from ml.landmarks import extract_video_landmarks
 
 # Curated confusion tips between commonly confused signs
 CONFUSION_TIPS: Dict[Tuple[str, str], str] = {
+    ("mother", "father"): "For 'mother', touch your chin with your thumb; for 'father', touch your forehead.",
+    ("father", "mother"): "For 'father', touch your forehead; for 'mother', touch your chin.",
+    ("drink", "eat"): "'Drink' tilts a C-cup shape toward your mouth, while 'eat' taps bunched fingertips to your lips.",
+    ("eat", "drink"): "'Eat' taps pinched fingers to the lips; 'drink' tilts a curved cup shape.",
+    ("yes", "no"): "'Yes' is a nodding fist from the wrist; 'no' snaps the index and middle fingers to the thumb.",
+    ("good", "bad"): "'Good' places dominant fingers on lips and drops into flat palm; 'bad' flips outward facing down.",
 
 
-# [Milestone 4/40: architecture refinement]
+# [Milestone 5/40: architecture refinement]
