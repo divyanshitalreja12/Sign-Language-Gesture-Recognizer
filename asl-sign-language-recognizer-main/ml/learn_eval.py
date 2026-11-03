@@ -61,5 +61,10 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     left_present = np.any(np.abs(left_hand_pts) > 1e-4, axis=(1, 2))
     right_present = np.any(np.abs(right_hand_pts) > 1e-4, axis=(1, 2))
 
+    lh_ratio = float(np.mean(left_present))
+    rh_ratio = float(np.mean(right_present))
+    any_hand_ratio = float(np.mean(left_present | right_present))
 
-# [Milestone 12/40: architecture refinement]
+
+
+# [Milestone 13/40: architecture refinement]
