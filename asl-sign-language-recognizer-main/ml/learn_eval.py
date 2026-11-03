@@ -81,6 +81,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     if right_active:
         all_hand_y.extend(right_hand_pts[right_present, :, 1].flatten())
 
+    if all_hand_y:
+        avg_hand_y = float(np.mean(all_hand_y))
+        avg_nose_y = float(np.mean(nose_y))
+        avg_shoulder_y = float(np.mean(shoulders_y))
+        # Elevation score: negative means above shoulders towards nose/head, positive means below shoulders
 
 
-# [Milestone 16/40: architecture refinement]
+# [Milestone 17/40: architecture refinement]
