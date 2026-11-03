@@ -76,6 +76,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     shoulders_y = (pts[:, 1, 1] + pts[:, 2, 1]) / 2.0
 
     all_hand_y = []
+    if left_active:
+        all_hand_y.extend(left_hand_pts[left_present, :, 1].flatten())
+    if right_active:
+        all_hand_y.extend(right_hand_pts[right_present, :, 1].flatten())
 
 
-# [Milestone 15/40: architecture refinement]
+
+# [Milestone 16/40: architecture refinement]
