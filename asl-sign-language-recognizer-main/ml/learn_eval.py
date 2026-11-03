@@ -65,6 +65,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     rh_ratio = float(np.mean(right_present))
     any_hand_ratio = float(np.mean(left_present | right_present))
 
+    # Detect active hands
+    left_active = lh_ratio >= 0.25
+    right_active = rh_ratio >= 0.25
+    active_hand_count = (1 if left_active else 0) + (1 if right_active else 0)
 
 
-# [Milestone 13/40: architecture refinement]
+
+# [Milestone 14/40: architecture refinement]
