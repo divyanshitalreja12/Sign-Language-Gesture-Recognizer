@@ -44,6 +44,12 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
             "left_hand_active": False,
             "right_hand_active": False,
             "hand_count": 0,
+            "avg_elevation": 0.0,
+            "motion_energy": 0.0,
+        }
+
+    # 49 keypoints:
+    # 0..6: 7 pose points (nose=0, l_shoulder=1, r_shoulder=2, l_elbow=3, r_elbow=4, l_wrist=5, r_wrist=6)
 
 
-# [Milestone 9/40: architecture refinement]
+# [Milestone 10/40: architecture refinement]
