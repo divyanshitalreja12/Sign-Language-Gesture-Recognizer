@@ -24,6 +24,11 @@ CONFUSION_TIPS: Dict[Tuple[str, str], str] = {
     ("eat", "drink"): "'Eat' taps pinched fingers to the lips; 'drink' tilts a curved cup shape.",
     ("yes", "no"): "'Yes' is a nodding fist from the wrist; 'no' snaps the index and middle fingers to the thumb.",
     ("good", "bad"): "'Good' places dominant fingers on lips and drops into flat palm; 'bad' flips outward facing down.",
+    ("water", "drink"): "'Water' repeatedly taps a 'W' hand shape against your chin; 'drink' uses a C-hand shape tilting.",
+    ("book", "school"): "'Book' opens two joined flat palms; 'school' claps the dominant palm twice onto the base palm.",
+    ("man", "woman"): "'Man' moves from forehead to chest; 'woman' moves from chin to chest.",
+    ("me", "you"): "'Me' points directly to your own chest; 'you' points forward toward the other person.",
+}
 
 
-# [Milestone 5/40: architecture refinement]
+# [Milestone 6/40: architecture refinement]
