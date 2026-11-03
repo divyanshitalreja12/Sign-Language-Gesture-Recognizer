@@ -70,6 +70,12 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     right_active = rh_ratio >= 0.25
     active_hand_count = (1 if left_active else 0) + (1 if right_active else 0)
 
+    # Elevation: y-position relative to nose (0) and shoulders (1, 2)
+    # MediaPipe: y is inverted (lower y = higher up in the frame)
+    nose_y = pts[:, 0, 1]
+    shoulders_y = (pts[:, 1, 1] + pts[:, 2, 1]) / 2.0
+
+    all_hand_y = []
 
 
-# [Milestone 14/40: architecture refinement]
+# [Milestone 15/40: architecture refinement]
