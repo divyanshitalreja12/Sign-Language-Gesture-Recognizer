@@ -31,4 +31,9 @@ CONFUSION_TIPS: Dict[Tuple[str, str], str] = {
 }
 
 
-# [Milestone 6/40: architecture refinement]
+def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
+    """Extract MediaPipe landmarks from user clip to diagnose kinematics."""
+    try:
+
+
+# [Milestone 7/40: architecture refinement]
