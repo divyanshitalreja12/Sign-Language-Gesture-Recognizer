@@ -55,6 +55,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     pts = coords.reshape(30, 49, 3)
 
     # Hand presence
+    left_hand_pts = pts[:, 7:28, :]
+    right_hand_pts = pts[:, 28:49, :]
+
+    left_present = np.any(np.abs(left_hand_pts) > 1e-4, axis=(1, 2))
+    right_present = np.any(np.abs(right_hand_pts) > 1e-4, axis=(1, 2))
 
 
-# [Milestone 11/40: architecture refinement]
+# [Milestone 12/40: architecture refinement]
