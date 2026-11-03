@@ -34,6 +34,11 @@ CONFUSION_TIPS: Dict[Tuple[str, str], str] = {
 def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     """Extract MediaPipe landmarks from user clip to diagnose kinematics."""
     try:
+        # Extract at 30 frames
+        coords = extract_video_landmarks(video_path, target_frames=30)
+    except Exception as exc:
+        return {
+            "success": False,
 
 
-# [Milestone 7/40: architecture refinement]
+# [Milestone 8/40: architecture refinement]
