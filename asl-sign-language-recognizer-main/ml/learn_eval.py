@@ -39,6 +39,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     except Exception as exc:
         return {
             "success": False,
+            "error": str(exc),
+            "hands_detected_ratio": 0.0,
+            "left_hand_active": False,
+            "right_hand_active": False,
+            "hand_count": 0,
 
 
-# [Milestone 8/40: architecture refinement]
+# [Milestone 9/40: architecture refinement]
