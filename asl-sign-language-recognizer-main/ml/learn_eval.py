@@ -50,6 +50,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
 
     # 49 keypoints:
     # 0..6: 7 pose points (nose=0, l_shoulder=1, r_shoulder=2, l_elbow=3, r_elbow=4, l_wrist=5, r_wrist=6)
+    # 7..27: 21 left hand points
+    # 28..48: 21 right hand points
+    pts = coords.reshape(30, 49, 3)
+
+    # Hand presence
 
 
-# [Milestone 10/40: architecture refinement]
+# [Milestone 11/40: architecture refinement]
