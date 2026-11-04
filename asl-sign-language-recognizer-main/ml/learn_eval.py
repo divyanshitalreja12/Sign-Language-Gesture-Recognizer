@@ -143,6 +143,11 @@ def evaluate_sign_attempt(
     # Check kinematic features from the user's video
     kinematics = analyze_kinematics(video_path)
 
+    # Generate feedback
+    tips: List[str] = []
+    praise: str = ""
+
+    # Look up target hint from curriculum
 
 
-# [Milestone 28/40: architecture refinement]
+# [Milestone 29/40: architecture refinement]
