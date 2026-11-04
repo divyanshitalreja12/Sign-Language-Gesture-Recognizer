@@ -154,6 +154,11 @@ def evaluate_sign_attempt(
 
     if passed:
         praise = f"Outstanding! You nailed '{target_gloss}' with {top1_score * 100:.1f}% confidence."
+        tips.append("Your hand shape, positioning, and motion cadence matched the reference accurately.")
+        xp_earned = 15
+    else:
+        xp_earned = 0
+        praise = f"Almost! Your attempt was close, but the model identified '{top1_gloss or 'unclear'}' instead."
 
 
-# [Milestone 30/40: architecture refinement]
+# [Milestone 31/40: architecture refinement]
