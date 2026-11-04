@@ -112,6 +112,11 @@ def evaluate_sign_attempt(
     video_path: Path,
     is_custom: bool = False,
 ) -> Dict[str, Any]:
+    """Evaluate a user attempt against a target gloss and output diagnostic guidance."""
+    target = target_gloss.strip().lower()
+    top1 = prediction_result.get("top1") or {}
+    top5 = prediction_result.get("top5") or []
 
 
-# [Milestone 22/40: architecture refinement]
+
+# [Milestone 23/40: architecture refinement]
