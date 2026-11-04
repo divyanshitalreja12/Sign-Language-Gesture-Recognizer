@@ -107,6 +107,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
 
 
 def evaluate_sign_attempt(
+    prediction_result: Dict[str, Any],
+    target_gloss: str,
+    video_path: Path,
+    is_custom: bool = False,
+) -> Dict[str, Any]:
 
 
-# [Milestone 21/40: architecture refinement]
+# [Milestone 22/40: architecture refinement]
