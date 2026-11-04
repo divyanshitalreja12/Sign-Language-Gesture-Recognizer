@@ -122,6 +122,12 @@ def evaluate_sign_attempt(
 
     # Find score of the target gloss if in top 5
     target_score = 0.0
+    target_rank = -1
+    for rank, entry in enumerate(top5):
+        if entry["gloss"].lower() == target:
+            target_score = float(entry["score"])
+            target_rank = rank + 1
+            break
 
 
-# [Milestone 24/40: architecture refinement]
+# [Milestone 25/40: architecture refinement]
