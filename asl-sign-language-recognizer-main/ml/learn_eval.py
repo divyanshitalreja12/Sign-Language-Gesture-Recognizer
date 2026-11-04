@@ -138,6 +138,11 @@ def evaluate_sign_attempt(
     elif target_score >= 0.60:
         passed = True
     elif target_rank == 1 and not prediction_result.get("rejected", False):
+        passed = True
+
+    # Check kinematic features from the user's video
+    kinematics = analyze_kinematics(video_path)
 
 
-# [Milestone 27/40: architecture refinement]
+
+# [Milestone 28/40: architecture refinement]
