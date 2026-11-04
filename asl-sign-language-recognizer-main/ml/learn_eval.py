@@ -86,6 +86,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
         avg_nose_y = float(np.mean(nose_y))
         avg_shoulder_y = float(np.mean(shoulders_y))
         # Elevation score: negative means above shoulders towards nose/head, positive means below shoulders
+        elevation_rel_shoulder = avg_shoulder_y - avg_hand_y
+    else:
+        elevation_rel_shoulder = 0.0
+
+    # Motion energy: frame-to-frame displacement of active hands
 
 
-# [Milestone 17/40: architecture refinement]
+# [Milestone 18/40: architecture refinement]
