@@ -91,6 +91,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
         elevation_rel_shoulder = 0.0
 
     # Motion energy: frame-to-frame displacement of active hands
+    disp_l = np.linalg.norm(np.diff(left_hand_pts, axis=0), axis=-1).mean() if left_active else 0.0
+    disp_r = np.linalg.norm(np.diff(right_hand_pts, axis=0), axis=-1).mean() if right_active else 0.0
+    motion_energy = float(disp_l + disp_r)
+
+    return {
 
 
-# [Milestone 18/40: architecture refinement]
+# [Milestone 19/40: architecture refinement]
