@@ -117,6 +117,11 @@ def evaluate_sign_attempt(
     top1 = prediction_result.get("top1") or {}
     top5 = prediction_result.get("top5") or []
 
+    top1_gloss = (top1.get("gloss") or "").lower()
+    top1_score = float(top1.get("score") or 0.0)
+
+    # Find score of the target gloss if in top 5
+    target_score = 0.0
 
 
-# [Milestone 23/40: architecture refinement]
+# [Milestone 24/40: architecture refinement]
