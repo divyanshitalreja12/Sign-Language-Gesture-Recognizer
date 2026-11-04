@@ -129,5 +129,10 @@ def evaluate_sign_attempt(
             target_rank = rank + 1
             break
 
+    # Passing criteria:
+    # 1. Direct top-1 match with reasonable confidence (>= 0.45)
+    # 2. Or high score (>= 0.60)
+    passed = False
 
-# [Milestone 25/40: architecture refinement]
+
+# [Milestone 26/40: architecture refinement]
