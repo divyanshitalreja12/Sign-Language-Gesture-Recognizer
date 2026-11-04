@@ -96,6 +96,12 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     motion_energy = float(disp_l + disp_r)
 
     return {
+        "success": True,
+        "hands_detected_ratio": any_hand_ratio,
+        "left_hand_active": left_active,
+        "right_hand_active": right_active,
+        "hand_count": active_hand_count,
+        "elevation": elevation_rel_shoulder,
 
 
-# [Milestone 19/40: architecture refinement]
+# [Milestone 20/40: architecture refinement]
