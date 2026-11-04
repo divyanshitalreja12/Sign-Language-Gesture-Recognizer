@@ -148,6 +148,12 @@ def evaluate_sign_attempt(
     praise: str = ""
 
     # Look up target hint from curriculum
+    target_hint = SIGN_HINTS.get(target, {})
+    expected_hand_count = target_hint.get("hand_count")
+    expected_pos = target_hint.get("position", "")
+
+    if passed:
+        praise = f"Outstanding! You nailed '{target_gloss}' with {top1_score * 100:.1f}% confidence."
 
 
-# [Milestone 29/40: architecture refinement]
+# [Milestone 30/40: architecture refinement]
