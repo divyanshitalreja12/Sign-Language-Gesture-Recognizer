@@ -102,6 +102,11 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
         "right_hand_active": right_active,
         "hand_count": active_hand_count,
         "elevation": elevation_rel_shoulder,
+        "motion_energy": motion_energy,
+    }
 
 
-# [Milestone 20/40: architecture refinement]
+def evaluate_sign_attempt(
+
+
+# [Milestone 21/40: architecture refinement]
