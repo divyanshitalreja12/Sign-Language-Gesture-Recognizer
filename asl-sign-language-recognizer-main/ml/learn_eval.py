@@ -133,6 +133,11 @@ def evaluate_sign_attempt(
     # 1. Direct top-1 match with reasonable confidence (>= 0.45)
     # 2. Or high score (>= 0.60)
     passed = False
+    if top1_gloss == target and top1_score >= 0.45:
+        passed = True
+    elif target_score >= 0.60:
+        passed = True
+    elif target_rank == 1 and not prediction_result.get("rejected", False):
 
 
-# [Milestone 26/40: architecture refinement]
+# [Milestone 27/40: architecture refinement]
