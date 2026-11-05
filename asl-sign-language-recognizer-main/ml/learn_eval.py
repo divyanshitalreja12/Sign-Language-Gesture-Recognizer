@@ -185,6 +185,11 @@ def evaluate_sign_attempt(
         # Diagnostic 5: Confusion pair guidance
         pair_key = (target, top1_gloss)
         if pair_key in CONFUSION_TIPS:
+            tips.append(f"💡 Key Difference: {CONFUSION_TIPS[pair_key]}")
+
+        # General hint fallback
+        if target_hint.get("tip"):
+            tips.append(f"Signing Rule: {target_hint['tip']}")
 
 
-# [Milestone 36/40: architecture refinement]
+# [Milestone 37/40: architecture refinement]
