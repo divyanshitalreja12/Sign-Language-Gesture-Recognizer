@@ -195,6 +195,11 @@ def evaluate_sign_attempt(
         "passed": passed,
         "target_gloss": target_gloss,
         "predicted_gloss": top1_gloss,
+        "confidence": top1_score if top1_gloss == target else target_score,
+        "target_rank": target_rank,
+        "praise": praise,
+        "feedback": tips,
+        "xp_earned": xp_earned,
 
 
-# [Milestone 38/40: architecture refinement]
+# [Milestone 39/40: architecture refinement]
