@@ -4,6 +4,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import app
+from backend.auth import create_access_token, decode_access_token, hash_password, verify_password
+from backend.database import get_user_progress, record_sign_progress
+from ml.curriculum import get_curriculum, resolve_reference_video
 
 
-# [Milestone 2/30: architecture refinement]
+# [Milestone 3/30: architecture refinement]
