@@ -160,5 +160,10 @@ def evaluate_sign_attempt(
         xp_earned = 0
         praise = f"Almost! Your attempt was close, but the model identified '{top1_gloss or 'unclear'}' instead."
 
+        # Diagnostic 1: Hand visibility
+        if kinematics["hands_detected_ratio"] < 0.40:
+            tips.append("Your hands were not detected consistently. Keep both hands clearly within the camera frame.")
 
-# [Milestone 31/40: architecture refinement]
+
+
+# [Milestone 32/40: architecture refinement]
