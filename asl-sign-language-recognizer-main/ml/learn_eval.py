@@ -191,5 +191,10 @@ def evaluate_sign_attempt(
         if target_hint.get("tip"):
             tips.append(f"Signing Rule: {target_hint['tip']}")
 
+    return {
+        "passed": passed,
+        "target_gloss": target_gloss,
+        "predicted_gloss": top1_gloss,
 
-# [Milestone 37/40: architecture refinement]
+
+# [Milestone 38/40: architecture refinement]
