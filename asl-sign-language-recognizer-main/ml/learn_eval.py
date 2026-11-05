@@ -164,6 +164,11 @@ def evaluate_sign_attempt(
         if kinematics["hands_detected_ratio"] < 0.40:
             tips.append("Your hands were not detected consistently. Keep both hands clearly within the camera frame.")
 
+        # Diagnostic 2: Hand count mismatch
+        if expected_hand_count == "two" and kinematics["hand_count"] == 1:
+            tips.append(f"Notice: '{target}' requires both hands working together. Make sure both hands are engaged.")
+        elif expected_hand_count == "one" and kinematics["hand_count"] == 2 and not is_custom:
+            tips.append(f"Notice: '{target}' is typically signed with just one dominant hand.")
 
 
-# [Milestone 32/40: architecture refinement]
+# [Milestone 33/40: architecture refinement]
