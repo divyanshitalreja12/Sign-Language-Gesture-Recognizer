@@ -200,6 +200,12 @@ def evaluate_sign_attempt(
         "praise": praise,
         "feedback": tips,
         "xp_earned": xp_earned,
+        "kinematics": {
+            "hands_detected": kinematics["hands_detected_ratio"] >= 0.4,
+            "active_hand_count": kinematics["hand_count"],
+            "motion_energy": round(kinematics["motion_energy"], 4),
+        },
+    }
 
 
-# [Milestone 39/40: architecture refinement]
+# [Milestone 40/40: architecture refinement]
