@@ -9,4 +9,7 @@ from backend.database import get_user_progress, record_sign_progress
 from ml.curriculum import get_curriculum, resolve_reference_video
 
 
-# [Milestone 3/30: architecture refinement]
+client = TestClient(app)
+
+
+# [Milestone 4/30: architecture refinement]
