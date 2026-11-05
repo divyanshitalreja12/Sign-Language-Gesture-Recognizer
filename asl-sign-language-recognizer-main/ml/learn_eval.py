@@ -180,6 +180,11 @@ def evaluate_sign_attempt(
 
         # Diagnostic 4: Movement dynamic
         if kinematics["motion_energy"] < 0.005 and kinematics["hands_detected_ratio"] >= 0.4:
+            tips.append("Motion tip: Try signing with a more fluid, dynamic motion rather than holding still.")
+
+        # Diagnostic 5: Confusion pair guidance
+        pair_key = (target, top1_gloss)
+        if pair_key in CONFUSION_TIPS:
 
 
-# [Milestone 35/40: architecture refinement]
+# [Milestone 36/40: architecture refinement]
