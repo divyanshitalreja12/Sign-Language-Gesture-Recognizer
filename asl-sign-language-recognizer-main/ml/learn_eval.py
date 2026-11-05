@@ -170,5 +170,10 @@ def evaluate_sign_attempt(
         elif expected_hand_count == "one" and kinematics["hand_count"] == 2 and not is_custom:
             tips.append(f"Notice: '{target}' is typically signed with just one dominant hand.")
 
+        # Diagnostic 3: Spatial elevation
+        if "mouth" in expected_pos or "chin" in expected_pos or "face" in expected_pos:
+            if kinematics["elevation"] < 0.05 and kinematics["hands_detected_ratio"] >= 0.4:
+                tips.append(f"Position tip: Raise your hand higher toward your chin/face for '{target}'.")
 
-# [Milestone 33/40: architecture refinement]
+
+# [Milestone 34/40: architecture refinement]
