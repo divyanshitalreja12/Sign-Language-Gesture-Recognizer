@@ -13,6 +13,10 @@ client = TestClient(app)
 
 
 def test_auth_password_hashing():
+    pwd = "securepassword123"
+    h, salt = hash_password(pwd)
+    assert verify_password(pwd, h, salt) is True
+    assert verify_password("wrongpassword", h, salt) is False
 
 
-# [Milestone 5/30: architecture refinement]
+# [Milestone 6/30: architecture refinement]
