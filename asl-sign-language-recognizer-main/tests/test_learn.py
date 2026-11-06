@@ -32,6 +32,10 @@ def test_jwt_token_creation_and_verification():
 
 def test_curriculum_integrity():
     curr = get_curriculum(include_custom=True)
+    assert curr["total_levels"] >= 6
+    assert curr["total_words"] >= 100
+
+    # Ensure Level 1 has common words
 
 
-# [Milestone 11/30: architecture refinement]
+# [Milestone 12/30: architecture refinement]
