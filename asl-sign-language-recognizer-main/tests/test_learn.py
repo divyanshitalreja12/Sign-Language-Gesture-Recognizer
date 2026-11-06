@@ -30,5 +30,8 @@ def test_jwt_token_creation_and_verification():
     assert decode_access_token(token + "corrupt") is None
 
 
+def test_curriculum_integrity():
+    curr = get_curriculum(include_custom=True)
 
-# [Milestone 10/30: architecture refinement]
+
+# [Milestone 11/30: architecture refinement]
