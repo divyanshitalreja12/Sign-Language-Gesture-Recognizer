@@ -23,6 +23,9 @@ def test_jwt_token_creation_and_verification():
     token = create_access_token(user_id=42, username="sign_learner")
     payload = decode_access_token(token)
     assert payload is not None
+    assert payload["sub"] == "42"
+    assert payload["username"] == "sign_learner"
 
 
-# [Milestone 8/30: architecture refinement]
+
+# [Milestone 9/30: architecture refinement]
