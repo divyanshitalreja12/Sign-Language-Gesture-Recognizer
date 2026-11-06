@@ -41,4 +41,7 @@ def test_curriculum_integrity():
     assert "yes" in words or "no" in words or "help" in words
 
 
-# [Milestone 13/30: architecture refinement]
+def test_reference_video_resolver():
+
+
+# [Milestone 14/30: architecture refinement]
