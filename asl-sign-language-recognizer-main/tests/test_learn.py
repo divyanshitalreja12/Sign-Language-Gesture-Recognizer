@@ -45,6 +45,9 @@ def test_reference_video_resolver():
     # Standard WLASL sign
     book_vid = resolve_reference_video("book")
     assert book_vid is not None
+    assert book_vid.exists()
+
+    # Streaming API
 
 
-# [Milestone 15/30: architecture refinement]
+# [Milestone 16/30: architecture refinement]
