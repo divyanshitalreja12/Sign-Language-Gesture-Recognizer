@@ -42,6 +42,9 @@ def test_curriculum_integrity():
 
 
 def test_reference_video_resolver():
+    # Standard WLASL sign
+    book_vid = resolve_reference_video("book")
+    assert book_vid is not None
 
 
-# [Milestone 14/30: architecture refinement]
+# [Milestone 15/30: architecture refinement]
