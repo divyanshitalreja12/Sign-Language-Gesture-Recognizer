@@ -36,6 +36,9 @@ def test_curriculum_integrity():
     assert curr["total_words"] >= 100
 
     # Ensure Level 1 has common words
+    level1 = curr["levels"][0]
+    words = [w["gloss"] for w in level1["words"]]
+    assert "yes" in words or "no" in words or "help" in words
 
 
-# [Milestone 12/30: architecture refinement]
+# [Milestone 13/30: architecture refinement]
