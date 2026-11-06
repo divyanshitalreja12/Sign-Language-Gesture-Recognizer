@@ -26,6 +26,9 @@ def test_jwt_token_creation_and_verification():
     assert payload["sub"] == "42"
     assert payload["username"] == "sign_learner"
 
+    # Corrupt token
+    assert decode_access_token(token + "corrupt") is None
 
 
-# [Milestone 9/30: architecture refinement]
+
+# [Milestone 10/30: architecture refinement]
