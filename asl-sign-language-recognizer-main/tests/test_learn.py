@@ -19,4 +19,7 @@ def test_auth_password_hashing():
     assert verify_password("wrongpassword", h, salt) is False
 
 
-# [Milestone 6/30: architecture refinement]
+def test_jwt_token_creation_and_verification():
+
+
+# [Milestone 7/30: architecture refinement]
