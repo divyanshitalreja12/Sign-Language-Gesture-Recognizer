@@ -12,4 +12,7 @@ from ml.curriculum import get_curriculum, resolve_reference_video
 client = TestClient(app)
 
 
-# [Milestone 4/30: architecture refinement]
+def test_auth_password_hashing():
+
+
+# [Milestone 5/30: architecture refinement]
