@@ -75,5 +75,8 @@ def test_auth_api_flow():
     })
     assert log_res.status_code == 200
 
+    # Auth Me
+    me_res = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
 
-# [Milestone 24/30: architecture refinement]
+
+# [Milestone 25/30: architecture refinement]
