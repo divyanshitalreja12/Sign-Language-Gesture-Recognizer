@@ -53,4 +53,8 @@ def test_reference_video_resolver():
     assert res.headers["content-type"] in ("video/mp4", "video/webm")
 
 
-# [Milestone 17/30: architecture refinement]
+def test_auth_api_flow():
+    import uuid
+
+
+# [Milestone 18/30: architecture refinement]
