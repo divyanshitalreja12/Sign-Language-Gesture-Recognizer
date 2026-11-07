@@ -70,6 +70,10 @@ def test_auth_api_flow():
 
     # Login
     log_res = client.post("/api/v1/auth/login", json={
+        "username_or_email": uname,
+        "password": pwd,
+    })
+    assert log_res.status_code == 200
 
 
-# [Milestone 23/30: architecture refinement]
+# [Milestone 24/30: architecture refinement]
