@@ -55,6 +55,9 @@ def test_reference_video_resolver():
 
 def test_auth_api_flow():
     import uuid
+    uname = f"u_{uuid.uuid4().hex[:8]}"
+    email = f"{uname}@example.com"
+    pwd = "password123"
 
 
-# [Milestone 18/30: architecture refinement]
+# [Milestone 19/30: architecture refinement]
