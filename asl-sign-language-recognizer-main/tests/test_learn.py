@@ -64,6 +64,9 @@ def test_auth_api_flow():
         "username": uname,
         "email": email,
         "password": pwd,
+    })
+    assert reg_res.status_code == 200
+    token = reg_res.json()["token"]
 
 
-# [Milestone 21/30: architecture refinement]
+# [Milestone 22/30: architecture refinement]
