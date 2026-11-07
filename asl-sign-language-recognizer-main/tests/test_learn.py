@@ -59,5 +59,8 @@ def test_auth_api_flow():
     email = f"{uname}@example.com"
     pwd = "password123"
 
+    # Register
+    reg_res = client.post("/api/v1/auth/register", json={
 
-# [Milestone 19/30: architecture refinement]
+
+# [Milestone 20/30: architecture refinement]
