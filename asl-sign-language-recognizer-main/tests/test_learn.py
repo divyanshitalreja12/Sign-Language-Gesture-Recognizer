@@ -48,6 +48,9 @@ def test_reference_video_resolver():
     assert book_vid.exists()
 
     # Streaming API
+    res = client.get("/api/v1/learn/reference/book")
+    assert res.status_code == 200
+    assert res.headers["content-type"] in ("video/mp4", "video/webm")
 
 
-# [Milestone 16/30: architecture refinement]
+# [Milestone 17/30: architecture refinement]
