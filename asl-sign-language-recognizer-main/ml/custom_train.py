@@ -30,6 +30,17 @@ CUSTOM_DATA_DIR = Path("data/custom_signs")
 CUSTOM_CHECKPOINT = Path("artifacts/landmarks/custom_model.pt")
 CUSTOM_MANIFEST = Path("artifacts/landmarks/custom_manifest.json")
 BASE_CHECKPOINT = Path("artifacts/landmarks/best_landmark_model.pt")
+LABELS_PATH = Path("data/wlasl100/metadata/label_map.json")
 
 
-# [Milestone 3/35: architecture refinement]
+def scan_custom_dataset(data_dir=CUSTOM_DATA_DIR, extract_missing=False):
+    """Scan custom sign directory structure: data/custom_signs/<sign_name>/<clip_id>.mp4/.npy."""
+    data_dir = Path(data_dir)
+    signs = {}
+    if not data_dir.exists():
+        return signs
+
+    for sign_dir in sorted(data_dir.iterdir()):
+
+
+# [Milestone 4/35: architecture refinement]
