@@ -81,5 +81,8 @@ def test_auth_api_flow():
     assert me_res.json()["user"]["username"] == uname
 
 
+def test_learning_progress_recording():
+    import uuid
 
-# [Milestone 26/30: architecture refinement]
+
+# [Milestone 27/30: architecture refinement]
