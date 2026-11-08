@@ -86,6 +86,9 @@ def test_learning_progress_recording():
     uname = f"u_{uuid.uuid4().hex[:8]}"
     pwd_h, salt = hash_password("pass123")
     from backend.database import create_user
+    u = create_user(uname, f"{uname}@example.com", pwd_h, salt)
+    uid = u["id"]
 
 
-# [Milestone 28/30: architecture refinement]
+
+# [Milestone 29/30: architecture refinement]
