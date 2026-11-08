@@ -83,6 +83,9 @@ def test_auth_api_flow():
 
 def test_learning_progress_recording():
     import uuid
+    uname = f"u_{uuid.uuid4().hex[:8]}"
+    pwd_h, salt = hash_password("pass123")
+    from backend.database import create_user
 
 
-# [Milestone 27/30: architecture refinement]
+# [Milestone 28/30: architecture refinement]
