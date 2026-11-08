@@ -89,6 +89,10 @@ def test_learning_progress_recording():
     u = create_user(uname, f"{uname}@example.com", pwd_h, salt)
     uid = u["id"]
 
+    prog = record_sign_progress(uid, "book", passed=True, score=0.92, xp_gain=15)
+    assert prog["mastered_count"] == 1
+    assert prog["signs"]["book"]["status"] == "mastered"
+    assert prog["signs"]["book"]["best_score"] == 0.92
 
 
-# [Milestone 29/30: architecture refinement]
+# [Milestone 30/30: architecture refinement]
