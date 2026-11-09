@@ -161,6 +161,17 @@ def train_custom_model(
     if LABELS_PATH.exists():
         with open(LABELS_PATH) as f:
             base_labels = json.load(f)
+    elif Path(base_checkpoint_path).exists():
+        chk = torch.load(base_checkpoint_path, map_location="cpu")
+        base_labels = chk.get("labels", [])
+
+    # Merged labels: base classes + custom classes
+    custom_class_names = sorted(list(custom_signs.keys()))
+    merged_labels = list(base_labels)
+    for c_name in custom_class_names:
+        if c_name not in merged_labels:
+            merged_labels.append(c_name)
 
 
-# [Milestone 15/35: architecture refinement]
+
+# [Milestone 16/35: architecture refinement]
