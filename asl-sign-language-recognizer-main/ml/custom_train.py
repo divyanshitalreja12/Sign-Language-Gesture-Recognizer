@@ -128,6 +128,17 @@ class CustomLandmarkDataset(Dataset):
         if self.augment:
             coords = self._augment(coords)
 
+        features = compute_enhanced_features(coords)
+        return torch.from_numpy(features), sample["label"]
 
 
-# [Milestone 12/35: architecture refinement]
+def train_custom_model(
+    base_checkpoint_path=BASE_CHECKPOINT,
+    custom_data_dir=CUSTOM_DATA_DIR,
+    output_checkpoint=CUSTOM_CHECKPOINT,
+    epochs=35,
+    batch_size=16,
+    lr=1e-3,
+
+
+# [Milestone 13/35: architecture refinement]
