@@ -107,6 +107,17 @@ class CustomLandmarkDataset(Dataset):
         if np.random.random() < 0.4:
             pts[:, :, 0] = -pts[:, :, 0]
             left_hand = pts[:, 0:21, :].copy()
+            right_hand = pts[:, 21:42, :].copy()
+            pts[:, 0:21, :] = right_hand
+            pts[:, 21:42, :] = left_hand
+
+        return pts.reshape(T, -1).astype(np.float32)
+
+    def __getitem__(self, idx):
+        sample = self.samples[idx]
+        npy_path = Path(sample["path"])
+        if npy_path.exists():
+            coords = np.load(npy_path, allow_pickle=False)
 
 
-# [Milestone 10/35: architecture refinement]
+# [Milestone 11/35: architecture refinement]
