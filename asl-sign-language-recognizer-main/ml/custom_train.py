@@ -97,5 +97,16 @@ class CustomLandmarkDataset(Dataset):
             valid = np.any(xy != 0, axis=-1)
             pts[t, valid, :2] = np.dot(xy[valid], rot_mat)
 
+        shift_xy = np.random.uniform(-0.025, 0.025, size=(1, 1, 2)).astype(np.float32)
+        pts[:, :, :2] = np.where(mask[:, :, :2], pts[:, :, :2] + shift_xy, 0.0)
 
-# [Milestone 9/35: architecture refinement]
+        noise = np.random.normal(0, 0.006, pts.shape).astype(np.float32)
+        pts = np.where(mask, pts + noise, 0.0)
+
+        # Mirror/handedness flip with 40% probability
+        if np.random.random() < 0.4:
+            pts[:, :, 0] = -pts[:, :, 0]
+            left_hand = pts[:, 0:21, :].copy()
+
+
+# [Milestone 10/35: architecture refinement]
