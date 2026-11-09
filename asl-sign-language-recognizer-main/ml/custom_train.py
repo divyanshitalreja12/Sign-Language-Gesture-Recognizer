@@ -74,6 +74,17 @@ class CustomLandmarkDataset(Dataset):
 
     def __init__(self, samples, augment=True, target_frames=45):
         self.samples = samples
+        self.augment = augment
+        self.target_frames = target_frames
+
+    def __len__(self):
+        return len(self.samples)
+
+    def _augment(self, coords):
+        T = coords.shape[0]
+        pts = coords.reshape(T, -1, 3).copy()
+        mask = np.any(pts != 0, axis=-1, keepdims=True)
 
 
-# [Milestone 7/35: architecture refinement]
+
+# [Milestone 8/35: architecture refinement]
