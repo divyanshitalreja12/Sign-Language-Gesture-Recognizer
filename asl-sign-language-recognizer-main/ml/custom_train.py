@@ -118,6 +118,16 @@ class CustomLandmarkDataset(Dataset):
         npy_path = Path(sample["path"])
         if npy_path.exists():
             coords = np.load(npy_path, allow_pickle=False)
+        else:
+            coords = np.zeros((self.target_frames, FEATURE_DIM), dtype=np.float32)
+
+        # Ensure consistent temporal length across clips
+        if coords.shape[0] != self.target_frames:
+            coords = temporal_resample(coords, target_len=self.target_frames)
+
+        if self.augment:
+            coords = self._augment(coords)
 
 
-# [Milestone 11/35: architecture refinement]
+
+# [Milestone 12/35: architecture refinement]
