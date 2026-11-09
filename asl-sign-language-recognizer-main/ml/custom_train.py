@@ -139,6 +139,17 @@ def train_custom_model(
     epochs=35,
     batch_size=16,
     lr=1e-3,
+    device="auto",
+    seed=42,
+    progress_callback=None,
+):
+    """Fine-tune or train custom signs on top of the landmark model."""
+    seed_everything(seed)
+    out_dir = Path(output_checkpoint).parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if progress_callback:
+        progress_callback("extracting", {"message": "Validating and extracting MediaPipe landmarks..."})
 
 
-# [Milestone 13/35: architecture refinement]
+# [Milestone 14/35: architecture refinement]
