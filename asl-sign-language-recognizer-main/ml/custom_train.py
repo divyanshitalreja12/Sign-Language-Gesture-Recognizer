@@ -64,5 +64,16 @@ def scan_custom_dataset(data_dir=CUSTOM_DATA_DIR, extract_missing=False):
                 # Count the video even if npy extraction is deferred to training
                 clips.append(vid_file)
 
+        if clips:
+            signs[sign_name] = sorted(list(set(clips)))
+    return signs
 
-# [Milestone 6/35: architecture refinement]
+
+class CustomLandmarkDataset(Dataset):
+    """Dataset yielding (enhanced_features, label_idx) for custom + base samples."""
+
+    def __init__(self, samples, augment=True, target_frames=45):
+        self.samples = samples
+
+
+# [Milestone 7/35: architecture refinement]
