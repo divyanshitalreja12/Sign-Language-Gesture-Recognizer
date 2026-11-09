@@ -52,6 +52,17 @@ def scan_custom_dataset(data_dir=CUSTOM_DATA_DIR, extract_missing=False):
             npy_file = vid_file.with_suffix(".npy")
             if npy_file.exists():
                 if npy_file not in clips:
+                    clips.append(npy_file)
+            elif extract_missing:
+                try:
+                    coords = extract_video_landmarks(vid_file, target_frames=45)
+                    np.save(npy_file, coords)
+                    clips.append(npy_file)
+                except Exception as exc:
+                    print(f"Warning: could not extract landmarks for {vid_file}: {exc}")
+            else:
+                # Count the video even if npy extraction is deferred to training
+                clips.append(vid_file)
 
 
-# [Milestone 5/35: architecture refinement]
+# [Milestone 6/35: architecture refinement]
