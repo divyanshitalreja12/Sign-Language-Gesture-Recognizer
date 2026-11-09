@@ -41,6 +41,17 @@ def scan_custom_dataset(data_dir=CUSTOM_DATA_DIR, extract_missing=False):
         return signs
 
     for sign_dir in sorted(data_dir.iterdir()):
+        if not sign_dir.is_dir() or sign_dir.name.startswith("."):
+            continue
+        sign_name = sign_dir.name
+        clips = list(sign_dir.glob("*.npy"))
+
+        # Look for video files
+        video_files = list(sign_dir.glob("*.webm")) + list(sign_dir.glob("*.mp4"))
+        for vid_file in video_files:
+            npy_file = vid_file.with_suffix(".npy")
+            if npy_file.exists():
+                if npy_file not in clips:
 
 
-# [Milestone 4/35: architecture refinement]
+# [Milestone 5/35: architecture refinement]
