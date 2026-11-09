@@ -85,6 +85,17 @@ class CustomLandmarkDataset(Dataset):
         pts = coords.reshape(T, -1, 3).copy()
         mask = np.any(pts != 0, axis=-1, keepdims=True)
 
+        scale = np.random.uniform(0.90, 1.10)
+        pts = np.where(mask, pts * scale, 0.0)
+
+        theta = np.radians(np.random.uniform(-10.0, 10.0))
+        cos_t, sin_t = np.cos(theta), np.sin(theta)
+        rot_mat = np.array([[cos_t, -sin_t], [sin_t, cos_t]], dtype=np.float32)
+
+        for t in range(T):
+            xy = pts[t, :, :2]
+            valid = np.any(xy != 0, axis=-1)
+            pts[t, valid, :2] = np.dot(xy[valid], rot_mat)
 
 
-# [Milestone 8/35: architecture refinement]
+# [Milestone 9/35: architecture refinement]
