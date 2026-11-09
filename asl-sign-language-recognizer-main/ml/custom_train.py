@@ -151,5 +151,16 @@ def train_custom_model(
     if progress_callback:
         progress_callback("extracting", {"message": "Validating and extracting MediaPipe landmarks..."})
 
+    # 1. Discover custom signs
+    custom_signs = scan_custom_dataset(custom_data_dir, extract_missing=True)
+    if not custom_signs:
+        raise ValueError("No custom sign recordings found in " + str(custom_data_dir))
 
-# [Milestone 14/35: architecture refinement]
+    # 2. Load base labels
+    base_labels = []
+    if LABELS_PATH.exists():
+        with open(LABELS_PATH) as f:
+            base_labels = json.load(f)
+
+
+# [Milestone 15/35: architecture refinement]
