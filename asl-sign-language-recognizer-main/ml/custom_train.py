@@ -259,6 +259,17 @@ def train_custom_model(
     if Path(base_checkpoint_path).is_file():
         try:
             chk = torch.load(base_checkpoint_path, map_location="cpu")
+            st = chk["model_state"]
+            model_dict = model.state_dict()
+            matched_count = 0
+            for k, v in st.items():
+                if k in model_dict and model_dict[k].shape == v.shape:
+                    model_dict[k] = v.clone()
+                    matched_count += 1
+                elif k == "classifier.4.weight" and v.shape[1] == model_dict[k].shape[1]:
+                    old_classes = v.shape[0]
+                    model_dict[k][:old_classes] = v.clone()
+                    matched_count += 1
 
 
-# [Milestone 24/35: architecture refinement]
+# [Milestone 25/35: architecture refinement]
