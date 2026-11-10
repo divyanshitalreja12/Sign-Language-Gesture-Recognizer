@@ -292,6 +292,17 @@ def train_custom_model(
     criterion = FocalLoss(gamma=2.0, label_smoothing=0.08)
 
     # Differential learning rate: preserve backbone features, adapt classification head
+    backbone_params = [p for n, p in model.named_parameters() if not n.startswith("classifier.4")]
+    head_params = list(model.classifier[4].parameters())
+    optimizer = torch.optim.AdamW([
+        {"params": backbone_params, "lr": lr * 0.15},
+        {"params": head_params, "lr": lr * 1.5},
+    ], weight_decay=1e-3)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)
+
+    best_val_top1 = 0.0
+    history = []
 
 
-# [Milestone 27/35: architecture refinement]
+
+# [Milestone 28/35: architecture refinement]
