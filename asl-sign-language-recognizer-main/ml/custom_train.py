@@ -194,6 +194,17 @@ def train_custom_model(
             split_idx = max(1, int(len(paths) * 0.25))
             val_paths = paths[:split_idx]
             tr_paths = paths[split_idx:]
+        else:
+            val_paths = paths
+            tr_paths = paths
+
+        for p in tr_paths:
+            # Oversample custom signs so they get sufficient gradient representation
+            repeat = max(2, 24 // len(tr_paths))
+            for _ in range(repeat):
+                train_samples.append({"path": str(p), "label": sign_id, "gloss": sign_name})
+        for p in val_paths:
+            val_samples.append({"path": str(p), "label": sign_id, "gloss": sign_name})
 
 
-# [Milestone 18/35: architecture refinement]
+# [Milestone 19/35: architecture refinement]
