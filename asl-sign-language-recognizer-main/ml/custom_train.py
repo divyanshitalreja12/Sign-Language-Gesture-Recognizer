@@ -249,6 +249,16 @@ def train_custom_model(
         except Exception as exc:
             print(f"Notice: could not inspect base checkpoint ({exc})")
 
+    model = LandmarkClassifier(
+        in_features=ENHANCED_FEATURE_DIM,
+        num_classes=total_classes,
+        hidden_dim=hidden_dim,
+        lstm_layers=lstm_layers,
+    )
+
+    if Path(base_checkpoint_path).is_file():
+        try:
+            chk = torch.load(base_checkpoint_path, map_location="cpu")
 
 
-# [Milestone 23/35: architecture refinement]
+# [Milestone 24/35: architecture refinement]
