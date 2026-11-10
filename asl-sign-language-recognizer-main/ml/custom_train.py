@@ -206,5 +206,16 @@ def train_custom_model(
         for p in val_paths:
             val_samples.append({"path": str(p), "label": sign_id, "gloss": sign_name})
 
+    # Add a representative subset of base classes from data/landmarks if available
+    base_landmark_dir = Path("data/landmarks")
+    if base_landmark_dir.exists():
+        manifest_path = Path("reports/dataset/manifest.json")
+        if manifest_path.exists():
+            with open(manifest_path) as f:
+                manifest = json.load(f)
+            base_train = [s for s in manifest["samples"] if s["split"] == "train"]
+            base_by_class = Counter()
+            for s in base_train:
 
-# [Milestone 19/35: architecture refinement]
+
+# [Milestone 20/35: architecture refinement]
