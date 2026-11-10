@@ -270,6 +270,17 @@ def train_custom_model(
                     old_classes = v.shape[0]
                     model_dict[k][:old_classes] = v.clone()
                     matched_count += 1
+                elif k == "classifier.4.bias" and len(v.shape) == 1:
+                    old_classes = v.shape[0]
+                    model_dict[k][:old_classes] = v.clone()
+                    matched_count += 1
+            model.load_state_dict(model_dict)
+            base_checkpoint_loaded = True
+            print(f"Successfully transferred {matched_count} layers from base model to custom model.")
+        except Exception as exc:
+            print(f"Notice: initialized fresh custom model ({exc})")
+
+    model.to(dev)
 
 
-# [Milestone 25/35: architecture refinement]
+# [Milestone 26/35: architecture refinement]
