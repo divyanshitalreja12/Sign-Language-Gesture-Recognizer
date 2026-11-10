@@ -282,5 +282,16 @@ def train_custom_model(
 
     model.to(dev)
 
+    # 6. Dataloaders
+    target_frames = 30
+    train_ds = CustomLandmarkDataset(train_samples, augment=True, target_frames=target_frames)
+    val_ds = CustomLandmarkDataset(val_samples, augment=False, target_frames=target_frames)
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, drop_last=False)
+    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
-# [Milestone 26/35: architecture refinement]
+    criterion = FocalLoss(gamma=2.0, label_smoothing=0.08)
+
+    # Differential learning rate: preserve backbone features, adapt classification head
+
+
+# [Milestone 27/35: architecture refinement]
