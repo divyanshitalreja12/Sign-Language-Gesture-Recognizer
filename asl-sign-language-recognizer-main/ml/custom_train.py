@@ -183,6 +183,17 @@ def train_custom_model(
 
     # 3. Build training dataset
     train_samples = []
+    val_samples = []
+
+    # Add custom samples
+    for sign_name, clip_paths in custom_signs.items():
+        sign_id = label_to_id[sign_name]
+        paths = list(clip_paths)
+        random.shuffle(paths)
+        if len(paths) >= 4:
+            split_idx = max(1, int(len(paths) * 0.25))
+            val_paths = paths[:split_idx]
+            tr_paths = paths[split_idx:]
 
 
-# [Milestone 17/35: architecture refinement]
+# [Milestone 18/35: architecture refinement]
