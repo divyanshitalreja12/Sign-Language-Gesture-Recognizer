@@ -239,5 +239,16 @@ def train_custom_model(
     lstm_layers = 2
     base_checkpoint_loaded = False
 
+    if Path(base_checkpoint_path).is_file():
+        try:
+            chk = torch.load(base_checkpoint_path, map_location="cpu")
+            st = chk["model_state"]
+            if "input_proj.0.weight" in st:
+                hidden_dim = st["input_proj.0.weight"].shape[0]
+            lstm_layers = 3 if "lstm.weight_ih_l2" in st else 2
+        except Exception as exc:
+            print(f"Notice: could not inspect base checkpoint ({exc})")
 
-# [Milestone 22/35: architecture refinement]
+
+
+# [Milestone 23/35: architecture refinement]
