@@ -216,6 +216,17 @@ def train_custom_model(
             base_train = [s for s in manifest["samples"] if s["split"] == "train"]
             base_by_class = Counter()
             for s in base_train:
+                if base_by_class[s["label"]] < 3:
+                    npy = base_landmark_dir / f"{s['video_id']}.npy"
+                    if npy.exists():
+                        train_samples.append({"path": str(npy), "label": s["label"], "gloss": s["gloss"]})
+                        base_by_class[s["label"]] += 1
+
+    print(f"Custom training samples: {len(train_samples)}, validation samples: {len(val_samples)}")
+    print(f"Total vocabulary: {total_classes} classes ({len(custom_class_names)} custom)")
+
+    # 4. Device selection
+    if device == "auto":
 
 
-# [Milestone 20/35: architecture refinement]
+# [Milestone 21/35: architecture refinement]
