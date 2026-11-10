@@ -172,6 +172,17 @@ def train_custom_model(
         if c_name not in merged_labels:
             merged_labels.append(c_name)
 
+    total_classes = len(merged_labels)
+    label_to_id = {name: idx for idx, name in enumerate(merged_labels)}
+
+    if progress_callback:
+        progress_callback("preparing", {
+            "message": f"Organizing {len(custom_class_names)} custom sign(s) into vocabulary of {total_classes} classes...",
+            "custom_classes": custom_class_names,
+        })
+
+    # 3. Build training dataset
+    train_samples = []
 
 
-# [Milestone 16/35: architecture refinement]
+# [Milestone 17/35: architecture refinement]
