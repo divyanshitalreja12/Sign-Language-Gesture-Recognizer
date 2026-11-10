@@ -227,6 +227,17 @@ def train_custom_model(
 
     # 4. Device selection
     if device == "auto":
+        dev = torch.device(
+            "mps" if torch.backends.mps.is_available()
+            else ("cuda" if torch.cuda.is_available() else "cpu")
+        )
+    else:
+        dev = torch.device(device)
+
+    # 5. Model instantiation & weight transfer
+    hidden_dim = 256
+    lstm_layers = 2
+    base_checkpoint_loaded = False
 
 
-# [Milestone 21/35: architecture refinement]
+# [Milestone 22/35: architecture refinement]
