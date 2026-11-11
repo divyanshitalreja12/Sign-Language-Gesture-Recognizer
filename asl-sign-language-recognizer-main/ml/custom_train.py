@@ -303,6 +303,17 @@ def train_custom_model(
     best_val_top1 = 0.0
     history = []
 
+    print(f"\nStarting Custom Sign Training ({epochs} epochs)...")
+    for epoch in range(1, epochs + 1):
+        tr_loss, tr_acc = train_epoch(model, train_loader, criterion, optimizer, scheduler, dev, mixup_prob=0.15)
+        val_loss, val_top1, val_top5, _, _ = evaluate(model, val_loader, criterion, dev)
+
+        is_best = val_top1 >= best_val_top1 or epoch == 1
+        if is_best:
+            best_val_top1 = val_top1
+            torch.save(
+                {
+                    "epoch": epoch,
 
 
-# [Milestone 28/35: architecture refinement]
+# [Milestone 29/35: architecture refinement]
