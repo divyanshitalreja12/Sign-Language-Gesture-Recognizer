@@ -314,6 +314,17 @@ def train_custom_model(
             torch.save(
                 {
                     "epoch": epoch,
+                    "model_state": model.state_dict(),
+                    "in_features": ENHANCED_FEATURE_DIM,
+                    "hidden_dim": hidden_dim,
+                    "lstm_layers": lstm_layers,
+                    "num_classes": total_classes,
+                    "labels": merged_labels,
+                    "custom_classes": custom_class_names,
+                    "best_val_top1": best_val_top1,
+                    "target_frames": 45,
+                },
+                output_checkpoint,
 
 
-# [Milestone 29/35: architecture refinement]
+# [Milestone 30/35: architecture refinement]
