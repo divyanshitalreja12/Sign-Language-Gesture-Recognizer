@@ -14,6 +14,9 @@ def test_custom_signs_listing():
     res = client.get("/api/v1/custom/signs")
     assert res.status_code == 200
     data = res.json()
+    assert "count" in data
+    assert "signs" in data
+    assert "training_state" in data
 
 
-# [Milestone 6/15: architecture refinement]
+# [Milestone 7/15: architecture refinement]
