@@ -3,6 +3,9 @@ import tempfile
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.app import app
+from ml.custom_train import scan_custom_dataset, CUSTOM_DATA_DIR
 
 
-# [Milestone 2/15: architecture refinement]
+
+# [Milestone 3/15: architecture refinement]
