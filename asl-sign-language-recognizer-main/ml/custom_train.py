@@ -369,6 +369,17 @@ def train_custom_model(
     if progress_callback:
         progress_callback("complete", {
             "message": f"Model successfully trained with {len(custom_class_names)} custom sign(s)!",
+            "custom_classes": custom_class_names,
+            "val_top1": best_val_top1,
+        })
+
+    print(f"\nCustom model saved to {output_checkpoint} with {len(custom_class_names)} custom signs!")
+    return manifest_info
 
 
-# [Milestone 34/35: architecture refinement]
+if __name__ == "__main__":
+    train_custom_model()
+
+
+
+# [Milestone 35/35: architecture refinement]
