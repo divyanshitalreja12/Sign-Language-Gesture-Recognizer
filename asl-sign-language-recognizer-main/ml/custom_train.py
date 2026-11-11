@@ -348,5 +348,16 @@ def train_custom_model(
         if epoch % 5 == 0 or epoch == epochs:
             print(f"Epoch {epoch:2d}/{epochs:2d} | Train Loss: {tr_loss:.4f} Acc: {tr_acc*100:5.1f}% | Val Top-1: {val_top1*100:5.1f}%")
 
+    if progress_callback:
+        progress_callback("finalizing", {"message": "Finalizing custom model artifact..."})
 
-# [Milestone 32/35: architecture refinement]
+    # Save manifest
+    manifest_info = {
+        "updated_at": time.time(),
+        "custom_signs": {
+            k: len(v) for k, v in custom_signs.items()
+        },
+        "total_classes": total_classes,
+
+
+# [Milestone 33/35: architecture refinement]
