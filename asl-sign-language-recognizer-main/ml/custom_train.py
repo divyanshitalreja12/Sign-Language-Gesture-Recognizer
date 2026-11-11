@@ -325,6 +325,17 @@ def train_custom_model(
                     "target_frames": 45,
                 },
                 output_checkpoint,
+            )
+
+        history.append({
+            "epoch": epoch,
+            "train_loss": tr_loss,
+            "train_acc": tr_acc,
+            "val_loss": val_loss,
+            "val_top1": val_top1,
+        })
+
+        if progress_callback:
 
 
-# [Milestone 30/35: architecture refinement]
+# [Milestone 31/35: architecture refinement]
