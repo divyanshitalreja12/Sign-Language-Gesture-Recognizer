@@ -10,5 +10,8 @@ from ml.custom_train import scan_custom_dataset, CUSTOM_DATA_DIR
 client = TestClient(app)
 
 
+def test_custom_signs_listing():
+    res = client.get("/api/v1/custom/signs")
 
-# [Milestone 4/15: architecture refinement]
+
+# [Milestone 5/15: architecture refinement]
