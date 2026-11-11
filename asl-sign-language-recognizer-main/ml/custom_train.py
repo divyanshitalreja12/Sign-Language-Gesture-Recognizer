@@ -336,6 +336,17 @@ def train_custom_model(
         })
 
         if progress_callback:
+            progress_callback("training", {
+                "epoch": epoch,
+                "max_epochs": epochs,
+                "train_loss": tr_loss,
+                "train_acc": tr_acc,
+                "val_top1": val_top1,
+                "message": f"Training Epoch {epoch}/{epochs} (Loss: {tr_loss:.4f}, Accuracy: {tr_acc*100:.1f}%)",
+            })
+
+        if epoch % 5 == 0 or epoch == epochs:
+            print(f"Epoch {epoch:2d}/{epochs:2d} | Train Loss: {tr_loss:.4f} Acc: {tr_acc*100:5.1f}% | Val Top-1: {val_top1*100:5.1f}%")
 
 
-# [Milestone 31/35: architecture refinement]
+# [Milestone 32/35: architecture refinement]
