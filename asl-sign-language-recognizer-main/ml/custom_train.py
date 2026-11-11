@@ -358,6 +358,17 @@ def train_custom_model(
             k: len(v) for k, v in custom_signs.items()
         },
         "total_classes": total_classes,
+        "custom_classes": custom_class_names,
+        "labels": merged_labels,
+        "best_val_top1": best_val_top1,
+        "checkpoint": str(output_checkpoint),
+    }
+    with open(CUSTOM_MANIFEST, "w") as f:
+        json.dump(manifest_info, f, indent=2)
+
+    if progress_callback:
+        progress_callback("complete", {
+            "message": f"Model successfully trained with {len(custom_class_names)} custom sign(s)!",
 
 
-# [Milestone 33/35: architecture refinement]
+# [Milestone 34/35: architecture refinement]
