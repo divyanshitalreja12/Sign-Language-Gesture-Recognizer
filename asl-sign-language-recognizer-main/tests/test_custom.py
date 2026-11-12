@@ -19,4 +19,7 @@ def test_custom_signs_listing():
     assert "training_state" in data
 
 
-# [Milestone 7/15: architecture refinement]
+def test_custom_signs_status():
+
+
+# [Milestone 8/15: architecture refinement]
