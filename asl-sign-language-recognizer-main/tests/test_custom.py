@@ -26,6 +26,8 @@ def test_custom_signs_status():
     assert "status" in data
 
 
+def test_custom_sign_empty_record_validation():
+    res = client.post(
 
 
-# [Milestone 10/15: architecture refinement]
+# [Milestone 11/15: architecture refinement]
