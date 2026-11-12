@@ -35,5 +35,8 @@ def test_custom_sign_empty_record_validation():
     assert res.status_code == 422
 
 
+def test_custom_sign_train_requires_signs(monkeypatch, tmp_path):
+    monkeypatch.setattr("backend.app.scan_custom_dataset", lambda: {})
 
-# [Milestone 13/15: architecture refinement]
+
+# [Milestone 14/15: architecture refinement]
