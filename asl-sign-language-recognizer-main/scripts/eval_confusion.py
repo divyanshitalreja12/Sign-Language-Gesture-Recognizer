@@ -67,6 +67,40 @@ def main():
         ds = LandmarkDataset(rows, landmark_dir="data/landmarks", augment=False)
         loader = DataLoader(ds, batch_size=32, shuffle=False)
 
+        all_logits, all_targets = [], []
+        with torch.no_grad():
+            for x, y in loader:
+                x = x.to(device)
+                logits = model(x)
+                all_logits.append(logits.cpu().numpy())
+                all_targets.append(y.numpy())
+        logits = np.concatenate(all_logits)
+        targets = np.concatenate(all_targets)
+    else:
+        # Old CNN-LSTM model
+        config = saved["config"]
+        _, note = choose_device(config.get("device", "auto"))
+        print(note, flush=True)
+
+        model = CNNLSTM(num_classes, pretrained=False, fine_tune=config["stage"] == "finetune").to(device)
+        model.load_state_dict(saved["model"])
+        model.eval()
+
+        manifest = load_manifest(args.manifest)
+        inputs = ClipInputs(model, manifest, config["frames"], device, config["seed"])
+
+        rows = usable_rows(manifest, args.split)
+        if not rows:
+            raise ValueError(f"No usable rows in split '{args.split}'")
+
+        print(f"Evaluating {len(rows)} clips from the '{args.split}' split …", flush=True)
+        logits, targets = evaluate_rows(model, inputs, rows, batch_size=config["batch_size"])
+
+    # ── Metrics ─────────────────────────────────────────────────────────────
+    predictions = np.argmax(logits, axis=1)
+    top1 = float(np.mean(predictions == targets))
+    top5_mask = (np.argsort(-logits, axis=1)[:, :min(5, num_classes)]
+                 == targets[:, None]).any(axis=1)
 
 
-# [Milestone 2/5: architecture refinement]
+# [Milestone 3/5: architecture refinement]
