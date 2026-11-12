@@ -23,6 +23,9 @@ def test_custom_signs_status():
     res = client.get("/api/v1/custom/status")
     assert res.status_code == 200
     data = res.json()
+    assert "status" in data
 
 
-# [Milestone 9/15: architecture refinement]
+
+
+# [Milestone 10/15: architecture refinement]
