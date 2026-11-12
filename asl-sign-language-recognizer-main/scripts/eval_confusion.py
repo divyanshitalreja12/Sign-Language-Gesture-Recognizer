@@ -101,6 +101,41 @@ def main():
     top1 = float(np.mean(predictions == targets))
     top5_mask = (np.argsort(-logits, axis=1)[:, :min(5, num_classes)]
                  == targets[:, None]).any(axis=1)
+    top5 = float(top5_mask.mean())
+    print(f"\n  Overall Top-1: {top1:.1%}   Top-5: {top5:.1%}\n")
+
+    # Confusion matrix
+    matrix = np.zeros((num_classes, num_classes), dtype=np.int64)
+    for t, p in zip(targets, predictions):
+        matrix[t, p] += 1
+
+    support = matrix.sum(axis=1)
+    tp = matrix.diagonal()
+    recall = np.where(support > 0, tp / support, 0.0)
+    predicted_count = matrix.sum(axis=0)
+    precision = np.where(predicted_count > 0, tp / predicted_count, 0.0)
+    f1 = np.where((precision + recall) > 0,
+                  2 * precision * recall / (precision + recall), 0.0)
+
+    # ── Per-class JSON ───────────────────────────────────────────────────────
+    per_class = [
+        {
+            "label": i,
+            "gloss": labels[i],
+            "support": int(support[i]),
+            "correct": int(tp[i]),
+            "recall": round(float(recall[i]), 4) if support[i] else None,
+            "precision": round(float(precision[i]), 4),
+            "f1": round(float(f1[i]), 4) if support[i] else None,
+            "top_confusions": [
+                {"predicted_as": labels[j], "count": int(matrix[i, j])}
+                for j in np.argsort(-matrix[i])[:5] if j != i and matrix[i, j] > 0
+            ],
+        }
+        for i in range(num_classes)
+    ]
+    with open(output / "per_class.json", "w") as fh:
+        json.dump({"overall_top1": top1, "overall_top5": top5,
 
 
-# [Milestone 3/5: architecture refinement]
+# [Milestone 4/5: architecture refinement]
