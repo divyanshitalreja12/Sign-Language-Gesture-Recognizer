@@ -136,6 +136,41 @@ def main():
     ]
     with open(output / "per_class.json", "w") as fh:
         json.dump({"overall_top1": top1, "overall_top5": top5,
+                   "split": args.split, "classes": per_class}, fh, indent=2)
+
+    # ── Human-readable worst performers ──────────────────────────────────────
+    present = [c for c in per_class if c["support"] and c["support"] > 0]
+    worst = sorted(present, key=lambda c: c["recall"] or 0.0)[:15]
+    lines = [f"{'Gloss':<20} {'Support':>7} {'Correct':>7} {'Recall':>7} {'Top confusions'}",
+             "-" * 80]
+    for c in worst:
+        confusions = ", ".join(
+            f"{x['predicted_as']}×{x['count']}" for x in c["top_confusions"][:3]
+        )
+        lines.append(
+            f"{c['gloss']:<20} {c['support']:>7} {c['correct']:>7} "
+            f"{(c['recall'] or 0):.1%}   {confusions}"
+        )
+    report_text = "\n".join(lines)
+    print("\n── Worst-performing glosses ──────────────────────────────────────────")
+    print(report_text)
+    (output / "top_errors.txt").write_text(report_text + "\n")
+
+    # ── Confusion matrix CSV ─────────────────────────────────────────────────
+    header = "\t".join([""] + labels)
+    rows_csv = [header]
+    for i, row_vals in enumerate(matrix.tolist()):
+        rows_csv.append(labels[i] + "\t" + "\t".join(map(str, row_vals)))
+    (output / "matrix.tsv").write_text("\n".join(rows_csv) + "\n")
+
+    print(f"\nOutputs written to: {output}/")
+    print("  per_class.json  – full per-class metrics")
+    print("  top_errors.txt  – 15 hardest glosses")
+    print("  matrix.tsv      – full confusion matrix (open in Excel/Numbers)")
 
 
-# [Milestone 4/5: architecture refinement]
+if __name__ == "__main__":
+    main()
+
+
+# [Milestone 5/5: architecture refinement]
