@@ -37,6 +37,9 @@ def test_custom_sign_empty_record_validation():
 
 def test_custom_sign_train_requires_signs(monkeypatch, tmp_path):
     monkeypatch.setattr("backend.app.scan_custom_dataset", lambda: {})
+    res = client.post("/api/v1/custom/train")
+    assert res.status_code == 400
 
 
-# [Milestone 14/15: architecture refinement]
+
+# [Milestone 15/15: architecture refinement]
