@@ -28,6 +28,9 @@ def test_custom_signs_status():
 
 def test_custom_sign_empty_record_validation():
     res = client.post(
+        "/api/v1/custom/record",
+        data={"sign_name": ""},
+        files={"video": ("empty.webm", b"", "video/webm")},
 
 
-# [Milestone 11/15: architecture refinement]
+# [Milestone 12/15: architecture refinement]
