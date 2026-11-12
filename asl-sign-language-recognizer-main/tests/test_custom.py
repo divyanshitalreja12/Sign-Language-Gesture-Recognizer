@@ -31,6 +31,9 @@ def test_custom_sign_empty_record_validation():
         "/api/v1/custom/record",
         data={"sign_name": ""},
         files={"video": ("empty.webm", b"", "video/webm")},
+    )
+    assert res.status_code == 422
 
 
-# [Milestone 12/15: architecture refinement]
+
+# [Milestone 13/15: architecture refinement]
