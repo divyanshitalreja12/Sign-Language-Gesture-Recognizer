@@ -1,0 +1,17 @@
+Gloss                Support Correct  Recall Top confusions
+--------------------------------------------------------------------------------
+yes                        3       0 0.0%   need×2, later×1
+cool                       3       0 0.0%   apple×1, thanksgiving×1, fine×1
+now                        3       0 0.0%   many×2, what×1
+corn                       3       0 0.0%   hearing×2, basketball×1
+dance                      2       0 0.0%   study×2
+eat                        2       0 0.0%   accident×1, fish×1
+give                       2       0 0.0%   thin×1, fish×1
+pizza                      3       0 0.0%   color×1, need×1, no×1
+school                     2       0 0.0%   before×1, paper×1
+cook                       2       0 0.0%   shirt×1, school×1
+need                       2       0 0.0%   later×1, yes×1
+paper                      2       0 0.0%   school×2
+right                      2       0 0.0%   later×1, no×1
+thursday                   2       0 0.0%   candy×1, dog×1
+before                     4       1 25.0%   pull×1, cousin×1, cook×1
