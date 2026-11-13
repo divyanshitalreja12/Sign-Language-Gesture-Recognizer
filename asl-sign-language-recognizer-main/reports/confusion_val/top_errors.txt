@@ -1,0 +1,17 @@
+Gloss                Support Correct  Recall Top confusions
+--------------------------------------------------------------------------------
+fine                       4       0 0.0%   tell×2, study×1, white×1
+thin                       4       0 0.0%   tell×1, thanksgiving×1, man×1
+walk                       4       0 0.0%   clothes×3, can×1
+year                       4       0 0.0%   son×1, right×1, meet×1
+yes                        4       0 0.0%   need×2, dance×1, no×1
+all                        4       0 0.0%   son×1, need×1, dark×1
+cool                       4       0 0.0%   thursday×1, cow×1, fine×1
+like                       4       0 0.0%   white×3, need×1
+mother                     3       0 0.0%   computer×1, birthday×1, brown×1
+thanksgiving               3       0 0.0%   woman×2, thin×1
+what                       4       0 0.0%   many×1, study×1, bowling×1
+bed                        3       0 0.0%   tall×1, kiss×1, city×1
+fish                       4       0 0.0%   bowling×2, help×1, meet×1
+kiss                       4       0 0.0%   computer×2, pink×1, candy×1
+language                   4       0 0.0%   but×2, finish×1, play×1
