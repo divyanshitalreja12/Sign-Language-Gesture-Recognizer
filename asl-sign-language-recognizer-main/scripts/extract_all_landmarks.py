@@ -72,6 +72,43 @@ def main():
     if args.limit:
         samples = samples[:args.limit]
 
+    already_done = sum(1 for s in samples if (out_dir / f"{s['video_id']}.npy").exists())
+    items = [(s["video_id"], s["path"]) for s in samples if not (out_dir / f"{s['video_id']}.npy").exists()]
+    print(f"Total samples: {len(samples)} | Already cached: {already_done} | Remaining to extract: {len(items)}")
+
+    if not items:
+        print("All samples are already extracted and cached!")
+        return
+
+    print(f"Launching persistent extraction pool with {args.workers} workers...")
+    start_time = time.monotonic()
+    completed = 0
+    errors = 0
+
+    with ProcessPoolExecutor(max_workers=args.workers, initializer=init_worker) as executor:
+        futures = {executor.submit(process_sample, item, str(out_dir)): item for item in items}
+        for future in as_completed(futures):
+            completed += 1
+            vid, success, note = future.result()
+            if not success:
+                errors += 1
+                print(f"  [Error] {vid}: {note}", file=sys.stderr)
+
+            if completed % 50 == 0 or completed == len(items):
+                elapsed = time.monotonic() - start_time
+                fps = completed / max(elapsed, 0.001)
+                remaining = (len(items) - completed) / max(fps, 0.001)
+                print(f"Progress: {completed}/{len(items)} ({completed/len(items)*100:.1f}%) | "
+                      f"Speed: {fps:.1f} clips/s | Remaining: {remaining/60:.1f} min")
+
+    total_time = time.monotonic() - start_time
+    cached_total = sum(1 for s in samples if (out_dir / f"{s['video_id']}.npy").exists())
+    print(f"\nExtraction complete! Processed {completed} clips in {total_time/60:.2f} min (Errors: {errors})")
+    print(f"Total cached: {cached_total}/{len(samples)}")
 
 
-# [Milestone 2/3: architecture refinement]
+if __name__ == "__main__":
+    main()
+
+
+# [Milestone 3/3: architecture refinement]
