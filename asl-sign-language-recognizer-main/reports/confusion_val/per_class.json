@@ -1,0 +1,1829 @@
+{
+  "overall_top1": 0.3698224852071006,
+  "overall_top5": 0.7810650887573964,
+  "split": "val",
+  "classes": [
+    {
+      "label": 0,
+      "gloss": "book",
+      "support": 6,
+      "correct": 4,
+      "recall": 0.6667,
+      "precision": 0.8,
+      "f1": 0.7273,
+      "top_confusions": [
+        {
+          "predicted_as": "graduate",
+          "count": 1
+        },
+        {
+          "predicted_as": "family",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 1,
+      "gloss": "drink",
+      "support": 6,
+      "correct": 1,
+      "recall": 0.1667,
+      "precision": 1.0,
+      "f1": 0.2857,
+      "top_confusions": [
+        {
+          "predicted_as": "bird",
+          "count": 2
+        },
+        {
+          "predicted_as": "hot",
+          "count": 1
+        },
+        {
+          "predicted_as": "who",
+          "count": 1
+        },
+        {
+          "predicted_as": "apple",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 2,
+      "gloss": "computer",
+      "support": 5,
+      "correct": 2,
+      "recall": 0.4,
+      "precision": 0.2222,
+      "f1": 0.2857,
+      "top_confusions": [
+        {
+          "predicted_as": "table",
+          "count": 1
+        },
+        {
+          "predicted_as": "hat",
+          "count": 1
+        },
+        {
+          "predicted_as": "decide",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 3,
+      "gloss": "before",
+      "support": 4,
+      "correct": 2,
+      "recall": 0.5,
+      "precision": 0.6667,
+      "f1": 0.5714,
+      "top_confusions": [
+        {
+          "predicted_as": "son",
+          "count": 1
+        },
+        {
+          "predicted_as": "paper",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 4,
+      "gloss": "chair",
+      "support": 4,
+      "correct": 3,
+      "recall": 0.75,
+      "precision": 1.0,
+      "f1": 0.8571,
+      "top_confusions": [
+        {
+          "predicted_as": "walk",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 5,
+      "gloss": "go",
+      "support": 4,
+      "correct": 1,
+      "recall": 0.25,
+      "precision": 1.0,
+      "f1": 0.4,
+      "top_confusions": [
+        {
+          "predicted_as": "tall",
+          "count": 1
+        },
+        {
+          "predicted_as": "kiss",
+          "count": 1
+        },
+        {
+          "predicted_as": "walk",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 6,
+      "gloss": "clothes",
+      "support": 4,
+      "correct": 3,
+      "recall": 0.75,
+      "precision": 0.5,
+      "f1": 0.6,
+      "top_confusions": [
+        {
+          "predicted_as": "table",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 7,
+      "gloss": "who",
+      "support": 4,
+      "correct": 2,
+      "recall": 0.5,
+      "precision": 0.25,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "candy",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "label": 8,
+      "gloss": "candy",
+      "support": 4,
+      "correct": 1,
+      "recall": 0.25,
+      "precision": 0.1667,
+      "f1": 0.2,
+      "top_confusions": [
+        {
+          "predicted_as": "pink",
+          "count": 2
+        },
+        {
+          "predicted_as": "apple",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 9,
+      "gloss": "cousin",
+      "support": 4,
+      "correct": 2,
+      "recall": 0.5,
+      "precision": 0.5,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "later",
+          "count": 1
+        },
+        {
+          "predicted_as": "candy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 10,
+      "gloss": "deaf",
+      "support": 4,
+      "correct": 1,
+      "recall": 0.25,
+      "precision": 0.5,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "no",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "label": 11,
+      "gloss": "fine",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "tell",
+          "count": 2
+        },
+        {
+          "predicted_as": "study",
+          "count": 1
+        },
+        {
+          "predicted_as": "white",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 12,
+      "gloss": "help",
+      "support": 4,
+      "correct": 1,
+      "recall": 0.25,
+      "precision": 0.5,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "enjoy",
+          "count": 2
+        },
+        {
+          "predicted_as": "graduate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 13,
+      "gloss": "no",
+      "support": 4,
+      "correct": 2,
+      "recall": 0.5,
+      "precision": 0.1429,
+      "f1": 0.2222,
+      "top_confusions": [
+        {
+          "predicted_as": "tell",
+          "count": 1
+        },
+        {
+          "predicted_as": "need",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 14,
+      "gloss": "thin",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "tell",
+          "count": 1
+        },
+        {
+          "predicted_as": "thanksgiving",
+          "count": 1
+        },
+        {
+          "predicted_as": "man",
+          "count": 1
+        },
+        {
+          "predicted_as": "paint",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 15,
+      "gloss": "walk",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "clothes",
+          "count": 3
+        },
+        {
+          "predicted_as": "can",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 16,
+      "gloss": "year",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "son",
+          "count": 1
+        },
+        {
+          "predicted_as": "right",
+          "count": 1
+        },
+        {
+          "predicted_as": "meet",
+          "count": 1
+        },
+        {
+          "predicted_as": "graduate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 17,
+      "gloss": "yes",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "need",
+          "count": 2
+        },
+        {
+          "predicted_as": "dance",
+          "count": 1
+        },
+        {
+          "predicted_as": "no",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 18,
+      "gloss": "all",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "son",
+          "count": 1
+        },
+        {
+          "predicted_as": "need",
+          "count": 1
+        },
+        {
+          "predicted_as": "dark",
+          "count": 1
+        },
+        {
+          "predicted_as": "no",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 19,
+      "gloss": "black",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 1.0,
+      "f1": 0.8,
+      "top_confusions": [
+        {
+          "predicted_as": "apple",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 20,
+      "gloss": "cool",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "thursday",
+          "count": 1
+        },
+        {
+          "predicted_as": "cow",
+          "count": 1
+        },
+        {
+          "predicted_as": "fine",
+          "count": 1
+        },
+        {
+          "predicted_as": "many",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 21,
+      "gloss": "finish",
+      "support": 4,
+      "correct": 3,
+      "recall": 0.75,
+      "precision": 0.6,
+      "f1": 0.6667,
+      "top_confusions": [
+        {
+          "predicted_as": "hot",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 22,
+      "gloss": "hot",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.6,
+      "f1": 0.75,
+      "top_confusions": []
+    },
+    {
+      "label": 23,
+      "gloss": "like",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "white",
+          "count": 3
+        },
+        {
+          "predicted_as": "need",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 24,
+      "gloss": "many",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.3333,
+      "f1": 0.5,
+      "top_confusions": []
+    },
+    {
+      "label": 25,
+      "gloss": "mother",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "computer",
+          "count": 1
+        },
+        {
+          "predicted_as": "birthday",
+          "count": 1
+        },
+        {
+          "predicted_as": "brown",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 26,
+      "gloss": "now",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.4,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "many",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 27,
+      "gloss": "orange",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 1.0,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "bird",
+          "count": 1
+        },
+        {
+          "predicted_as": "who",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 28,
+      "gloss": "table",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.375,
+      "f1": 0.5455,
+      "top_confusions": []
+    },
+    {
+      "label": 29,
+      "gloss": "thanksgiving",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "woman",
+          "count": 2
+        },
+        {
+          "predicted_as": "thin",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 30,
+      "gloss": "what",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "many",
+          "count": 1
+        },
+        {
+          "predicted_as": "study",
+          "count": 1
+        },
+        {
+          "predicted_as": "bowling",
+          "count": 1
+        },
+        {
+          "predicted_as": "now",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 31,
+      "gloss": "woman",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.3333,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "tell",
+          "count": 1
+        },
+        {
+          "predicted_as": "who",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 32,
+      "gloss": "bed",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "tall",
+          "count": 1
+        },
+        {
+          "predicted_as": "kiss",
+          "count": 1
+        },
+        {
+          "predicted_as": "city",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 33,
+      "gloss": "blue",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.5,
+      "f1": 0.4,
+      "top_confusions": [
+        {
+          "predicted_as": "bed",
+          "count": 1
+        },
+        {
+          "predicted_as": "cousin",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 34,
+      "gloss": "bowling",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.2727,
+      "f1": 0.4286,
+      "top_confusions": []
+    },
+    {
+      "label": 35,
+      "gloss": "can",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.75,
+      "f1": 0.8571,
+      "top_confusions": []
+    },
+    {
+      "label": 36,
+      "gloss": "dog",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 1.0,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "pink",
+          "count": 1
+        },
+        {
+          "predicted_as": "blue",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 37,
+      "gloss": "family",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.6667,
+      "f1": 0.6667,
+      "top_confusions": [
+        {
+          "predicted_as": "kiss",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 38,
+      "gloss": "fish",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "bowling",
+          "count": 2
+        },
+        {
+          "predicted_as": "help",
+          "count": 1
+        },
+        {
+          "predicted_as": "meet",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 39,
+      "gloss": "graduate",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.2143,
+      "f1": 0.3529,
+      "top_confusions": []
+    },
+    {
+      "label": 40,
+      "gloss": "hat",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.3333,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "cow",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "label": 41,
+      "gloss": "hearing",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 1.0,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "apple",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "label": 42,
+      "gloss": "kiss",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "computer",
+          "count": 2
+        },
+        {
+          "predicted_as": "pink",
+          "count": 1
+        },
+        {
+          "predicted_as": "candy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 43,
+      "gloss": "language",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "but",
+          "count": 2
+        },
+        {
+          "predicted_as": "finish",
+          "count": 1
+        },
+        {
+          "predicted_as": "play",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 44,
+      "gloss": "later",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "meet",
+          "count": 1
+        },
+        {
+          "predicted_as": "need",
+          "count": 1
+        },
+        {
+          "predicted_as": "cousin",
+          "count": 1
+        },
+        {
+          "predicted_as": "tall",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 45,
+      "gloss": "man",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.6667,
+      "f1": 0.6667,
+      "top_confusions": [
+        {
+          "predicted_as": "cow",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 46,
+      "gloss": "shirt",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "white",
+          "count": 1
+        },
+        {
+          "predicted_as": "many",
+          "count": 1
+        },
+        {
+          "predicted_as": "thursday",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 47,
+      "gloss": "study",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.3333,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "dance",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "label": 48,
+      "gloss": "tall",
+      "support": 4,
+      "correct": 4,
+      "recall": 1.0,
+      "precision": 0.4444,
+      "f1": 0.6154,
+      "top_confusions": []
+    },
+    {
+      "label": 49,
+      "gloss": "white",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.25,
+      "f1": 0.3636,
+      "top_confusions": [
+        {
+          "predicted_as": "tell",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 50,
+      "gloss": "wrong",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.6,
+      "f1": 0.75,
+      "top_confusions": []
+    },
+    {
+      "label": 51,
+      "gloss": "accident",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "dark",
+          "count": 2
+        },
+        {
+          "predicted_as": "pink",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 52,
+      "gloss": "apple",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.1429,
+      "f1": 0.2,
+      "top_confusions": [
+        {
+          "predicted_as": "cow",
+          "count": 1
+        },
+        {
+          "predicted_as": "candy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 53,
+      "gloss": "bird",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.2,
+      "f1": 0.25,
+      "top_confusions": [
+        {
+          "predicted_as": "who",
+          "count": 1
+        },
+        {
+          "predicted_as": "deaf",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 54,
+      "gloss": "change",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 1.0,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "city",
+          "count": 1
+        },
+        {
+          "predicted_as": "graduate",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 55,
+      "gloss": "color",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 1.0,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "wrong",
+          "count": 1
+        },
+        {
+          "predicted_as": "cow",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 56,
+      "gloss": "corn",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "apple",
+          "count": 1
+        },
+        {
+          "predicted_as": "computer",
+          "count": 1
+        },
+        {
+          "predicted_as": "bird",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 57,
+      "gloss": "cow",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.3333,
+      "f1": 0.5,
+      "top_confusions": []
+    },
+    {
+      "label": 58,
+      "gloss": "dance",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.1667,
+      "f1": 0.2222,
+      "top_confusions": [
+        {
+          "predicted_as": "doctor",
+          "count": 1
+        },
+        {
+          "predicted_as": "time",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 59,
+      "gloss": "dark",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.4,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "computer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 60,
+      "gloss": "doctor",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.2,
+      "f1": 0.25,
+      "top_confusions": [
+        {
+          "predicted_as": "enjoy",
+          "count": 1
+        },
+        {
+          "predicted_as": "cheat",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 61,
+      "gloss": "eat",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "wrong",
+          "count": 1
+        },
+        {
+          "predicted_as": "pink",
+          "count": 1
+        },
+        {
+          "predicted_as": "tall",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 62,
+      "gloss": "enjoy",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.25,
+      "f1": 0.4,
+      "top_confusions": []
+    },
+    {
+      "label": 63,
+      "gloss": "forget",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "top_confusions": []
+    },
+    {
+      "label": 64,
+      "gloss": "give",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "white",
+          "count": 1
+        },
+        {
+          "predicted_as": "bowling",
+          "count": 1
+        },
+        {
+          "predicted_as": "shirt",
+          "count": 1
+        },
+        {
+          "predicted_as": "many",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 65,
+      "gloss": "last",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 1.0,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "before",
+          "count": 1
+        },
+        {
+          "predicted_as": "thin",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 66,
+      "gloss": "meet",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.4,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "tall",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 67,
+      "gloss": "pink",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.1111,
+      "f1": 0.1667,
+      "top_confusions": [
+        {
+          "predicted_as": "tell",
+          "count": 1
+        },
+        {
+          "predicted_as": "hat",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 68,
+      "gloss": "pizza",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "no",
+          "count": 2
+        },
+        {
+          "predicted_as": "pink",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 69,
+      "gloss": "play",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.6667,
+      "f1": 0.6667,
+      "top_confusions": [
+        {
+          "predicted_as": "decide",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 70,
+      "gloss": "school",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "paper",
+          "count": 2
+        },
+        {
+          "predicted_as": "table",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 71,
+      "gloss": "secretary",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "graduate",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "label": 72,
+      "gloss": "short",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "cook",
+          "count": 2
+        },
+        {
+          "predicted_as": "bowling",
+          "count": 1
+        },
+        {
+          "predicted_as": "need",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 73,
+      "gloss": "time",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.6,
+      "f1": 0.75,
+      "top_confusions": []
+    },
+    {
+      "label": 74,
+      "gloss": "want",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "now",
+          "count": 2
+        },
+        {
+          "predicted_as": "many",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 75,
+      "gloss": "work",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "top_confusions": []
+    },
+    {
+      "label": 76,
+      "gloss": "africa",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 1.0,
+      "f1": 0.5,
+      "top_confusions": [
+        {
+          "predicted_as": "who",
+          "count": 1
+        },
+        {
+          "predicted_as": "no",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 77,
+      "gloss": "basketball",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "want",
+          "count": 1
+        },
+        {
+          "predicted_as": "computer",
+          "count": 1
+        },
+        {
+          "predicted_as": "finish",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 78,
+      "gloss": "birthday",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.5,
+      "f1": 0.4,
+      "top_confusions": [
+        {
+          "predicted_as": "accident",
+          "count": 1
+        },
+        {
+          "predicted_as": "enjoy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 79,
+      "gloss": "brown",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.6667,
+      "f1": 0.6667,
+      "top_confusions": [
+        {
+          "predicted_as": "no",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 80,
+      "gloss": "but",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.5,
+      "f1": 0.5714,
+      "top_confusions": [
+        {
+          "predicted_as": "no",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 81,
+      "gloss": "cheat",
+      "support": 4,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "table",
+          "count": 2
+        },
+        {
+          "predicted_as": "time",
+          "count": 1
+        },
+        {
+          "predicted_as": "dance",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 82,
+      "gloss": "city",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.3333,
+      "f1": 0.4444,
+      "top_confusions": [
+        {
+          "predicted_as": "kiss",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 83,
+      "gloss": "cook",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.25,
+      "f1": 0.2857,
+      "top_confusions": [
+        {
+          "predicted_as": "enjoy",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "label": 84,
+      "gloss": "decide",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.3333,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "computer",
+          "count": 1
+        },
+        {
+          "predicted_as": "later",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 85,
+      "gloss": "full",
+      "support": 4,
+      "correct": 1,
+      "recall": 0.25,
+      "precision": 1.0,
+      "f1": 0.4,
+      "top_confusions": [
+        {
+          "predicted_as": "paper",
+          "count": 1
+        },
+        {
+          "predicted_as": "who",
+          "count": 1
+        },
+        {
+          "predicted_as": "enjoy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 86,
+      "gloss": "how",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "book",
+          "count": 1
+        },
+        {
+          "predicted_as": "all",
+          "count": 1
+        },
+        {
+          "predicted_as": "city",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 87,
+      "gloss": "jacket",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 1.0,
+      "f1": 0.8,
+      "top_confusions": [
+        {
+          "predicted_as": "medicine",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 88,
+      "gloss": "letter",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "dance",
+          "count": 1
+        },
+        {
+          "predicted_as": "city",
+          "count": 1
+        },
+        {
+          "predicted_as": "cook",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 89,
+      "gloss": "medicine",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "graduate",
+          "count": 1
+        },
+        {
+          "predicted_as": "doctor",
+          "count": 1
+        },
+        {
+          "predicted_as": "enjoy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 90,
+      "gloss": "need",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.1111,
+      "f1": 0.1667,
+      "top_confusions": [
+        {
+          "predicted_as": "bowling",
+          "count": 1
+        },
+        {
+          "predicted_as": "no",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 91,
+      "gloss": "paint",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.6667,
+      "f1": 0.6667,
+      "top_confusions": [
+        {
+          "predicted_as": "kiss",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 92,
+      "gloss": "paper",
+      "support": 3,
+      "correct": 1,
+      "recall": 0.3333,
+      "precision": 0.2,
+      "f1": 0.25,
+      "top_confusions": [
+        {
+          "predicted_as": "graduate",
+          "count": 1
+        },
+        {
+          "predicted_as": "enjoy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 93,
+      "gloss": "pull",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "graduate",
+          "count": 2
+        },
+        {
+          "predicted_as": "doctor",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 94,
+      "gloss": "purple",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.6667,
+      "f1": 0.6667,
+      "top_confusions": [
+        {
+          "predicted_as": "bowling",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 95,
+      "gloss": "right",
+      "support": 4,
+      "correct": 2,
+      "recall": 0.5,
+      "precision": 0.6667,
+      "f1": 0.5714,
+      "top_confusions": [
+        {
+          "predicted_as": "secretary",
+          "count": 1
+        },
+        {
+          "predicted_as": "no",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 96,
+      "gloss": "same",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "thanksgiving",
+          "count": 1
+        },
+        {
+          "predicted_as": "need",
+          "count": 1
+        },
+        {
+          "predicted_as": "doctor",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 97,
+      "gloss": "son",
+      "support": 3,
+      "correct": 3,
+      "recall": 1.0,
+      "precision": 0.5,
+      "f1": 0.6667,
+      "top_confusions": []
+    },
+    {
+      "label": 98,
+      "gloss": "tell",
+      "support": 3,
+      "correct": 2,
+      "recall": 0.6667,
+      "precision": 0.2222,
+      "f1": 0.3333,
+      "top_confusions": [
+        {
+          "predicted_as": "pink",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": 99,
+      "gloss": "thursday",
+      "support": 3,
+      "correct": 0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "top_confusions": [
+        {
+          "predicted_as": "shirt",
+          "count": 1
+        },
+        {
+          "predicted_as": "purple",
+          "count": 1
+        },
+        {
+          "predicted_as": "bowling",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}
