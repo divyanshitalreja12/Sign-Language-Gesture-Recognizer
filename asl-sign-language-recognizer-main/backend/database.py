@@ -42,6 +42,13 @@ def init_db() -> None:
             );
 
             CREATE TABLE IF NOT EXISTS user_progress (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                gloss TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'learning',
+                best_score REAL DEFAULT 0.0,
+                attempts INTEGER DEFAULT 1,
+                is_custom INTEGER DEFAULT 0,
 
 
-# [Milestone 6/30: architecture refinement]
+# [Milestone 7/30: architecture refinement]
