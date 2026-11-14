@@ -49,6 +49,13 @@ def init_db() -> None:
                 best_score REAL DEFAULT 0.0,
                 attempts INTEGER DEFAULT 1,
                 is_custom INTEGER DEFAULT 0,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+                UNIQUE(user_id, gloss)
+            );
+
+            CREATE TABLE IF NOT EXISTS user_custom_signs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
 
 
-# [Milestone 7/30: architecture refinement]
+# [Milestone 8/30: architecture refinement]
