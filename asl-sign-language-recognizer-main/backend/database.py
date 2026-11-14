@@ -27,6 +27,13 @@ def get_db_connection() -> sqlite3.Connection:
 def init_db() -> None:
     """Initialize SQLite database tables."""
     conn = get_db_connection()
+    with conn:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
 
 
-# [Milestone 4/30: architecture refinement]
+# [Milestone 5/30: architecture refinement]
