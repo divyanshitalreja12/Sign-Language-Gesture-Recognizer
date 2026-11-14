@@ -34,6 +34,14 @@ def init_db() -> None:
                 username TEXT UNIQUE NOT NULL,
                 email TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL,
+                salt TEXT NOT NULL,
+                xp INTEGER DEFAULT 0,
+                streak INTEGER DEFAULT 0,
+                last_active TEXT,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS user_progress (
 
 
-# [Milestone 5/30: architecture refinement]
+# [Milestone 6/30: architecture refinement]
