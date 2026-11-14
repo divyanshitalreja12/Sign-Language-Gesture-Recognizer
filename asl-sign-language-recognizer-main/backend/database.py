@@ -5,6 +5,13 @@ mastery progress, and custom signs.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sqlite3
+from typing import Any, Dict, List, Optional
 
 
-# [Milestone 1/30: architecture refinement]
+
+
+# [Milestone 2/30: architecture refinement]
