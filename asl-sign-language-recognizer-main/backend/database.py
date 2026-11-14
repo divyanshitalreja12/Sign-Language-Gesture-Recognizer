@@ -56,6 +56,14 @@ def init_db() -> None:
 
             CREATE TABLE IF NOT EXISTS user_custom_signs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                sign_name TEXT NOT NULL,
+                clip_count INTEGER DEFAULT 0,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+                UNIQUE(user_id, sign_name)
+            );
+        """)
 
 
-# [Milestone 8/30: architecture refinement]
+# [Milestone 9/30: architecture refinement]
