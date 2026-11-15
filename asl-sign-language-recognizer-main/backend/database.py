@@ -123,6 +123,13 @@ def get_user_by_username_or_email(identifier: str) -> Optional[Dict[str, Any]]:
 def record_sign_progress(
     user_id: int,
     gloss: str,
+    passed: bool,
+    score: float,
+    is_custom: bool = False,
+    xp_gain: int = 0,
+) -> Dict[str, Any]:
+    """Update or insert progress for a sign, updating XP and streak."""
+    conn = get_db_connection()
 
 
-# [Milestone 17/30: architecture refinement]
+# [Milestone 18/30: architecture refinement]
