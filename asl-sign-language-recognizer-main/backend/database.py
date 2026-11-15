@@ -71,6 +71,14 @@ def init_db() -> None:
 init_db()
 
 
+def create_user(username: str, email: str, password_hash: str, salt: str) -> Dict[str, Any]:
+    """Insert a new user record."""
+    conn = get_db_connection()
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        with conn:
+            cursor = conn.execute(
+                """
 
 
-# [Milestone 10/30: architecture refinement]
+# [Milestone 11/30: architecture refinement]
