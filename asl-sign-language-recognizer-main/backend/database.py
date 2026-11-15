@@ -93,6 +93,14 @@ def create_user(username: str, email: str, password_hash: str, salt: str) -> Dic
 def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
     """Fetch user by primary ID."""
     conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT id, username, email, xp, streak, last_active, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
 
 
-# [Milestone 13/30: architecture refinement]
+# [Milestone 14/30: architecture refinement]
