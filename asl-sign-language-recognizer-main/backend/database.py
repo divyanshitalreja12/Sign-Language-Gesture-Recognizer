@@ -103,4 +103,11 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
         conn.close()
 
 
-# [Milestone 14/30: architecture refinement]
+def get_user_by_username_or_email(identifier: str) -> Optional[Dict[str, Any]]:
+    """Fetch full user row (including password_hash and salt) by username or email."""
+    conn = get_db_connection()
+    clean = identifier.lower().strip()
+    try:
+
+
+# [Milestone 15/30: architecture refinement]
