@@ -79,6 +79,13 @@ def create_user(username: str, email: str, password_hash: str, salt: str) -> Dic
         with conn:
             cursor = conn.execute(
                 """
+                INSERT INTO users (username, email, password_hash, salt, xp, streak, last_active, created_at)
+                VALUES (?, ?, ?, ?, 0, 1, ?, ?)
+                """,
+                (username.lower().strip(), email.lower().strip(), password_hash, salt, now, now),
+            )
+            user_id = cursor.lastrowid
+        return get_user_by_id(user_id)
 
 
-# [Milestone 11/30: architecture refinement]
+# [Milestone 12/30: architecture refinement]
