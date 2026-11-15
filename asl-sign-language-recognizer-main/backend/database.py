@@ -86,6 +86,13 @@ def create_user(username: str, email: str, password_hash: str, salt: str) -> Dic
             )
             user_id = cursor.lastrowid
         return get_user_by_id(user_id)
+    finally:
+        conn.close()
 
 
-# [Milestone 12/30: architecture refinement]
+def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
+    """Fetch user by primary ID."""
+    conn = get_db_connection()
+
+
+# [Milestone 13/30: architecture refinement]
