@@ -108,6 +108,13 @@ def get_user_by_username_or_email(identifier: str) -> Optional[Dict[str, Any]]:
     conn = get_db_connection()
     clean = identifier.lower().strip()
     try:
+        row = conn.execute(
+            """
+            SELECT id, username, email, password_hash, salt, xp, streak, last_active, created_at
+            FROM users WHERE username = ? OR email = ?
+            """,
+            (clean, clean),
+        ).fetchone()
 
 
-# [Milestone 15/30: architecture refinement]
+# [Milestone 16/30: architecture refinement]
