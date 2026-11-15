@@ -64,6 +64,13 @@ def init_db() -> None:
                 UNIQUE(user_id, sign_name)
             );
         """)
+    conn.close()
 
 
-# [Milestone 9/30: architecture refinement]
+# Ensure DB exists on import
+init_db()
+
+
+
+
+# [Milestone 10/30: architecture refinement]
