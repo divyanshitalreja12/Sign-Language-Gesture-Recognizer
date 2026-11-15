@@ -115,6 +115,14 @@ def get_user_by_username_or_email(identifier: str) -> Optional[Dict[str, Any]]:
             """,
             (clean, clean),
         ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
 
 
-# [Milestone 16/30: architecture refinement]
+def record_sign_progress(
+    user_id: int,
+    gloss: str,
+
+
+# [Milestone 17/30: architecture refinement]
