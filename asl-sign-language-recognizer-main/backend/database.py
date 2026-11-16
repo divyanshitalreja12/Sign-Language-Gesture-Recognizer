@@ -145,6 +145,13 @@ def record_sign_progress(
             if existing:
                 new_best = max(existing["best_score"], score)
                 # Once mastered, keep as mastered
+                new_status = "mastered" if (existing["status"] == "mastered" or passed) else "learning"
+                conn.execute(
+                    """
+                    UPDATE user_progress
+                    SET status = ?, best_score = ?, attempts = attempts + 1, updated_at = ?
+                    WHERE id = ?
+                    """,
 
 
-# [Milestone 20/30: architecture refinement]
+# [Milestone 21/30: architecture refinement]
