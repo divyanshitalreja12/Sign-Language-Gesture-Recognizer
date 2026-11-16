@@ -152,6 +152,14 @@ def record_sign_progress(
                     SET status = ?, best_score = ?, attempts = attempts + 1, updated_at = ?
                     WHERE id = ?
                     """,
+                    (new_status, new_best, now, existing["id"]),
+                )
+            else:
+                conn.execute(
+                    """
+                    INSERT INTO user_progress (user_id, gloss, status, best_score, attempts, is_custom, updated_at)
+                    VALUES (?, ?, ?, ?, 1, ?, ?)
+                    """,
 
 
-# [Milestone 21/30: architecture refinement]
+# [Milestone 22/30: architecture refinement]
