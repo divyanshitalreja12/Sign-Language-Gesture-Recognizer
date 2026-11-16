@@ -189,6 +189,13 @@ def get_user_progress(user_id: int) -> Dict[str, Any]:
             (user_id,),
         ).fetchone()
 
+        progress_map = {}
+        mastered_count = 0
+        learning_count = 0
+
+        for r in rows:
+            g = r["gloss"]
+            st = r["status"]
 
 
-# [Milestone 26/30: architecture refinement]
+# [Milestone 27/30: architecture refinement]
