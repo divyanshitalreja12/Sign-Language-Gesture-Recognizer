@@ -3,6 +3,12 @@
 Uses Python standard library (hashlib, hmac, base64) for secure, zero-dependency
 PBKDF2-HMAC-SHA256 password hashing and HMAC-SHA256 signed JWT tokens.
 """
+from __future__ import annotations
+
+import base64
+from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
 
 
-# [Milestone 1/25: architecture refinement]
+# [Milestone 2/25: architecture refinement]
