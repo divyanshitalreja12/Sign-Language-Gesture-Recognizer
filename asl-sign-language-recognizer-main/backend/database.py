@@ -211,6 +211,14 @@ def get_user_progress(user_id: int) -> Dict[str, Any]:
         return {
             "user_id": user_id,
             "xp": user["xp"] if user else 0,
+            "streak": user["streak"] if user else 1,
+            "mastered_count": mastered_count,
+            "learning_count": learning_count,
+            "total_practiced": len(rows),
+            "signs": progress_map,
+        }
+    finally:
+        conn.close()
 
 
-# [Milestone 29/30: architecture refinement]
+# [Milestone 30/30: architecture refinement]
