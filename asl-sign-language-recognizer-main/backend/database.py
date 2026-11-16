@@ -175,5 +175,13 @@ def record_sign_progress(
         conn.close()
 
 
+def get_user_progress(user_id: int) -> Dict[str, Any]:
+    """Return summary dictionary of a user's mastered and practicing signs."""
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(
+            "SELECT gloss, status, best_score, attempts, is_custom, updated_at FROM user_progress WHERE user_id = ?",
+            (user_id,),
 
-# [Milestone 24/30: architecture refinement]
+
+# [Milestone 25/30: architecture refinement]
