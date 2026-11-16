@@ -160,6 +160,13 @@ def record_sign_progress(
                     INSERT INTO user_progress (user_id, gloss, status, best_score, attempts, is_custom, updated_at)
                     VALUES (?, ?, ?, ?, 1, ?, ?)
                     """,
+                    (user_id, gloss_clean, status, score, 1 if is_custom else 0, now),
+                )
+
+            # Update user XP
+            if xp_gain > 0:
+                conn.execute(
+                    "UPDATE users SET xp = xp + ?, last_active = ? WHERE id = ?",
 
 
-# [Milestone 22/30: architecture refinement]
+# [Milestone 23/30: architecture refinement]
