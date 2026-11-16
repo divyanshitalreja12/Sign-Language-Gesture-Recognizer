@@ -204,6 +204,13 @@ def get_user_progress(user_id: int) -> Dict[str, Any]:
                 "status": st,
                 "best_score": round(r["best_score"], 3),
                 "attempts": r["attempts"],
+                "is_custom": bool(r["is_custom"]),
+                "updated_at": r["updated_at"],
+            }
+
+        return {
+            "user_id": user_id,
+            "xp": user["xp"] if user else 0,
 
 
-# [Milestone 28/30: architecture refinement]
+# [Milestone 29/30: architecture refinement]
