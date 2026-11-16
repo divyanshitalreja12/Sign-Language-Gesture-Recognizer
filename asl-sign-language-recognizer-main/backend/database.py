@@ -137,6 +137,14 @@ def record_sign_progress(
     try:
         with conn:
             # Check existing progress
+            existing = conn.execute(
+                "SELECT id, status, best_score, attempts FROM user_progress WHERE user_id = ? AND gloss = ?",
+                (user_id, gloss_clean),
+            ).fetchone()
+
+            if existing:
+                new_best = max(existing["best_score"], score)
+                # Once mastered, keep as mastered
 
 
-# [Milestone 19/30: architecture refinement]
+# [Milestone 20/30: architecture refinement]
