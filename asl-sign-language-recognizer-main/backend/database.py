@@ -182,6 +182,13 @@ def get_user_progress(user_id: int) -> Dict[str, Any]:
         rows = conn.execute(
             "SELECT gloss, status, best_score, attempts, is_custom, updated_at FROM user_progress WHERE user_id = ?",
             (user_id,),
+        ).fetchall()
+
+        user = conn.execute(
+            "SELECT xp, streak, last_active FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
 
 
-# [Milestone 25/30: architecture refinement]
+
+# [Milestone 26/30: architecture refinement]
