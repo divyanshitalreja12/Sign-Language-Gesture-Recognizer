@@ -167,6 +167,13 @@ def record_sign_progress(
             if xp_gain > 0:
                 conn.execute(
                     "UPDATE users SET xp = xp + ?, last_active = ? WHERE id = ?",
+                    (xp_gain, now, user_id),
+                )
+
+        return get_user_progress(user_id)
+    finally:
+        conn.close()
 
 
-# [Milestone 23/30: architecture refinement]
+
+# [Milestone 24/30: architecture refinement]
