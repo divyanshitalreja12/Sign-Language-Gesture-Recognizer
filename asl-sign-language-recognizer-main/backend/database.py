@@ -130,6 +130,13 @@ def record_sign_progress(
 ) -> Dict[str, Any]:
     """Update or insert progress for a sign, updating XP and streak."""
     conn = get_db_connection()
+    now = datetime.now(timezone.utc).isoformat()
+    gloss_clean = gloss.lower().strip()
+    status = "mastered" if passed else "learning"
+
+    try:
+        with conn:
+            # Check existing progress
 
 
-# [Milestone 18/30: architecture refinement]
+# [Milestone 19/30: architecture refinement]
