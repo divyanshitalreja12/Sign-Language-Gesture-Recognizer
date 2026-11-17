@@ -32,6 +32,12 @@ def hash_password(password: str, salt: Optional[str] = None) -> tuple[str, str]:
     if salt is None:
         salt = secrets.token_hex(16)
     hashed = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt.encode("utf-8"),
+        iterations=100_000,
+    ).hex()
+    return hashed, salt
 
 
-# [Milestone 6/25: architecture refinement]
+# [Milestone 7/25: architecture refinement]
