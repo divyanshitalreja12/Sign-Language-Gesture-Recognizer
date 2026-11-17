@@ -40,4 +40,10 @@ def hash_password(password: str, salt: Optional[str] = None) -> tuple[str, str]:
     return hashed, salt
 
 
-# [Milestone 7/25: architecture refinement]
+def verify_password(plain_password: str, password_hash: str, salt: str) -> bool:
+    """Verify that plain password hashes to the stored hash using constant-time compare."""
+    test_hash, _ = hash_password(plain_password, salt)
+    return hmac.compare_digest(test_hash, password_hash)
+
+
+# [Milestone 8/25: architecture refinement]
