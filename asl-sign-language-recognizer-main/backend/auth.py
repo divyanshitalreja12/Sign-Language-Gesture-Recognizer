@@ -84,6 +84,12 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
             return None
         hdr_b64, payload_b64, sig_b64 = parts
         signing_input = f"{hdr_b64}.{payload_b64}".encode("utf-8")
+        expected_sig = hmac.new(JWT_SECRET.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        provided_sig = _b64url_decode(sig_b64)
+
+        if not hmac.compare_digest(expected_sig, provided_sig):
+            return None
 
 
-# [Milestone 15/25: architecture refinement]
+
+# [Milestone 16/25: architecture refinement]
