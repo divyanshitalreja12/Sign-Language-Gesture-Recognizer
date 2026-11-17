@@ -61,6 +61,12 @@ def create_access_token(user_id: int, username: str, expires_delta: Optional[tim
     exp = datetime.now(timezone.utc) + (expires_delta or timedelta(hours=JWT_EXPIRATION_HOURS))
     payload = {
         "sub": str(user_id),
+        "username": username,
+        "exp": int(exp.timestamp()),
+        "iat": int(datetime.now(timezone.utc).timestamp()),
+    }
+
+    hdr_b64 = _b64url_encode(json.dumps(header, separators=(",", ":")).encode("utf-8"))
 
 
-# [Milestone 11/25: architecture refinement]
+# [Milestone 12/25: architecture refinement]
