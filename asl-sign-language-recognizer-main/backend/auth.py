@@ -46,4 +46,9 @@ def verify_password(plain_password: str, password_hash: str, salt: str) -> bool:
     return hmac.compare_digest(test_hash, password_hash)
 
 
-# [Milestone 8/25: architecture refinement]
+def _b64url_encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("utf-8").rstrip("=")
+
+
+
+# [Milestone 9/25: architecture refinement]
