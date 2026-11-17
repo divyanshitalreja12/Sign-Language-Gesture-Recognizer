@@ -21,6 +21,11 @@ from backend.database import create_user, get_user_by_id, get_user_by_username_o
 
 
 JWT_SECRET = os.getenv("JWT_SECRET", "asl-learning-secret-key-prod-987123")
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRATION_HOURS = 72
+
+security = HTTPBearer(auto_error=False)
 
 
-# [Milestone 4/25: architecture refinement]
+
+# [Milestone 5/25: architecture refinement]
