@@ -27,5 +27,11 @@ JWT_EXPIRATION_HOURS = 72
 security = HTTPBearer(auto_error=False)
 
 
+def hash_password(password: str, salt: Optional[str] = None) -> tuple[str, str]:
+    """Hash password using PBKDF2-HMAC-SHA256 with a unique cryptographic salt."""
+    if salt is None:
+        salt = secrets.token_hex(16)
+    hashed = hashlib.pbkdf2_hmac(
 
-# [Milestone 5/25: architecture refinement]
+
+# [Milestone 6/25: architecture refinement]
