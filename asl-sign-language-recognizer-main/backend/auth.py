@@ -67,6 +67,11 @@ def create_access_token(user_id: int, username: str, expires_delta: Optional[tim
     }
 
     hdr_b64 = _b64url_encode(json.dumps(header, separators=(",", ":")).encode("utf-8"))
+    payload_b64 = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    signing_input = f"{hdr_b64}.{payload_b64}".encode("utf-8")
+
+    sig = hmac.new(JWT_SECRET.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    sig_b64 = _b64url_encode(sig)
 
 
-# [Milestone 12/25: architecture refinement]
+# [Milestone 13/25: architecture refinement]
