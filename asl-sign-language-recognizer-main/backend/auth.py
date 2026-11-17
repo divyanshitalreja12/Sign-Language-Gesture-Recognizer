@@ -73,5 +73,11 @@ def create_access_token(user_id: int, username: str, expires_delta: Optional[tim
     sig = hmac.new(JWT_SECRET.encode("utf-8"), signing_input, hashlib.sha256).digest()
     sig_b64 = _b64url_encode(sig)
 
+    return f"{hdr_b64}.{payload_b64}.{sig_b64}"
 
-# [Milestone 13/25: architecture refinement]
+
+def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
+    """Decode and cryptographically verify a JWT token."""
+
+
+# [Milestone 14/25: architecture refinement]
