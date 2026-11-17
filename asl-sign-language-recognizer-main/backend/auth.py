@@ -50,5 +50,11 @@ def _b64url_encode(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).decode("utf-8").rstrip("=")
 
 
+def _b64url_decode(s: str) -> bytes:
+    padding = "=" * ((4 - len(s) % 4) % 4)
+    return base64.urlsafe_b64decode(s + padding)
 
-# [Milestone 9/25: architecture refinement]
+
+
+
+# [Milestone 10/25: architecture refinement]
