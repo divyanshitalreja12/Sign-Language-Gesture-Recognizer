@@ -55,6 +55,12 @@ def _b64url_decode(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + padding)
 
 
+def create_access_token(user_id: int, username: str, expires_delta: Optional[timedelta] = None) -> str:
+    """Generate a signed JWT token."""
+    header = {"alg": JWT_ALGORITHM, "typ": "JWT"}
+    exp = datetime.now(timezone.utc) + (expires_delta or timedelta(hours=JWT_EXPIRATION_HOURS))
+    payload = {
+        "sub": str(user_id),
 
 
-# [Milestone 10/25: architecture refinement]
+# [Milestone 11/25: architecture refinement]
