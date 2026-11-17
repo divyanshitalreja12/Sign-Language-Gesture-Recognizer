@@ -15,6 +15,12 @@ import secrets
 from typing import Any, Dict, Optional
 
 from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from backend.database import create_user, get_user_by_id, get_user_by_username_or_email
 
 
-# [Milestone 3/25: architecture refinement]
+JWT_SECRET = os.getenv("JWT_SECRET", "asl-learning-secret-key-prod-987123")
+
+
+# [Milestone 4/25: architecture refinement]
