@@ -78,6 +78,12 @@ def create_access_token(user_id: int, username: str, expires_delta: Optional[tim
 
 def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
     """Decode and cryptographically verify a JWT token."""
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            return None
+        hdr_b64, payload_b64, sig_b64 = parts
+        signing_input = f"{hdr_b64}.{payload_b64}".encode("utf-8")
 
 
-# [Milestone 14/25: architecture refinement]
+# [Milestone 15/25: architecture refinement]
