@@ -118,6 +118,12 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depen
             headers={"WWW-Authenticate": "Bearer"},
         )
     user_id = int(payload["sub"])
+    user = get_user_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found")
+    return user
 
 
-# [Milestone 21/25: architecture refinement]
+
+
+# [Milestone 22/25: architecture refinement]
