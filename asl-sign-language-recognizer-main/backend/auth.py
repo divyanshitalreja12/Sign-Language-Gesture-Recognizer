@@ -136,6 +136,12 @@ def get_optional_current_user(credentials: Optional[HTTPAuthorizationCredentials
 
     return {
         "id": 0,
+        "username": "guest",
+        "email": "guest@asl-learn.local",
+        "xp": 0,
+        "streak": 1,
+        "is_guest": True,
+    }
 
 
-# [Milestone 24/25: architecture refinement]
+# [Milestone 25/25: architecture refinement]
