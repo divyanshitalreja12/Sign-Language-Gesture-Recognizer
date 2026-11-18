@@ -130,6 +130,12 @@ def get_optional_current_user(credentials: Optional[HTTPAuthorizationCredentials
         payload = decode_access_token(credentials.credentials)
         if payload:
             user_id = int(payload["sub"])
+            user = get_user_by_id(user_id)
+            if user:
+                return user
+
+    return {
+        "id": 0,
 
 
-# [Milestone 23/25: architecture refinement]
+# [Milestone 24/25: architecture refinement]
