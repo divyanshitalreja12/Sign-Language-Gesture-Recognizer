@@ -103,6 +103,32 @@ def health():
 def classes():
     base_labels = list(optional_json(LABELS_PATH) or [])
     custom_signs = list(scan_custom_dataset().keys())
+    all_labels = list(base_labels)
+    for cs in sorted(custom_signs):
+        if cs not in all_labels:
+            all_labels.append(cs)
+
+    if not base_labels:
+        raise HTTPException(503, "Class vocabulary is unavailable")
+
+    class_list = []
+    for index, gloss in enumerate(all_labels):
+        item = {"id": index, "gloss": gloss}
+        if gloss in custom_signs:
+            item["is_custom"] = True
+        class_list.append(item)
+
+    return {
+        "count": len(base_labels),
+        "total_count": len(all_labels),
+        "custom_count": len(custom_signs),
+        "classes": class_list,
+    }
 
 
-# [Milestone 4/20: architecture refinement]
+@app.get("/api/v1/metrics")
+def metrics():
+    return public_metrics()
+
+
+# [Milestone 5/20: architecture refinement]
