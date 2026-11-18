@@ -95,6 +95,12 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
 
         now_ts = int(datetime.now(timezone.utc).timestamp())
         if payload.get("exp", 0) < now_ts:
+            return None
+
+        return payload
+    except Exception:
+        return None
 
 
-# [Milestone 17/25: architecture refinement]
+
+# [Milestone 18/25: architecture refinement]
