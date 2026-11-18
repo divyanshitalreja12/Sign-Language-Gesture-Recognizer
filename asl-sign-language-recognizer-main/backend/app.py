@@ -50,6 +50,32 @@ app = FastAPI(
     title="SignScope ASL Recognition API",
     version="0.2.0",
     description="Local inference for WLASL-100 & Custom Signs with MediaPipe Keypoints & CNN-LSTM.",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+# Custom sign training state
+custom_lock = threading.Lock()
+custom_train_state = {
+    "status": "idle",
+    "epoch": 0,
+    "max_epochs": 0,
+    "train_loss": 0.0,
+    "val_top1": 0.0,
+    "error": None,
+    "updated_at": 0,
+}
 
 
-# [Milestone 2/20: architecture refinement]
+@app.get("/api/v1/health")
+def health():
+    state = training_state()
+    model_error = None
+    try:
+
+
+# [Milestone 3/20: architecture refinement]
