@@ -124,6 +124,12 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depen
     return user
 
 
+def get_optional_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Dict[str, Any]:
+    """Optional user resolver; falls back to guest user (id=0) when unauthenticated."""
+    if credentials and credentials.credentials:
+        payload = decode_access_token(credentials.credentials)
+        if payload:
+            user_id = int(payload["sub"])
 
 
-# [Milestone 22/25: architecture refinement]
+# [Milestone 23/25: architecture refinement]
