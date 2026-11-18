@@ -113,6 +113,11 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depen
     payload = decode_access_token(credentials.credentials)
     if not payload:
         raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    user_id = int(payload["sub"])
 
 
-# [Milestone 20/25: architecture refinement]
+# [Milestone 21/25: architecture refinement]
