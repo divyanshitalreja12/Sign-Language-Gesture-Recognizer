@@ -90,6 +90,11 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         if not hmac.compare_digest(expected_sig, provided_sig):
             return None
 
+        payload_bytes = _b64url_decode(payload_b64)
+        payload = json.loads(payload_bytes.decode("utf-8"))
+
+        now_ts = int(datetime.now(timezone.utc).timestamp())
+        if payload.get("exp", 0) < now_ts:
 
 
-# [Milestone 16/25: architecture refinement]
+# [Milestone 17/25: architecture refinement]
