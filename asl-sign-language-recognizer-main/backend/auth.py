@@ -102,5 +102,11 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Dict[str, Any]:
+    """Require valid authenticated JWT user."""
+    if not credentials or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
 
-# [Milestone 18/25: architecture refinement]
+
+# [Milestone 19/25: architecture refinement]
