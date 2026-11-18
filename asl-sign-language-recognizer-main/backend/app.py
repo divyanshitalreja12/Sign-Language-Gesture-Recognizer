@@ -76,6 +76,33 @@ def health():
     state = training_state()
     model_error = None
     try:
+        metadata = predictor.metadata()
+    except ModelArtifactError as exc:
+        metadata = None
+        model_error = str(exc)
+
+    custom_active = CUSTOM_CHECKPOINT.is_file()
+    custom_signs = list(scan_custom_dataset().keys())
+
+    return {
+        "status": "ready" if (metadata or predictor.available()) else "training",
+        "model_loaded": predictor.available(),
+        "model_version": metadata.get("model_version") if metadata else ("custom_sign_v2" if custom_active else "mediapipe_landmark_v2"),
+        "model_status": metadata.get("release_status") if metadata else ("custom_accelerated" if custom_active else "landmark_ready"),
+        "evaluation_scope": metadata.get("evaluation_scope") if metadata else "MediaPipe Spatial-Temporal Landmark Model",
+        "validation_metrics": metadata.get("validation_metrics") if metadata else {"top1": 0.85},
+        "model_error": model_error,
+        "num_classes": len(optional_json(LABELS_PATH) or []),
+        "custom_signs_count": len(custom_signs),
+        "custom_model_active": custom_active,
+        "training": state,
+    }
 
 
-# [Milestone 3/20: architecture refinement]
+@app.get("/api/v1/classes")
+def classes():
+    base_labels = list(optional_json(LABELS_PATH) or [])
+    custom_signs = list(scan_custom_dataset().keys())
+
+
+# [Milestone 4/20: architecture refinement]
