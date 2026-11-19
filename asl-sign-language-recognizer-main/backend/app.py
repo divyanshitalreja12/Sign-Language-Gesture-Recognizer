@@ -181,6 +181,33 @@ def get_custom_signs():
     """List all user-recorded custom signs and sample counts."""
     signs_map = scan_custom_dataset()
     custom_manifest = {}
+    if CUSTOM_MANIFEST.is_file():
+        try:
+            with open(CUSTOM_MANIFEST) as f:
+                custom_manifest = json.load(f)
+        except Exception:
+            pass
+
+    items = []
+    for sign_name, clips in sorted(signs_map.items()):
+        items.append({
+            "name": sign_name,
+            "sample_count": len(clips),
+            "clips": [p.name for p in clips],
+        })
+
+    return {
+        "count": len(items),
+        "signs": items,
+        "model_trained": CUSTOM_CHECKPOINT.is_file(),
+        "manifest": custom_manifest,
+        "training_state": custom_train_state,
+    }
 
 
-# [Milestone 7/20: architecture refinement]
+@app.post("/api/v1/custom/record")
+def record_custom_sign(
+    sign_name: str = Form(...),
+
+
+# [Milestone 8/20: architecture refinement]
