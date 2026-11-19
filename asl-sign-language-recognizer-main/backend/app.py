@@ -260,6 +260,32 @@ def record_custom_sign(
 
 @app.delete("/api/v1/custom/signs/{sign_name}")
 def delete_custom_sign(sign_name: str):
+    """Delete a custom sign and its recorded clips."""
+    clean_name = re.sub(r"[^a-zA-Z0-9_\- ]", "", sign_name).strip().lower().replace(" ", "_")
+    sign_dir = CUSTOM_DATA_DIR / clean_name
+    if not sign_dir.exists():
+        raise HTTPException(404, f"Custom sign '{clean_name}' does not exist")
+
+    shutil.rmtree(sign_dir, ignore_errors=True)
+    return {"status": "deleted", "sign_name": clean_name}
 
 
-# [Milestone 10/20: architecture refinement]
+@app.post("/api/v1/custom/train")
+def train_custom():
+    """Trigger background fine-tuning of custom signs into the landmark model."""
+    signs = scan_custom_dataset()
+    if not signs:
+        raise HTTPException(400, "No custom signs to train. Record at least one custom sign first.")
+
+    with custom_lock:
+        if custom_train_state["status"] == "running":
+            return {"status": "already_running", "message": "Training is already in progress"}
+        custom_train_state["status"] = "running"
+        custom_train_state["phase"] = "starting"
+        custom_train_state["message"] = "Initializing training pipeline..."
+        custom_train_state["epoch"] = 0
+        custom_train_state["max_epochs"] = 35
+        custom_train_state["train_loss"] = 0.0
+
+
+# [Milestone 11/20: architecture refinement]
