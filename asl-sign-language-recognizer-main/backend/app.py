@@ -313,6 +313,32 @@ def train_custom():
                 # Reload predictor immediately
                 predictor.custom_predictor = None
         except Exception as exc:
+            with custom_lock:
+                custom_train_state["status"] = "failed"
+                custom_train_state["phase"] = "failed"
+                custom_train_state["error"] = str(exc)
+                custom_train_state["message"] = f"Training failed: {exc}"
+                custom_train_state["updated_at"] = time.time()
+
+    thread = threading.Thread(target=run_job, daemon=True)
+    thread.start()
+
+    return {
+        "status": "started",
+        "signs_to_train": list(signs.keys()),
+        "message": f"Started training model on {len(signs)} custom signs.",
+    }
 
 
-# [Milestone 12/20: architecture refinement]
+@app.get("/api/v1/custom/status")
+def get_custom_train_status():
+    """Get status of custom model training."""
+    with custom_lock:
+        return dict(custom_train_state)
+
+
+# ==========================================
+# AUTHENTICATION ROUTES
+
+
+# [Milestone 13/20: architecture refinement]
