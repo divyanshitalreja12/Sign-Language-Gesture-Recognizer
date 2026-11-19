@@ -286,6 +286,33 @@ def train_custom():
         custom_train_state["epoch"] = 0
         custom_train_state["max_epochs"] = 35
         custom_train_state["train_loss"] = 0.0
+        custom_train_state["val_top1"] = 0.0
+        custom_train_state["error"] = None
+        custom_train_state["updated_at"] = time.time()
+
+    def run_job():
+        try:
+            def on_progress(phase, details):
+                with custom_lock:
+                    custom_train_state["phase"] = phase
+                    custom_train_state["message"] = details.get("message", "")
+                    if "epoch" in details:
+                        custom_train_state["epoch"] = details["epoch"]
+                        custom_train_state["max_epochs"] = details["max_epochs"]
+                        custom_train_state["train_loss"] = float(details.get("train_loss", 0.0))
+                        custom_train_state["val_top1"] = float(details.get("val_top1", 0.0))
+                    custom_train_state["updated_at"] = time.time()
+
+            result = train_custom_model(epochs=35, progress_callback=on_progress)
+            with custom_lock:
+                custom_train_state["status"] = "complete"
+                custom_train_state["phase"] = "complete"
+                custom_train_state["message"] = f"Custom model ready! Trained {len(result.get('custom_classes', []))} sign(s)."
+                custom_train_state["custom_classes"] = result.get("custom_classes", [])
+                custom_train_state["updated_at"] = time.time()
+                # Reload predictor immediately
+                predictor.custom_predictor = None
+        except Exception as exc:
 
 
-# [Milestone 11/20: architecture refinement]
+# [Milestone 12/20: architecture refinement]
