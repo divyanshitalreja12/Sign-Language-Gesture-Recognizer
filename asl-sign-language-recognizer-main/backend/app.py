@@ -391,6 +391,33 @@ def login(req: LoginRequest):
     token = create_access_token(user["id"], user["username"])
     # Do not leak hash/salt
     safe_user = {k: v for k, v in user.items() if k not in ("password_hash", "salt")}
+    return {
+        "status": "success",
+        "token": token,
+        "user": safe_user,
+    }
 
 
-# [Milestone 15/20: architecture refinement]
+@app.get("/api/v1/auth/me")
+def get_current_user_profile(user: dict = Depends(get_optional_current_user)):
+    """Get current user account profile and metrics."""
+    return {"user": user}
+
+
+# ==========================================
+# INTERACTIVE LEARNING PATH ROUTES
+# ==========================================
+@app.get("/api/v1/learn/curriculum")
+def get_learning_curriculum(include_custom: bool = True):
+    """Return the structured learning curriculum with all levels, hints, and custom signs."""
+    return get_curriculum(include_custom=include_custom)
+
+
+@app.get("/api/v1/learn/reference/{gloss}")
+def stream_reference_video(gloss: str, custom: bool = False):
+    """Stream reference video demonstration for standard WLASL or custom signs."""
+    video_path = resolve_reference_video(gloss, is_custom=custom)
+    if not video_path or not video_path.is_file():
+
+
+# [Milestone 16/20: architecture refinement]
