@@ -131,4 +131,30 @@ def metrics():
     return public_metrics()
 
 
-# [Milestone 5/20: architecture refinement]
+@app.get("/api/v1/training")
+def training():
+    return training_state()
+
+
+@app.post("/api/v1/predict")
+def predict(video: UploadFile = File(...)):
+    if not predictor.available():
+        raise HTTPException(
+            503,
+            "The evaluated model is not exported yet. Training and validation are still in progress.",
+        )
+    if video.content_type not in ALLOWED_TYPES:
+        raise HTTPException(415, "Upload an MP4, WebM, MOV, or AVI video")
+    suffix = Path(video.filename or "clip.webm").suffix.lower()
+    if suffix not in {".mp4", ".webm", ".mov", ".avi"}:
+        suffix = ".webm"
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as output:
+            temporary = Path(output.name)
+            size = 0
+            while chunk := video.file.read(1024 * 1024):
+                size += len(chunk)
+
+
+# [Milestone 6/20: architecture refinement]
