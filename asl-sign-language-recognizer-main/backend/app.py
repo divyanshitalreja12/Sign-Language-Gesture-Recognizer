@@ -365,6 +365,32 @@ def register(req: RegisterRequest):
 
     existing = get_user_by_username_or_email(username) or get_user_by_username_or_email(email)
     if existing:
+        raise HTTPException(status_code=409, detail="A user with that username or email already exists")
+
+    pwd_hash, salt = hash_password(req.password)
+    user = create_user(username, email, pwd_hash, salt)
+    token = create_access_token(user["id"], user["username"])
+
+    return {
+        "status": "success",
+        "token": token,
+        "user": user,
+    }
 
 
-# [Milestone 14/20: architecture refinement]
+@app.post("/api/v1/auth/login")
+def login(req: LoginRequest):
+    """Authenticate existing user and return JWT bearer token."""
+    user = get_user_by_username_or_email(req.username_or_email)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    if not verify_password(req.password, user["password_hash"], user["salt"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    token = create_access_token(user["id"], user["username"])
+    # Do not leak hash/salt
+    safe_user = {k: v for k, v in user.items() if k not in ("password_hash", "salt")}
+
+
+# [Milestone 15/20: architecture refinement]
