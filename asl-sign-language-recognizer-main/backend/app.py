@@ -234,6 +234,32 @@ def record_custom_sign(
                     raise HTTPException(413, "Video exceeds the 50 MB limit")
                 f.write(chunk)
         if size == 0:
+            raise HTTPException(422, "Uploaded video was empty")
+
+        # Extract MediaPipe landmarks with CLAHE lighting normalization
+        npy_dest = sign_dir / f"{clip_id}.npy"
+        coords = extract_video_landmarks(video_dest, target_frames=45)
+        np.save(npy_dest, coords)
+
+    except Exception as exc:
+        video_dest.unlink(missing_ok=True)
+        npy_dest.unlink(missing_ok=True)
+        raise HTTPException(500, f"Failed to record custom sign: {exc}")
+    finally:
+        video.file.close()
+
+    total_samples = len(list(sign_dir.glob("*.npy")))
+    return {
+        "status": "saved",
+        "sign_name": clean_name,
+        "clip_id": clip_id,
+        "total_samples": total_samples,
+        "message": f"Recorded '{clean_name}'. Total clips for this sign: {total_samples}",
+    }
 
 
-# [Milestone 9/20: architecture refinement]
+@app.delete("/api/v1/custom/signs/{sign_name}")
+def delete_custom_sign(sign_name: str):
+
+
+# [Milestone 10/20: architecture refinement]
