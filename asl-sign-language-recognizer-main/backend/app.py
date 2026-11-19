@@ -339,6 +339,32 @@ def get_custom_train_status():
 
 # ==========================================
 # AUTHENTICATION ROUTES
+# ==========================================
+class RegisterRequest(BaseModel):
+    username: str
+    email: str
+    password: str
 
 
-# [Milestone 13/20: architecture refinement]
+class LoginRequest(BaseModel):
+    username_or_email: str
+    password: str
+
+
+@app.post("/api/v1/auth/register")
+def register(req: RegisterRequest):
+    """Register a new user account."""
+    username = req.username.strip().lower()
+    email = req.email.strip().lower()
+    if len(username) < 3:
+        raise HTTPException(status_code=400, detail="Username must be at least 3 characters")
+    if "@" not in email or "." not in email:
+        raise HTTPException(status_code=400, detail="Invalid email address")
+    if len(req.password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+
+    existing = get_user_by_username_or_email(username) or get_user_by_username_or_email(email)
+    if existing:
+
+
+# [Milestone 14/20: architecture refinement]
