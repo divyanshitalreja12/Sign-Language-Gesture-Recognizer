@@ -208,6 +208,32 @@ def get_custom_signs():
 @app.post("/api/v1/custom/record")
 def record_custom_sign(
     sign_name: str = Form(...),
+    video: UploadFile = File(...)
+):
+    """Save an isolated custom sign recording and immediately extract normalized landmarks."""
+    clean_name = re.sub(r"[^a-zA-Z0-9_\- ]", "", sign_name).strip().lower().replace(" ", "_")
+    if not clean_name:
+        raise HTTPException(422, "Invalid sign name. Use letters, numbers, and hyphens/underscores.")
+
+    sign_dir = CUSTOM_DATA_DIR / clean_name
+    sign_dir.mkdir(parents=True, exist_ok=True)
+
+    suffix = Path(video.filename or "clip.webm").suffix.lower()
+    if suffix not in {".mp4", ".webm", ".mov", ".avi"}:
+        suffix = ".webm"
+
+    clip_id = f"{int(time.time())}_{uuid.uuid4().hex[:6]}"
+    video_dest = sign_dir / f"{clip_id}{suffix}"
+
+    try:
+        with open(video_dest, "wb") as f:
+            size = 0
+            while chunk := video.file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_VIDEO_BYTES:
+                    raise HTTPException(413, "Video exceeds the 50 MB limit")
+                f.write(chunk)
+        if size == 0:
 
 
-# [Milestone 8/20: architecture refinement]
+# [Milestone 9/20: architecture refinement]
