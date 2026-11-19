@@ -470,6 +470,32 @@ async def evaluate_learning_attempt(
         )
 
         # Record progress in database if user is authenticated
+        user_id = user.get("id", 0)
+        progress_summary = None
+        if user_id > 0:
+            progress_summary = record_sign_progress(
+                user_id=user_id,
+                gloss=target_gloss,
+                passed=eval_res["passed"],
+                score=float(eval_res["confidence"]),
+                is_custom=is_custom,
+                xp_gain=eval_res["xp_earned"],
+            )
+
+        return {
+            "status": "success",
+            "evaluation": eval_res,
+            "prediction": pred_res,
+            "user_progress": progress_summary,
+        }
+    finally:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
-# [Milestone 18/20: architecture refinement]
+@app.get("/api/v1/learn/progress")
+
+
+# [Milestone 19/20: architecture refinement]
