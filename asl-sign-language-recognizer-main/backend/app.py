@@ -418,6 +418,32 @@ def stream_reference_video(gloss: str, custom: bool = False):
     """Stream reference video demonstration for standard WLASL or custom signs."""
     video_path = resolve_reference_video(gloss, is_custom=custom)
     if not video_path or not video_path.is_file():
+        raise HTTPException(status_code=404, detail=f"Reference video for '{gloss}' not found")
+
+    media_type = "video/mp4" if video_path.suffix.lower() == ".mp4" else "video/webm"
+    return FileResponse(
+        video_path,
+        media_type=media_type,
+        headers={
+            "Accept-Ranges": "bytes",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
 
 
-# [Milestone 16/20: architecture refinement]
+@app.post("/api/v1/learn/evaluate")
+async def evaluate_learning_attempt(
+    target_gloss: str = Form(...),
+    is_custom: bool = Form(False),
+    video: UploadFile = File(...),
+    user: dict = Depends(get_optional_current_user),
+):
+    """Evaluate a user's sign attempt against target gloss and provide kinematic feedback."""
+    if not predictor.available():
+        raise HTTPException(status_code=503, detail="Inference engine is currently unavailable")
+
+
+
+# [Milestone 17/20: architecture refinement]
