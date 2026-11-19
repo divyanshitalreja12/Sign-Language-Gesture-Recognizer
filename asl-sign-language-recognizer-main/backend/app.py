@@ -155,6 +155,32 @@ def predict(video: UploadFile = File(...)):
             size = 0
             while chunk := video.file.read(1024 * 1024):
                 size += len(chunk)
+                if size > MAX_VIDEO_BYTES:
+                    raise HTTPException(413, "Video exceeds the 50 MB upload limit")
+                output.write(chunk)
+        if size == 0:
+            raise HTTPException(422, "The uploaded video is empty")
+        try:
+            return predictor.predict(temporary)
+        except ModelArtifactError as exc:
+            raise HTTPException(503, f"The model artifact is incompatible or damaged: {exc}") from exc
+        except (ValueError, RuntimeError) as exc:
+            raise HTTPException(422, f"Video could not be processed: {exc}") from exc
+    finally:
+        video.file.close()
+        if temporary:
+            temporary.unlink(missing_ok=True)
 
 
-# [Milestone 6/20: architecture refinement]
+# ==========================================
+# CUSTOM SIGN ENDPOINTS
+# ==========================================
+
+@app.get("/api/v1/custom/signs")
+def get_custom_signs():
+    """List all user-recorded custom signs and sample counts."""
+    signs_map = scan_custom_dataset()
+    custom_manifest = {}
+
+
+# [Milestone 7/20: architecture refinement]
