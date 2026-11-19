@@ -444,6 +444,32 @@ async def evaluate_learning_attempt(
     if not predictor.available():
         raise HTTPException(status_code=503, detail="Inference engine is currently unavailable")
 
+    raw = await video.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Empty video upload")
+    if len(raw) > MAX_VIDEO_BYTES:
+        raise HTTPException(status_code=413, detail="Video exceeds 50MB limit")
+
+    ext = Path(video.filename or "attempt.webm").suffix.lower()
+    if ext not in (".webm", ".mp4", ".mov", ".avi"):
+        ext = ".webm"
+
+    with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+        tmp.write(raw)
+        temp_path = Path(tmp.name)
+
+    try:
+        # Run inference
+        pred_res = predictor.predict(temp_path)
+        # Run kinematic diagnostics
+        eval_res = evaluate_sign_attempt(
+            prediction_result=pred_res,
+            target_gloss=target_gloss,
+            video_path=temp_path,
+            is_custom=is_custom,
+        )
+
+        # Record progress in database if user is authenticated
 
 
-# [Milestone 17/20: architecture refinement]
+# [Milestone 18/20: architecture refinement]
