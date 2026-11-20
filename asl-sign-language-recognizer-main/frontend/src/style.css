@@ -356,6 +356,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   flex-direction: column;
   gap: 10px;
   margin-top: 14px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+.custom-sign-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.custom-sign-row strong {
+  font-size: 14px;
+  text-transform: capitalize;
+}
+.custom-sign-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.clip-badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(31, 107, 74, 0.12);
+  color: var(--green);
+}
+.delete-btn {
+  border: none;
+  background: none;
+  color: #a23e2a;
+  font-size: 12px;
 
 
-/* [Milestone 11/30: progressive styling and layout] */
+/* [Milestone 12/30: progressive styling and layout] */
