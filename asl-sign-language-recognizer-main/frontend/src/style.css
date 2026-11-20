@@ -30,6 +30,39 @@ button { cursor: pointer; }
 }
 
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 600; letter-spacing: -0.02em; }
+.brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; color: var(--paper); background: var(--ink); font-family: "Libre Caslon Display", serif; }
+.topbar nav { display: flex; gap: 28px; }
+.topbar nav a { color: #59645e; font-size: 13px; text-decoration: none; }
+.topbar nav a:hover { color: var(--green); }
+.live-pill, .state-badge { display: flex; align-items: center; gap: 9px; padding: 9px 14px; border: 1px solid rgba(31,107,74,.25); border-radius: 999px; color: var(--green); background: rgba(203,232,107,.2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px rgba(31,107,74,.1); animation: pulse 1.8s infinite; }
+.inactive { color: #7b776e; background: transparent; border-color: var(--line); }
+.inactive .pulse { background: #99958b; box-shadow: none; animation: none; }
+
+main { overflow: hidden; }
+.hero { padding: clamp(78px, 10vw, 150px) clamp(24px, 8vw, 124px) 90px; position: relative; }
+.hero::after { content: ""; position: absolute; width: 360px; height: 360px; right: -90px; top: 55px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 0 0 65px rgba(232,227,215,.55), 0 0 0 130px rgba(232,227,215,.28); z-index: -1; }
+.eyebrow, .run-kicker { color: var(--green); font-size: 11px; font-weight: 600; letter-spacing: .15em; }
+h1 { margin: 22px 0 25px; max-width: 850px; font: 400 clamp(58px, 8.5vw, 126px)/.88 "Libre Caslon Display", serif; letter-spacing: -.055em; }
+h1 em { color: var(--green); font-weight: 400; }
+.lede { max-width: 570px; margin: 0; font-size: clamp(17px, 2vw, 21px); line-height: 1.55; color: #59645e; }
+.hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 40px; }
+.primary-button { display: inline-flex; gap: 28px; align-items: center; padding: 15px 19px; color: #fff; background: var(--ink); border-radius: 3px; text-decoration: none; font-size: 14px; }
+.primary-button span { color: var(--lime); font-size: 20px; }
+.local-address { color: #777d79; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.api-alert { margin: 20px clamp(24px, 5vw, 76px) 0; padding: 12px 16px; color: #7a351e; background: #f4d8c9; border: 1px solid #dca98f; font-size: 13px; }
+
+.demo-section, .accuracy-section, .vocabulary-section { padding: 110px clamp(24px, 8vw, 124px); }
+.demo-section { padding-top: 30px; }
+.split-heading > p { max-width: 450px; margin: 0; color: #69716d; line-height: 1.5; }
+.demo-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, .8fr); gap: 22px; }
+.capture-card, .result-card { border: 1px solid var(--line); background: #e9e5da; }
+.video-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #17231d; color: #f4f5f1; }
+.video-stage video { width: 100%; height: 100%; object-fit: cover; }
+.camera-placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(circle at 50% 40%, #31453a, #17231d 65%); }
+.camera-placeholder strong { font: 400 24px "Libre Caslon Display", serif; }
+.camera-placeholder small { color: #adbbb4; }
+.hand-symbol { font-size: 58px; filter: grayscale(1); margin-bottom: 4px; }
 
 
-/* [Milestone 1/30: progressive styling and layout] */
+/* [Milestone 2/30: progressive styling and layout] */
