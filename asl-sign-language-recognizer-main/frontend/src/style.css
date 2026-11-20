@@ -193,6 +193,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   flex-direction: column;
   padding: 28px;
   background: #f8f6f0;
+  border: 1px solid var(--line);
+}
+.custom-panel h3 {
+  margin: 0 0 8px;
+  font: 400 28px/1.1 "Libre Caslon Display", serif;
+}
+.custom-panel p {
+  margin: 0 0 20px;
+  color: #646f69;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.custom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.custom-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.custom-input-group label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #646f69;
+  font-weight: 600;
+}
+.custom-input-group input {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
 
 
-/* [Milestone 6/30: progressive styling and layout] */
+/* [Milestone 7/30: progressive styling and layout] */
