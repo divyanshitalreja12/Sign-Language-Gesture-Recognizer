@@ -324,6 +324,38 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 .model-success-banner {
   margin-top: 16px;
   padding: 16px;
+  background: rgba(203, 232, 107, 0.15);
+  border: 1px solid var(--lime);
+  border-radius: 2px;
+}
+.model-success-banner strong {
+  display: block;
+  color: var(--lime);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.model-success-banner p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #e2ece6;
+}
+.btn-jump-studio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 2px;
+}
+.custom-signs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
 
 
-/* [Milestone 10/30: progressive styling and layout] */
+/* [Milestone 11/30: progressive styling and layout] */
