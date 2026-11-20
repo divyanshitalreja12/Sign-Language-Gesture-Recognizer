@@ -128,6 +128,39 @@ h2 { margin: 0; font: 400 clamp(35px, 4vw, 54px)/1 "Libre Caslon Display", serif
 .accuracy-grid p { margin: 0; color: #717974; font-size: 12px; }
 .accuracy-grid .accuracy-lead { color: white; background: var(--green); }
 .accuracy-grid .accuracy-lead > span, .accuracy-grid .accuracy-lead p { color: #cad9d1; }
+.accuracy-note { max-width: 720px; margin: 25px 0 0; color: #66706b; font-size: 13px; line-height: 1.55; }
+
+.vocabulary-section { background: #f7f5ef; }
+.search-box { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--ink); }
+.search-box span { color: #7a807c; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.search-box input { width: 220px; border: 0; outline: 0; background: transparent; color: var(--ink); }
+.word-grid { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.word-grid > span { display: flex; gap: 12px; padding: 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-transform: capitalize; }
+.word-grid b { color: #87908b; font: 10px ui-monospace, monospace; }
+.no-results { color: #737a76; }
+.limitations { display: grid; grid-template-columns: 80px minmax(0, 730px); gap: 20px; padding: 100px clamp(24px, 8vw, 124px); background: var(--ink); color: white; }
+.limitations p { color: #adb9b3; font-size: 17px; line-height: 1.65; }
+
+.principles { background: var(--cream); }
+.principle-list { border-top: 1px solid var(--line); }
+.principle-list article { display: grid; grid-template-columns: 75px 1fr 2fr; gap: 20px; align-items: center; padding: 29px 0; border-bottom: 1px solid var(--line); }
+.principle-list article > span { color: var(--green); font: 12px ui-monospace, monospace; }
+.principle-list h3 { margin: 0; font: 400 25px "Libre Caslon Display", serif; }
+.principle-list p { margin: 0; color: #5f6a64; line-height: 1.55; }
+
+.recognition-note { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 45px; align-items: center; padding: 80px clamp(24px, 8vw, 124px); }
+.recognition-note p { color: #5f6a64; line-height: 1.6; }
+.recognition-note button { padding: 15px 19px; border: 1px solid var(--line); background: transparent; color: #868b88; cursor: not-allowed; }
+footer { display: flex; justify-content: space-between; padding: 28px clamp(24px, 5vw, 76px); border-top: 1px solid var(--line); color: #717973; font-size: 12px; }
+
+.env-badge {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
 
 
-/* [Milestone 4/30: progressive styling and layout] */
+/* [Milestone 5/30: progressive styling and layout] */
