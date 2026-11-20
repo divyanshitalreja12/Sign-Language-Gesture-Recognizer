@@ -291,6 +291,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 }
 .btn-discard-sample {
   padding: 12px 18px;
+  background: #fff;
+  border: 1px solid #dca98f;
+  color: #a23e2a;
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+}
+.custom-stage-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 40%, #293830, #17231d 70%);
+  padding: 20px;
+  text-align: center;
+}
+.training-progress-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #2b3e34;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.training-progress-bar {
+  height: 100%;
+  background: var(--lime);
+  transition: width 0.3s ease;
+}
+.model-success-banner {
+  margin-top: 16px;
+  padding: 16px;
 
 
-/* [Milestone 9/30: progressive styling and layout] */
+/* [Milestone 10/30: progressive styling and layout] */
