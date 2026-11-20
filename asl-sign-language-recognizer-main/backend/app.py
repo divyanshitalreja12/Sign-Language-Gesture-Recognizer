@@ -496,6 +496,33 @@ async def evaluate_learning_attempt(
 
 
 @app.get("/api/v1/learn/progress")
+def get_user_learning_progress(user: dict = Depends(get_optional_current_user)):
+    """Return learning progress, mastered count, and XP for current user."""
+    user_id = user.get("id", 0)
+    if user_id == 0:
+        return {
+            "user_id": 0,
+            "xp": 0,
+            "streak": 1,
+            "mastered_count": 0,
+            "learning_count": 0,
+            "total_practiced": 0,
+            "signs": {},
+            "is_guest": True,
+        }
+    return get_user_progress(user_id)
 
 
-# [Milestone 19/20: architecture refinement]
+# ==========================================
+# STATIC FRONTEND SERVING
+# ==========================================
+frontend_dist = Path("frontend/dist")
+if frontend_dist.is_dir():
+    app.mount("/assets", StaticFiles(directory=frontend_dist / "assets"), name="assets")
+
+    @app.get("/")
+    def serve_index():
+        return FileResponse(frontend_dist / "index.html")
+
+
+# [Milestone 20/20: architecture refinement]
