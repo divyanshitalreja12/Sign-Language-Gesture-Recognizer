@@ -161,6 +161,38 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   align-items: center;
   gap: 7px;
   padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(18, 25, 21, 0.78);
+  backdrop-filter: blur(4px);
+  color: #d1ded7;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.env-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbe86b;
+}
+.env-dim .env-dot { background: #f3b142; }
+.env-bright .env-dot { background: #f86f58; }
+
+/* Custom Signs Studio */
+.custom-section {
+  padding: 90px clamp(24px, 8vw, 124px);
+  background: #eae5d8;
+  border-bottom: 1px solid var(--line);
+}
+.custom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+  gap: 28px;
+}
+.custom-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  background: #f8f6f0;
 
 
-/* [Milestone 5/30: progressive styling and layout] */
+/* [Milestone 6/30: progressive styling and layout] */
