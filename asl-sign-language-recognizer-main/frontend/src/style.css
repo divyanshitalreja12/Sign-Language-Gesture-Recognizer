@@ -584,6 +584,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 .auth-tab.active {
   color: var(--green);
   border-bottom-color: var(--green);
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #68716c;
+  font-weight: 600;
+}
+.form-group input {
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  background: white;
+  font-size: 14px;
+  border-radius: 2px;
+}
+.auth-submit {
+  background: var(--green);
+  color: white;
+  border: 0;
+  padding: 13px;
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 8px;
 
 
-/* [Milestone 18/30: progressive styling and layout] */
+/* [Milestone 19/30: progressive styling and layout] */
