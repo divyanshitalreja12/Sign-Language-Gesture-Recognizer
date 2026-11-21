@@ -389,6 +389,38 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   background: none;
   color: #a23e2a;
   font-size: 12px;
+  cursor: pointer;
+}
+.train-custom-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  background: #18261f;
+  color: #f1f4ef;
+  border-radius: 2px;
+}
+.train-custom-card h3 {
+  margin: 0 0 10px;
+  font: 400 28px/1.1 "Libre Caslon Display", serif;
+}
+.train-custom-card p {
+  color: #bdc7c1;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 24px;
+}
+.train-btn {
+  padding: 14px 20px;
+  background: var(--lime);
+  color: var(--ink);
+  border: none;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  margin-top: auto;
+}
 
 
-/* [Milestone 12/30: progressive styling and layout] */
+/* [Milestone 13/30: progressive styling and layout] */
