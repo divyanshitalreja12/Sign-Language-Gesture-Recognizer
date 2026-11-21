@@ -552,6 +552,38 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   border: 1px solid var(--line);
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
   width: 100%;
+  max-width: 440px;
+  padding: 36px;
+  position: relative;
+  border-radius: 4px;
+}
+.auth-modal h2 {
+  font: 400 32px/1 "Libre Caslon Display", serif;
+  margin: 0 0 8px;
+}
+.auth-modal p {
+  color: #59645e;
+  font-size: 13px;
+  margin: 0 0 24px;
+}
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.auth-tab {
+  flex: 1;
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: #7c817e;
+  font-size: 13px;
+  font-weight: 600;
+}
+.auth-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
 
 
-/* [Milestone 17/30: progressive styling and layout] */
+/* [Milestone 18/30: progressive styling and layout] */
