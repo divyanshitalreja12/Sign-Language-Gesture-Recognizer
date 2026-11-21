@@ -487,6 +487,38 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 .nav-tab-btn {
   background: transparent;
   border: 1px solid transparent;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #59645e;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+.nav-tab-btn:hover {
+  color: var(--ink);
+  background: rgba(25, 37, 31, 0.05);
+}
+.nav-tab-btn.active {
+  color: var(--ink);
+  background: var(--cream);
+  border-color: var(--line);
+  font-weight: 600;
+}
+.user-profile-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.user-profile-badge strong {
+  color: var(--ink);
+}
+.user-profile-badge span {
+  color: #59645e;
 
 
-/* [Milestone 15/30: progressive styling and layout] */
+/* [Milestone 16/30: progressive styling and layout] */
