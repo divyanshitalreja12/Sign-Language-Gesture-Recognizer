@@ -682,6 +682,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 .learning-section {
   padding: 40px clamp(24px, 8vw, 124px) 100px;
 }
+.level-nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 30px;
+}
+.level-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #59645e;
+  white-space: nowrap;
+}
+.level-chip.active {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.level-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 15px;
 
 
-/* [Milestone 21/30: progressive styling and layout] */
+/* [Milestone 22/30: progressive styling and layout] */
