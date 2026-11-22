@@ -878,6 +878,38 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 .tip-box {
   padding: 14px;
   background: white;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #38423d;
+}
+.tip-box strong {
+  color: var(--green);
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.countdown-banner {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 25, 21, 0.75);
+  display: grid;
+  place-items: center;
+  color: white;
+  z-index: 10;
+}
+.countdown-banner strong {
+  font-size: 72px;
+  font-family: "Libre Caslon Display", serif;
+  color: var(--lime);
+  animation: pulse 1s infinite;
+}
+.recording-bar {
+  position: absolute;
 
 
-/* [Milestone 27/30: progressive styling and layout] */
+/* [Milestone 28/30: progressive styling and layout] */
