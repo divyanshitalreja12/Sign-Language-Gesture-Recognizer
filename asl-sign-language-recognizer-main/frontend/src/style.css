@@ -715,6 +715,38 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   margin-bottom: 24px;
   flex-wrap: wrap;
   gap: 15px;
+}
+.level-info h2 {
+  font: 400 36px/1 "Libre Caslon Display", serif;
+  margin: 0 0 6px;
+}
+.level-info p {
+  margin: 0;
+  color: #59645e;
+  font-size: 14px;
+}
+.level-stats-bar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.stat-pill {
+  padding: 6px 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.stat-pill.mastered { color: var(--green); border-color: rgba(31,107,74,0.3); background: rgba(203,232,107,0.15); }
+
+.learning-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+.sign-card {
+  background: white;
 
 
-/* [Milestone 22/30: progressive styling and layout] */
+/* [Milestone 23/30: progressive styling and layout] */
