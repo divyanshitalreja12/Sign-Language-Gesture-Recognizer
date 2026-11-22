@@ -943,6 +943,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   margin: 0;
   font-size: 20px;
 }
+.eval-card.passed h3 { color: var(--green); }
+.eval-card.failed h3 { color: #87570e; }
+.eval-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #3a4740;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.eval-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+.next-sign-btn {
+  background: var(--green);
+  color: white;
+  border: 0;
+  padding: 12px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 3px;
+}
+.retry-sign-btn {
+  background: var(--ink);
+  color: white;
+  border: 0;
+  padding: 12px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 3px;
+}
 
 
-/* [Milestone 29/30: progressive styling and layout] */
+
+/* [Milestone 30/30: progressive styling and layout] */
