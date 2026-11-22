@@ -910,6 +910,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 }
 .recording-bar {
   position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 6px;
+  background: #f86f58;
+  transition: width 0.1s linear;
+}
+
+/* Evaluation Feedback card */
+.eval-card {
+  margin-top: 24px;
+  padding: 22px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.eval-card.passed {
+  background: #eef8f2;
+  border: 1px solid #a8dfbe;
+}
+.eval-card.failed {
+  background: #fdf5ea;
+  border: 1px solid #ebd0a7;
+}
+.eval-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.eval-card h3 {
+  margin: 0;
+  font-size: 20px;
+}
 
 
-/* [Milestone 28/30: progressive styling and layout] */
+/* [Milestone 29/30: progressive styling and layout] */
