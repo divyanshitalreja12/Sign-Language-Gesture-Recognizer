@@ -780,6 +780,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.3;
+}
+.status-badge.unseen { background: #e8e3d7; color: #7c817e; }
+.status-badge.learning { background: #fdf2cc; color: #9c6c08; }
+.status-badge.mastered { background: #d7f3e4; color: var(--green); }
+
+/* ==========================================
+   PRACTICE STAGE MODAL
+   ========================================== */
+.practice-modal {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+  width: 95%;
+  max-width: 1050px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 32px;
+  position: relative;
+  border-radius: 6px;
+}
+.practice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
 
 
-/* [Milestone 24/30: progressive styling and layout] */
+/* [Milestone 25/30: progressive styling and layout] */
