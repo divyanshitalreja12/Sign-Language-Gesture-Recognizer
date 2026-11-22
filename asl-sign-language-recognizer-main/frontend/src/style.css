@@ -747,6 +747,39 @@ footer { display: flex; justify-content: space-between; padding: 28px clamp(24px
 }
 .sign-card {
   background: white;
+  border: 1px solid var(--line);
+  padding: 22px 18px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 140px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+.sign-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  border-color: var(--green);
+}
+.sign-card strong {
+  font-size: 19px;
+  font-family: "Libre Caslon Display", serif;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+}
+.sign-card .sign-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  gap: 8px;
+}
+.status-badge {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 
 
-/* [Milestone 23/30: progressive styling and layout] */
+/* [Milestone 24/30: progressive styling and layout] */
