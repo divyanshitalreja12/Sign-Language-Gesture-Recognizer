@@ -699,6 +699,65 @@ function CustomSignsStudio({ onSignsUpdated }) {
                   </div>
                   <div className="custom-sign-meta">
                     <span className="clip-badge">{s.sample_count} clip{s.sample_count !== 1 ? "s" : ""}</span>
+                    <button className="delete-btn" onClick={() => deleteSign(s.name)}>Delete</button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Training & Model Status Card */}
+        <div className="train-custom-card">
+          <span className="eyebrow" style={{ color: "var(--lime)" }}>FEW-SHOT MODEL ADAPTATION</span>
+          <h3>Train Custom Model</h3>
+          <p>
+            Fine-tunes the expanded classification head while preserving all pre-trained WLASL-100 spatial-temporal representations.
+          </p>
+
+          <div style={{ background: "#213229", padding: "16px 20px", borderRadius: 3, marginBottom: 20 }}>
+            <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".08em", color: "#8da297" }}>Training Dataset Summary</span>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 13 }}>
+              <span>Custom signs to integrate:</span>
+              <strong style={{ color: "var(--lime)" }}>{signs.length} sign{signs.length !== 1 ? "s" : ""}</strong>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontSize: 13 }}>
+              <span>Total recorded samples:</span>
+              <strong style={{ color: "var(--lime)" }}>{totalCustomClips} clips</strong>
+            </div>
+          </div>
+
+          {trainingState.status === "running" ? (
+            <div className="training-status-box">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <strong>{trainingState.phase === "extracting" ? "1. Extracting Landmarks…" : trainingState.phase === "preparing" ? "2. Preparing Model…" : "3. Training Epochs…"}</strong>
+                <span style={{ color: "var(--lime)", fontSize: 11, fontWeight: 600 }}>IN PROGRESS</span>
+              </div>
+              <p style={{ margin: "4px 0 8px", fontSize: 12, color: "#cbdcd2" }}>
+                {trainingState.message || "Fine-tuning model weights..."}
+              </p>
+              {trainingState.max_epochs > 0 && (
+                <div className="training-progress-track">
+                  <div
+                    className="training-progress-bar"
+                    style={{ width: `${Math.round((trainingState.epoch / trainingState.max_epochs) * 100)}%` }}
+                  />
+                </div>
+              )}
+              {trainingState.val_top1 > 0 && (
+                <span style={{ fontSize: 11, color: "var(--lime)" }}>Validation Accuracy: {pct(trainingState.val_top1)}</span>
+              )}
+            </div>
+          ) : trainingState.status === "complete" ? (
+            <div className="model-success-banner">
+              <strong>Custom Model Active ✓</strong>
+              <p>{trainingState.message || "Model successfully fine-tuned with your custom signs."}</p>
+              <a href="#recognize" className="btn-jump-studio">
+                Test in Sign Studio Above <span>↗</span>
+              </a>
+            </div>
+          ) : null}
 
 
-// [Milestone 12/30: component logic refinement]
+
+// [Milestone 13/30: component logic refinement]
