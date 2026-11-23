@@ -290,6 +290,64 @@ function CameraDemo({ ready, health, customSigns = [] }) {
             ) : recording ? (
               <button className="danger-control" onClick={stopRecording}>Stop recording</button>
             ) : (
+              <>
+                <button className="primary-control" onClick={startRecording}>Record sign</button>
+                <button className="text-control" onClick={stopCamera}>Close camera</button>
+              </>
+            )}
+            <label className="upload-control">
+              Upload video
+              <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo" onChange={chooseFile} />
+            </label>
+          </div>
+          {clip && (
+            <div className="selected-clip">
+              <span>Selected</span>
+              <strong>{clip.name}</strong>
+              <button onClick={() => { setClip(null); setClipUrl(""); setResult(null); }}>Remove</button>
+            </div>
+          )}
+        </div>
+        <aside className="result-card">
+          <span className="eyebrow">RECOGNITION</span>
+          {!ready ? (
+            <div className="locked-result">
+              <span>◌</span>
+              <h3>Model preparing</h3>
+              <p>The model or custom signs are loading.</p>
+              <div className="model-state">
+                <span>Status</span>
+                <strong>{title(health?.model_status) || "Initializing"}</strong>
+              </div>
+            </div>
+          ) : !result ? (
+            <div className="empty-result">
+              <h3>Ready when you are</h3>
+              <p>Record or upload a sign to test recognition across WLASL-100 and custom vocabulary.</p>
+              {health?.model_version && (
+                <div className="preview-notice">
+                  <strong>Active Architecture</strong>
+                  <span>{health.model_version}</span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="prediction-result">
+              <span className="result-label">{result.rejected ? "Low confidence" : "Recognized sign"}</span>
+              <h3>
+                {result.rejected ? "Not confident" : result.top1?.gloss}
+                {!result.rejected && isCustomGloss(result.top1?.gloss) && <span className="custom-tag">Custom Sign</span>}
+              </h3>
+              <p>
+                {result.rejected
+                  ? `No prediction passed the ${pct(result.threshold, 0)} confidence threshold.`
+                  : `${pct(result.top1?.score)} confidence · ${Math.round(result.latency_ms)} ms`}
+              </p>
+              {result.device_note && <small style={{ color: "#7a827d", display: "block", marginBottom: 12 }}>{result.device_note}</small>}
+              <div className="rankings">
+                {result.top5.map((item, index) => (
+                  <div key={item.gloss}>
+                    <span>
 
 
-// [Milestone 5/30: component logic refinement]
+// [Milestone 6/30: component logic refinement]
