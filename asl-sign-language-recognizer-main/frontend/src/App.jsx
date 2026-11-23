@@ -641,6 +641,64 @@ function CustomSignsStudio({ onSignsUpdated }) {
                   onClick={saveSampleClip}
                   disabled={savingSample}
                 >
+                  {savingSample ? "Extracting Landmarks & Saving…" : "✓ Keep & Save This Sample"}
+                </button>
+                <button
+                  className="btn-discard-sample"
+                  onClick={discardAndRetake}
+                  disabled={savingSample}
+                >
+                  ✕ Discard & Retake
+                </button>
+              </div>
+            ) : (
+              <div className="custom-rec-actions">
+                {!cameraActive ? (
+                  <button className="primary-control" onClick={openCamera}>
+                    Open Camera Viewfinder
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      className="primary-control"
+                      style={{ background: isRecording ? "#a23e2a" : "var(--green)" }}
+                      onClick={startSampleRecording}
+                      disabled={isRecording}
+                    >
+                      {isRecording ? `Recording (${recordingSeconds}s)…` : "Record 3.5s Sample"}
+                    </button>
+                    <button className="text-control" onClick={closeCamera} disabled={isRecording}>
+                      Close Camera
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          {statusMessage && (
+            <p style={{ color: statusMessage.startsWith("✓") ? "var(--green)" : "#505f56", fontWeight: 500, fontSize: 13, background: "#f0ede4", padding: "10px 14px", borderRadius: 3 }}>
+              {statusMessage}
+            </p>
+          )}
+
+          <h4 style={{ margin: "22px 0 10px", fontSize: 12, textTransform: "uppercase", letterSpacing: ".08em", color: "#68716c" }}>
+            Registered Custom Signs ({signs.length} signs · {totalCustomClips} total clips)
+          </h4>
+          <div className="custom-signs-list">
+            {signs.length === 0 ? (
+              <p style={{ color: "#8a948e", fontStyle: "italic", fontSize: 13 }}>No custom signs registered yet. Type a name and record above!</p>
+            ) : (
+              signs.map((s) => (
+                <div key={s.name} className="custom-sign-row">
+                  <div>
+                    <strong>{s.name}</strong>
+                    <div style={{ fontSize: 11, color: "#74817a", marginTop: 2 }}>
+                      {s.sample_count >= 3 ? "✓ Good training dataset" : "Add more samples for best accuracy"}
+                    </div>
+                  </div>
+                  <div className="custom-sign-meta">
+                    <span className="clip-badge">{s.sample_count} clip{s.sample_count !== 1 ? "s" : ""}</span>
 
 
-// [Milestone 11/30: component logic refinement]
+// [Milestone 12/30: component logic refinement]
