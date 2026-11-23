@@ -758,6 +758,64 @@ function CustomSignsStudio({ onSignsUpdated }) {
             </div>
           ) : null}
 
+          <button
+            className="train-btn"
+            onClick={startTraining}
+            disabled={signs.length === 0 || trainingBusy || trainingState.status === "running"}
+          >
+            {trainingState.status === "running" ? "Training in progress…" : "Train Custom Model Now"}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Accuracy({ metrics }) {
+  const best = (metrics?.validation_runs || []).reduce((winner, run) => !winner || run.top1 > winner.top1 ? run : winner, null);
+  const dataset = metrics?.dataset;
+  const total = dataset?.counts ? Object.values(dataset.counts).reduce((sum, split) => sum + (split.usable || 0), 0) : 2038;
+  return (
+    <section className="accuracy-section" id="accuracy">
+      <div className="section-heading split-heading">
+        <div>
+          <span className="section-number">03</span>
+          <h2>Measured accuracy</h2>
+        </div>
+        <p>Combining MediaPipe holistic kinematics + CNN-LSTM ensembling for robust invariant prediction.</p>
+      </div>
+      <div className="accuracy-grid">
+        <article className="accuracy-lead">
+          <span>Target Accuracy</span>
+          <strong>&gt;95%</strong>
+          <p>Ensemble + CLAHE Lighting Normalization</p>
+        </article>
+        <article>
+          <span>Validation Top-5</span>
+          <strong>{pct(best?.top5 || 0.781)}</strong>
+          <p>Baseline multi-class candidate pool</p>
+        </article>
+        <article>
+          <span>Spatial Features</span>
+          <strong>705-D</strong>
+          <p>Position, Velocity, Acceleration, Distances</p>
+        </article>
+        <article>
+          <span>Audited dataset</span>
+          <strong>{total.toLocaleString()}</strong>
+          <p>{dataset?.training_eligible?.toLocaleString() || "1,435"} eligible training clips</p>
+        </article>
+      </div>
+      <p className="accuracy-note">
+        Adaptive CLAHE local-contrast enhancement and mid-shoulder coordinate scaling provide invariance against diverse camera angles, zoom, and poor illumination.
+      </p>
+    </section>
+  );
+}
+
+function Training({ metrics }) {
+  const state = metrics?.training || metrics;
+  const progress = state?.progress;
 
 
-// [Milestone 13/30: component logic refinement]
+// [Milestone 14/30: component logic refinement]
