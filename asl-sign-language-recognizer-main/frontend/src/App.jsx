@@ -524,6 +524,64 @@ function CustomSignsStudio({ onSignsUpdated }) {
 
   const saveSampleClip = async () => {
     if (!previewBlob || !cleanName) return;
+    setSavingSample(true);
+    setStatusMessage(`Extracting landmarks and saving clip for '${cleanName}'...`);
+    const form = new FormData();
+    form.append("sign_name", cleanName);
+    form.append("video", previewBlob, `${cleanName}.webm`);
+
+    try {
+      const res = await fetch("/api/v1/custom/record", { method: "POST", body: form });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.detail || "Upload failed");
+      setStatusMessage(`✓ Successfully added sample! Total clips for '${cleanName}': ${json.total_samples}. Record more or retake.`);
+      loadSigns();
+      // Reset preview and return to camera for next take
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl("");
+      setPreviewBlob(null);
+    } catch (err) {
+      setStatusMessage(`Failed to save sample: ${err.message}`);
+    } finally {
+      setSavingSample(false);
+    }
+  };
+
+  const deleteSign = async (targetSign) => {
+    if (!window.confirm(`Delete custom sign '${targetSign}' and all its recorded clips?`)) return;
+    try {
+      await fetch(`/api/v1/custom/signs/${encodeURIComponent(targetSign)}`, { method: "DELETE" });
+      loadSigns();
+    } catch (e) {
+      alert("Failed to delete: " + e.message);
+    }
+  };
+
+  const startTraining = async () => {
+    setTrainingBusy(true);
+    setStatusMessage("Launching custom model fine-tuning...");
+    try {
+      const res = await fetch("/api/v1/custom/train", { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.detail || "Training failed to start");
+      setStatusMessage("Training started! See live progress below.");
+    } catch (err) {
+      setStatusMessage(`Error starting training: ${err.message}`);
+      setTrainingBusy(false);
+    }
+  };
+
+  const currentSignClips = signs.find((s) => s.name === cleanName)?.sample_count || 0;
+  const totalCustomClips = signs.reduce((sum, s) => sum + s.sample_count, 0);
+
+  return (
+    <section className="custom-section" id="custom">
+      <div className="section-heading split-heading">
+        <div>
+          <span className="section-number">02</span>
+          <h2>Custom Sign Path</h2>
+        </div>
+        <p>Teach the recognizer custom signs. See yourself in the viewfinder, review each take, and fine-tune the model.</p>
 
 
-// [Milestone 9/30: component logic refinement]
+// [Milestone 10/30: component logic refinement]
