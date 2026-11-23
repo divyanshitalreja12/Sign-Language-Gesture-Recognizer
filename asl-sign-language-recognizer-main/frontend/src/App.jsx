@@ -407,6 +407,64 @@ function CustomSignsStudio({ onSignsUpdated }) {
         setTrainingState(st);
         if (st.status === "complete" || st.status === "failed") {
           setTrainingBusy(false);
+        }
+      } catch (e) {}
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Viewfinder camera lifecycle
+  useEffect(() => {
+    if (!cameraActive || !viewfinderVideoRef.current || !streamRef.current) return;
+    viewfinderVideoRef.current.srcObject = streamRef.current;
+    viewfinderVideoRef.current.play().catch((err) => {
+      console.warn("Viewfinder play error:", err);
+    });
+  }, [cameraActive, previewUrl]);
+
+  const openCamera = async () => {
+    setStatusMessage("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        setPreviewUrl("");
+        setPreviewBlob(null);
+      }
+    } catch (err) {
+      setStatusMessage(`Camera access denied or unavailable: ${err.message}`);
+      setCameraActive(false);
+    }
+  };
+
+  const closeCamera = () => {
+    clearInterval(recordIntervalRef.current);
+    clearTimeout(recordTimeoutRef.current);
+    if (recorderRef.current?.state === "recording") {
+      recorderRef.current.stop();
+    }
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (viewfinderVideoRef.current) viewfinderVideoRef.current.srcObject = null;
+    setCameraActive(false);
+    setIsRecording(false);
+  };
+
+  useEffect(() => () => {
+    closeCamera();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, []);
+
+  const cleanName = signName.trim().toLowerCase().replace(/\s+/g, "_");
+
+  const startSampleRecording = () => {
+    if (!cleanName) {
+      setStatusMessage("Please enter a name for the sign above first (e.g. 'hello', 'coffee').");
 
 
-// [Milestone 7/30: component logic refinement]
+// [Milestone 8/30: component logic refinement]
