@@ -582,6 +582,65 @@ function CustomSignsStudio({ onSignsUpdated }) {
           <h2>Custom Sign Path</h2>
         </div>
         <p>Teach the recognizer custom signs. See yourself in the viewfinder, review each take, and fine-tune the model.</p>
+      </div>
+
+      <div className="custom-grid">
+        <div className="custom-panel">
+          <h3>Record & Review Sample Clips</h3>
+          <p>Record 3–5 short takes of your sign. Review each recording before saving it to your dataset.</p>
+
+          <div className="custom-form">
+            <div className="custom-input-group">
+              <label>1. Sign Name</label>
+              <input
+                type="text"
+                placeholder="e.g. coffee, welcome, my_sign"
+                value={signName}
+                onChange={(e) => setSignName(e.target.value)}
+                disabled={isRecording || savingSample}
+              />
+              {cleanName && (
+                <small style={{ color: "#66726b", fontSize: 12 }}>
+                  Saved clips for <strong>"{cleanName}"</strong>: {currentSignClips} {currentSignClips >= 3 ? "✓ (Great coverage)" : "(Recommend 3–5 clips)"}
+                </small>
+              )}
+            </div>
+
+            {/* Viewfinder / Recording Stage */}
+            <div className="custom-stage">
+              {previewUrl ? (
+                <>
+                  <div className="custom-review-notice">
+                    <span>🎬 Review Mode · Check if your sign is clear and in-frame</span>
+                  </div>
+                  <video src={previewUrl} controls autoPlay loop playsInline />
+                </>
+              ) : cameraActive ? (
+                <>
+                  <video ref={viewfinderVideoRef} autoPlay muted playsInline className="mirrored" />
+                  {isRecording && (
+                    <div className="recording-flag">
+                      <span /> Recording "{cleanName}" · {recordingSeconds}s remaining
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="custom-stage-empty">
+                  <span className="hand-symbol" style={{ fontSize: 42 }}>📷</span>
+                  <strong style={{ font: "400 20px 'Libre Caslon Display', serif" }}>Camera Viewfinder</strong>
+                  <small style={{ color: "#a5b4ad" }}>Open camera to see your position and signing space before recording</small>
+                </div>
+              )}
+            </div>
+
+            {/* Controls depending on State */}
+            {previewUrl ? (
+              <div className="review-actions">
+                <button
+                  className="btn-save-sample"
+                  onClick={saveSampleClip}
+                  disabled={savingSample}
+                >
 
 
-// [Milestone 10/30: component logic refinement]
+// [Milestone 11/30: component logic refinement]
