@@ -816,6 +816,65 @@ function Accuracy({ metrics }) {
 function Training({ metrics }) {
   const state = metrics?.training || metrics;
   const progress = state?.progress;
+  const job = state?.job;
+  const processed = Number(progress?.samples_processed || 0);
+  const total = Number(progress?.training_samples || progress?.validation_samples || 0);
+  const progressPercent = total ? Math.min(100, Math.round((processed / total) * 100)) : 0;
+  const best = useMemo(
+    () => (metrics?.validation_runs || []).reduce((winner, run) => !winner || run.top1 > winner.top1 ? run : winner, null),
+    [metrics]
+  );
+  return (
+    <section className="training-section" id="training">
+      <div className="section-heading split-heading">
+        <div>
+          <span className="section-number">04</span>
+          <h2>Local Training Worker</h2>
+        </div>
+        <p>Live status of background training jobs on this machine.</p>
+      </div>
+      <article className="training-panel">
+        <div className="run-meta">
+          <div>
+            <span className="run-kicker">CURRENT PIPELINE</span>
+            <h3>{title(state?.experiment?.current_run) || "MediaPipe Spatial-Temporal BiLSTM"}</h3>
+          </div>
+          <div className={`state-badge ${job?.state === "running" ? "" : "inactive"}`}>
+            {job?.state === "running" ? "Running locally" : job?.state || "Active"}
+          </div>
+        </div>
+        <div className="progress-copy">
+          <span>{progress?.phase === "training" ? `Epoch ${progress.epoch} · processing clips` : progress?.phase || "Worker ready"}</span>
+          <span>{progressPercent}%</span>
+        </div>
+        <div className="progress-track">
+          <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+        </div>
+        <div className="run-stats">
+          <div>
+            <span>Epoch</span>
+            <strong>{progress?.epoch ? `${progress.epoch} / ${progress.max_epochs}` : "Ready"}</strong>
+          </div>
+          <div>
+            <span>Target Frames</span>
+            <strong>45 frames</strong>
+          </div>
+          <div>
+            <span>Lighting Preprocessing</span>
+            <strong>CLAHE + Auto-Gamma</strong>
+          </div>
+          <div>
+            <span>Backbone</span>
+            <strong>Spatial-Temporal BiLSTM</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+  );
+}
+
+function Vocabulary({ classes }) {
+  const [query, setQuery] = useState("");
 
 
-// [Milestone 14/30: component logic refinement]
+// [Milestone 15/30: component logic refinement]
