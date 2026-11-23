@@ -348,6 +348,65 @@ function CameraDemo({ ready, health, customSigns = [] }) {
                 {result.top5.map((item, index) => (
                   <div key={item.gloss}>
                     <span>
+                      {index + 1}. {item.gloss}
+                      {isCustomGloss(item.gloss) && <span className="custom-tag">Custom</span>}
+                    </span>
+                    <span>{pct(item.score)}</span>
+                    <i style={{ width: `${Math.min(100, item.score * 100)}%` }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <button className="recognize-button" disabled={!ready || !clip || busy} onClick={recognize}>
+            {busy ? "Recognizing with MediaPipe…" : ready ? "Recognize this sign" : "Waiting for model"}
+          </button>
+          {message && <p className="error-message" role="alert">{message}</p>}
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function CustomSignsStudio({ onSignsUpdated }) {
+  const [signs, setSigns] = useState([]);
+  const [signName, setSignName] = useState("");
+  const [cameraActive, setCameraActive] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(3.5);
+  const [previewBlob, setPreviewBlob] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [savingSample, setSavingSample] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [trainingState, setTrainingState] = useState({ status: "idle", phase: "idle", message: "" });
+  const [trainingBusy, setTrainingBusy] = useState(false);
+
+  const viewfinderVideoRef = useRef(null);
+  const streamRef = useRef(null);
+  const recorderRef = useRef(null);
+  const chunksRef = useRef([]);
+  const recordIntervalRef = useRef(null);
+  const recordTimeoutRef = useRef(null);
+
+  const loadSigns = async () => {
+    try {
+      const data = await getJson("/api/v1/custom/signs");
+      setSigns(data.signs || []);
+      if (data.training_state) setTrainingState(data.training_state);
+      if (onSignsUpdated) onSignsUpdated(data.signs || []);
+    } catch (e) {
+      console.warn("Could not load custom signs:", e);
+    }
+  };
+
+  useEffect(() => {
+    loadSigns();
+    const interval = setInterval(async () => {
+      try {
+        const st = await getJson("/api/v1/custom/status");
+        setTrainingState(st);
+        if (st.status === "complete" || st.status === "failed") {
+          setTrainingBusy(false);
 
 
-// [Milestone 6/30: component logic refinement]
+// [Milestone 7/30: component logic refinement]
