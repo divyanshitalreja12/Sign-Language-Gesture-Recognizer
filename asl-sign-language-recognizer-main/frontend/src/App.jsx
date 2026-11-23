@@ -231,6 +231,65 @@ function CameraDemo({ ready, health, customSigns = [] }) {
     if (!clip || !ready) return;
     setBusy(true);
     setMessage("");
+    setResult(null);
+    const body = new FormData();
+    body.append("video", clip);
+    try {
+      const response = await fetch("/api/v1/predict", { method: "POST", body });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.detail || "Recognition failed");
+      setResult(payload);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const isCustomGloss = (gloss) => customSigns.some((cs) => cs.name === gloss);
+
+  return (
+    <section className="demo-section" id="recognize">
+      <div className="section-heading split-heading">
+        <div>
+          <span className="section-number">01</span>
+          <h2>Sign Studio</h2>
+        </div>
+        <p>Record or upload an isolated sign (2–4 seconds). Spatial coordinates normalize for lighting and camera position.</p>
+      </div>
+      <div className="demo-grid">
+        <div className="capture-card">
+          <div className="video-stage">
+            {cameraOn ? (
+              <>
+                <video ref={videoRef} autoPlay muted playsInline />
+                <canvas ref={canvasRef} style={{ display: "none" }} />
+                <div className={`env-badge env-${lighting.level}`}>
+                  <span className="env-dot" />
+                  <span>{lighting.text}</span>
+                </div>
+              </>
+            ) : clipUrl ? (
+              <video src={clipUrl} controls playsInline />
+            ) : (
+              <div className="camera-placeholder">
+                <span className="hand-symbol">✋</span>
+                <strong>Your signing space</strong>
+                <small>Keep hands and upper torso visible for invariant holistic tracking</small>
+              </div>
+            )}
+            {recording && (
+              <div className="recording-flag">
+                <span /> Recording sign · captures ~3.5 seconds
+              </div>
+            )}
+          </div>
+          <div className="capture-actions">
+            {!cameraOn ? (
+              <button className="primary-control" onClick={startCamera}>Open camera</button>
+            ) : recording ? (
+              <button className="danger-control" onClick={stopRecording}>Stop recording</button>
+            ) : (
 
 
-// [Milestone 4/30: component logic refinement]
+// [Milestone 5/30: component logic refinement]
