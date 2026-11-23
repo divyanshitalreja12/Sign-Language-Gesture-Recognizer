@@ -114,6 +114,65 @@ function CameraDemo({ ready, health, customSigns = [] }) {
     videoRef.current.srcObject = streamRef.current;
     videoRef.current.play().catch(() => {
       setMessage("The camera opened, but preview could not start. Reload the page and try again.");
+    });
+
+    const checkLighting = () => {
+      if (!videoRef.current || !canvasRef.current) return;
+      const v = videoRef.current;
+      const c = canvasRef.current;
+      if (v.videoWidth > 0 && v.videoHeight > 0) {
+        c.width = 64;
+        c.height = 36;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        if (ctx) {
+          ctx.drawImage(v, 0, 0, 64, 36);
+          const data = ctx.getImageData(0, 0, 64, 36).data;
+          let sum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            sum += data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+          }
+          const avg = sum / (data.length / 4);
+          if (avg < 80) {
+            setLighting({ level: "dim", text: "Dim Lighting 🌙 · Adaptive CLAHE Active" });
+          } else if (avg > 200) {
+            setLighting({ level: "bright", text: "Bright Lighting ⚡ · Gamma Equalized" });
+          } else {
+            setLighting({ level: "optimal", text: "Good Lighting ☀️ · Pose Invariant" });
+          }
+        }
+      }
+    };
+
+    lightCheckTimer.current = setInterval(checkLighting, 1200);
+    return () => clearInterval(lightCheckTimer.current);
+  }, [cameraOn]);
+
+  const stopCamera = () => {
+    clearTimeout(stopTimerRef.current);
+    clearInterval(lightCheckTimer.current);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraOn(false);
+    setRecording(false);
+  };
+
+  useEffect(() => () => {
+    clearTimeout(stopTimerRef.current);
+    clearInterval(lightCheckTimer.current);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
+  useEffect(() => () => {
+    if (clipUrl) URL.revokeObjectURL(clipUrl);
+  }, [clipUrl]);
+
+  const startCamera = async () => {
+    setMessage("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+        audio: false,
 
 
-// [Milestone 2/30: component logic refinement]
+// [Milestone 3/30: component logic refinement]
