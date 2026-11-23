@@ -173,6 +173,64 @@ function CameraDemo({ ready, health, customSigns = [] }) {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
         audio: false,
+      });
+      streamRef.current = stream;
+      setCameraOn(true);
+    } catch (error) {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      const reason = error?.name === "NotAllowedError"
+        ? "Camera permission was not granted. Allow camera access in browser settings and try again."
+        : `The camera could not be opened${error?.message ? `: ${error.message}` : "."}`;
+      setMessage(reason);
+    }
+  };
+
+  const stopRecording = () => {
+    clearTimeout(stopTimerRef.current);
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+  };
+
+  const startRecording = () => {
+    if (!streamRef.current) return;
+    setMessage("");
+    setResult(null);
+    chunksRef.current = [];
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : "video/webm";
+    const recorder = new MediaRecorder(streamRef.current, { mimeType });
+    recorderRef.current = recorder;
+    recorder.ondataavailable = (event) => {
+      if (event.data.size) chunksRef.current.push(event.data);
+    };
+    recorder.onstop = () => {
+      const blob = new Blob(chunksRef.current, { type: "video/webm" });
+      const file = new File([blob], `sign-${Date.now()}.webm`, { type: "video/webm" });
+      if (clipUrl) URL.revokeObjectURL(clipUrl);
+      setClip(file);
+      setClipUrl(URL.createObjectURL(blob));
+      setRecording(false);
+    };
+    recorder.start();
+    setRecording(true);
+    stopTimerRef.current = setTimeout(stopRecording, 3800);
+  };
+
+  const chooseFile = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (clipUrl) URL.revokeObjectURL(clipUrl);
+    setClip(file);
+    setClipUrl(URL.createObjectURL(file));
+    setResult(null);
+    setMessage("");
+  };
+
+  const recognize = async () => {
+    if (!clip || !ready) return;
+    setBusy(true);
+    setMessage("");
 
 
-// [Milestone 3/30: component logic refinement]
+// [Milestone 4/30: component logic refinement]
