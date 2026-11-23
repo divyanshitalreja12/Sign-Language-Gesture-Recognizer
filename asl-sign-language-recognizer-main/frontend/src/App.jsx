@@ -465,6 +465,65 @@ function CustomSignsStudio({ onSignsUpdated }) {
   const startSampleRecording = () => {
     if (!cleanName) {
       setStatusMessage("Please enter a name for the sign above first (e.g. 'hello', 'coffee').");
+      return;
+    }
+    if (!streamRef.current) {
+      openCamera().then(() => {
+        setStatusMessage("Camera ready. Click 'Record 3.5s Sample' to begin.");
+      });
+      return;
+    }
+
+    setStatusMessage("");
+    chunksRef.current = [];
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : "video/webm";
+    const recorder = new MediaRecorder(streamRef.current, { mimeType });
+    recorderRef.current = recorder;
+
+    recorder.ondataavailable = (e) => {
+      if (e.data.size) chunksRef.current.push(e.data);
+    };
+
+    recorder.onstop = () => {
+      clearInterval(recordIntervalRef.current);
+      const blob = new Blob(chunksRef.current, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      setPreviewBlob(blob);
+      setPreviewUrl(url);
+      setIsRecording(false);
+      setStatusMessage("Clip recorded! Review the playback above. Keep it or retake?");
+    };
+
+    recorder.start();
+    setIsRecording(true);
+    setRecordingSeconds(3.5);
+
+    const startTime = Date.now();
+    recordIntervalRef.current = setInterval(() => {
+      const elapsed = (Date.now() - startTime) / 1000;
+      const remaining = Math.max(0, 3.5 - elapsed);
+      setRecordingSeconds(Number(remaining.toFixed(1)));
+    }, 100);
+
+    recordTimeoutRef.current = setTimeout(() => {
+      if (recorder.state === "recording") recorder.stop();
+    }, 3500);
+  };
+
+  const discardAndRetake = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl("");
+    setPreviewBlob(null);
+    setStatusMessage("Clip discarded. Perform the sign again when ready.");
+    if (!streamRef.current) {
+      openCamera();
+    }
+  };
+
+  const saveSampleClip = async () => {
+    if (!previewBlob || !cleanName) return;
 
 
-// [Milestone 8/30: component logic refinement]
+// [Milestone 9/30: component logic refinement]
