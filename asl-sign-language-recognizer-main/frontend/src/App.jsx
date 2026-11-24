@@ -992,5 +992,64 @@ function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode = "login", onCo
 
         {error && <div className="api-alert" style={{ margin: "0 0 16px" }}>{error}</div>}
 
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>{isRegister ? "Username" : "Username or Email"}</label>
+            <input
+              type="text"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="e.g. alex"
+            />
+          </div>
 
-// [Milestone 17/30: component logic refinement]
+          {isRegister && (
+            <div className="form-group">
+              <label>Email Address</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+              />
+            </div>
+          )}
+
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+          </div>
+
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Processing..." : isRegister ? "Create Account" : "Log In"}
+          </button>
+        </form>
+
+        <div className="guest-opt">
+          <span>Just exploring? </span>
+          <button
+            type="button"
+            className="guest-btn"
+            onClick={() => {
+              onClose();
+              if (onContinueGuest) onContinueGuest();
+            }}
+          >
+            Continue as Guest
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// [Milestone 18/30: component logic refinement]
