@@ -1225,6 +1225,65 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
       setRecProgress(pct);
       if (elapsed >= durationMs) {
         clearInterval(progressInterval);
+        if (recorder.state === "recording") {
+          recorder.stop();
+        }
+        setIsRecording(false);
+      }
+    }, 50);
+  };
+
+  const submitAttempt = async (videoBlob) => {
+    setEvaluating(true);
+    setEvalError("");
+    try {
+      const fd = new FormData();
+      fd.append("target_gloss", activeWord.gloss);
+      fd.append("is_custom", activeWord.is_custom ? "true" : "false");
+      fd.append("video", videoBlob, "attempt.webm");
+
+      const headers = {};
+      const storedToken = token || localStorage.getItem("asl_token");
+      if (storedToken) {
+        headers["Authorization"] = `Bearer ${storedToken}`;
+      }
+
+      const res = await fetch("/api/v1/learn/evaluate", {
+        method: "POST",
+        headers,
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Evaluation failed");
+      }
+      setEvalResult(data.evaluation);
+      onProgressUpdated();
+    } catch (err) {
+      setEvalError(err.message);
+    } finally {
+      setEvaluating(false);
+    }
+  };
+
+  const handleNextSign = () => {
+    if (!currentLevel?.words) return;
+    const nextIdx = (activeWordIdx + 1) % currentLevel.words.length;
+    const nextWord = currentLevel.words[nextIdx];
+    openPractice(nextWord, nextIdx);
+  };
+
+  const signsMap = progress?.signs || {};
+
+  if (!curriculum || !curriculum.levels || curriculum.levels.length === 0) {
+    return (
+      <section className="learning-section" style={{ textAlign: "center", padding: "80px 24px" }}>
+        <div style={{ fontSize: "40px", marginBottom: "16px" }}>📚</div>
+        <h2 style={{ font: "400 36px 'Libre Caslon Display', serif" }}>Loading ASL Curriculum...</h2>
+        <p style={{ color: "#59645e", maxWidth: "480px", margin: "10px auto 24px" }}>
+          Loading 100+ sign video demonstrations and curriculum levels.
+        </p>
+        <button
 
 
-// [Milestone 21/30: component logic refinement]
+// [Milestone 22/30: component logic refinement]
