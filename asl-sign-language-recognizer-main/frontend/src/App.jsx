@@ -1518,6 +1518,64 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
                       <li key={idx}>{tip}</li>
                     ))}
                   </ul>
+                )}
+
+                <div className="eval-actions">
+                  {evalResult.passed ? (
+                    <button className="next-sign-btn" onClick={handleNextSign}>
+                      Learn Next Sign ➔
+                    </button>
+                  ) : (
+                    <button className="retry-sign-btn" onClick={startPracticeAttempt}>
+                      Try Again ↺
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function App() {
+  const [activeTab, setActiveTab] = useState("signing");
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const [guestEntered, setGuestEntered] = useState(false);
+  const [token, setToken] = useState(localStorage.getItem("asl_token") || "");
+  const [user, setUser] = useState({ is_guest: true, username: "Guest", xp: 0 });
+  const [userProgress, setUserProgress] = useState({ mastered_count: 0, xp: 0, signs: {} });
+  const [curriculum, setCurriculum] = useState(null);
+
+  const [health, setHealth] = useState(null);
+  const [metrics, setMetrics] = useState(null);
+  const [classes, setClasses] = useState([]);
+  const [customSigns, setCustomSigns] = useState([]);
+  const [apiError, setApiError] = useState("");
+
+  const isAuthenticated = Boolean(token && user && !user.is_guest);
+  const isUnlocked = isAuthenticated || guestEntered;
+
+  const fetchUserData = async (currentToken) => {
+    try {
+      const authHeaders = currentToken ? { Authorization: `Bearer ${currentToken}` } : {};
+      const [userRes, progRes] = await Promise.all([
+        fetch("/api/v1/auth/me", { headers: authHeaders }).then((r) => r.json()).catch(() => ({ user: { is_guest: true } })),
+        fetch("/api/v1/learn/progress", { headers: authHeaders }).then((r) => r.json()).catch(() => ({ mastered_count: 0, signs: {} })),
+      ]);
+      if (userRes?.user) setUser(userRes.user);
+      if (progRes) setUserProgress(progRes);
+    } catch {
+      // Ignore background auth error
+    }
+  };
+
+  const refreshData = async () => {
+    try {
+      const [nextHealth, nextMetrics, vocabulary, customData, currData] = await Promise.all([
 
 
-// [Milestone 26/30: component logic refinement]
+// [Milestone 27/30: component logic refinement]
