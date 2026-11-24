@@ -1459,6 +1459,65 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
 
                 <div className="video-box">
                   <video
+                    ref={webcamRef}
+                    playsInline
+                    muted
+                    style={{ transform: "scaleX(-1)" }}
+                  />
+
+                  {!cameraActive && (
+                    <div className="camera-placeholder">
+                      <span className="hand-symbol">🖐️</span>
+                      <strong>Ready to practice?</strong>
+                      <small>Click "Try Signing It" to open your camera</small>
+                    </div>
+                  )}
+
+                  {countdown !== null && (
+                    <div className="countdown-banner">
+                      <strong>{countdown}</strong>
+                    </div>
+                  )}
+
+                  {isRecording && (
+                    <div
+                      className="recording-bar"
+                      style={{ width: `${recProgress}%` }}
+                    />
+                  )}
+                </div>
+
+                {evalError && <div className="api-alert" style={{ margin: 0 }}>{evalError}</div>}
+
+                <button
+                  className="primary-button"
+                  style={{ justifyContent: "center", border: 0 }}
+                  onClick={startPracticeAttempt}
+                  disabled={evaluating || isRecording || countdown !== null}
+                >
+                  {evaluating ? "Analyzing kinematics..." : isRecording ? "Recording gesture... 🔴" : countdown !== null ? "Get ready..." : "🎥 Try Signing It"}
+                </button>
+              </div>
+            </div>
+
+            {/* Evaluation Result Feedback */}
+            {evalResult && (
+              <div className={`eval-card ${evalResult.passed ? "passed" : "failed"}`}>
+                <div className="eval-card-header">
+                  <h3>{evalResult.passed ? "🎉 Sign Mastered!" : "💡 Almost! Here's what to adjust:"}</h3>
+                  <span style={{ fontWeight: 600, fontSize: "13px" }}>
+                    Confidence: {(evalResult.confidence * 100).toFixed(1)}%
+                  </span>
+                </div>
+
+                <p style={{ margin: 0, fontWeight: 500 }}>{evalResult.praise}</p>
+
+                {evalResult.feedback && evalResult.feedback.length > 0 && (
+                  <ul className="eval-tips-list">
+                    {evalResult.feedback.map((tip, idx) => (
+                      <li key={idx}>{tip}</li>
+                    ))}
+                  </ul>
 
 
-// [Milestone 25/30: component logic refinement]
+// [Milestone 26/30: component logic refinement]
