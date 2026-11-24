@@ -1284,6 +1284,64 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
           Loading 100+ sign video demonstrations and curriculum levels.
         </p>
         <button
+          className="primary-button"
+          style={{ cursor: "pointer" }}
+          onClick={() => onProgressUpdated()}
+        >
+          Retry Connection ↻
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="learning-section">
+      <div className="level-nav">
+        {curriculum.levels.map((lvl) => (
+          <button
+            key={lvl.id}
+            className={`level-chip ${lvl.id === selectedLevelId ? "active" : ""}`}
+            onClick={() => setSelectedLevelId(lvl.id)}
+          >
+            <span>{lvl.icon || "📚"}</span>
+            <span>{lvl.title}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="level-summary">
+        <div className="level-info">
+          <h2>{currentLevel?.title}</h2>
+          <p>{currentLevel?.description}</p>
+        </div>
+        <div className="level-stats-bar">
+          <div className="stat-pill mastered">
+            🏆 {levelStats.mastered} / {levelStats.total} Mastered
+          </div>
+          <div className="stat-pill">
+            🌟 {progress?.xp || 0} Total XP
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="tip-box"
+        style={{
+          marginBottom: "28px",
+          background: "rgba(203,232,107,0.18)",
+          border: "1px solid rgba(31,107,74,0.3)",
+          padding: "16px 20px",
+        }}
+      >
+        <strong style={{ color: "var(--green)", fontSize: "12px", letterSpacing: "0.08em" }}>
+          📖 HOW TO LEARN:
+        </strong>
+        <p style={{ margin: "6px 0 0", color: "#2d3a33", fontSize: "13px", lineHeight: "1.5" }}>
+          1. <strong>Select any sign below</strong> to watch its verified reference demonstration video.<br />
+          2. <strong>Study the gesture guidance</strong> for hand shape, position (chin/chest), and motion.<br />
+          3. Click <strong>"Try Signing It"</strong> — you get a 3-second countdown to position your hands before the local AI verifies your movement!
+        </p>
+      </div>
 
 
-// [Milestone 22/30: component logic refinement]
+// [Milestone 23/30: component logic refinement]
