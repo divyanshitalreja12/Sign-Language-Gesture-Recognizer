@@ -1108,6 +1108,65 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
   const [isRecording, setIsRecording] = useState(false);
   const [recProgress, setRecProgress] = useState(0);
   const [evaluating, setEvaluating] = useState(false);
+  const [evalResult, setEvalResult] = useState(null);
+  const [evalError, setEvalError] = useState("");
+
+  const currentLevel = useMemo(() => {
+    if (!curriculum?.levels?.length) return null;
+    return curriculum.levels.find((lvl) => lvl.id === selectedLevelId) || curriculum.levels[0];
+  }, [curriculum, selectedLevelId]);
+
+  const levelStats = useMemo(() => {
+    if (!currentLevel?.words) return { mastered: 0, total: 0 };
+    const signsMap = progress?.signs || {};
+    let mastered = 0;
+    for (const w of currentLevel.words) {
+      if (signsMap[w.gloss.toLowerCase()]?.status === "mastered") {
+        mastered++;
+      }
+    }
+    return { mastered, total: currentLevel.words.length };
+  }, [currentLevel, progress]);
+
+  // Clean up camera on modal close
+  const stopPracticeCamera = () => {
+    clearInterval(timerRef.current);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (webcamRef.current) webcamRef.current.srcObject = null;
+    setCameraActive(false);
+    setCountdown(null);
+    setIsRecording(false);
+    setRecProgress(0);
+  };
+
+  const closePracticeModal = () => {
+    stopPracticeCamera();
+    setActiveWord(null);
+    setEvalResult(null);
+    setEvalError("");
+  };
+
+  const openPractice = (word, idx) => {
+    setActiveWord(word);
+    setActiveWordIdx(idx);
+    setEvalResult(null);
+    setEvalError("");
+    setCountdown(null);
+    setIsRecording(false);
+  };
+
+  // Start countdown and recording
+  const startPracticeAttempt = async () => {
+    setEvalResult(null);
+    setEvalError("");
+    try {
+      if (!streamRef.current) {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+          audio: false,
+        });
+        streamRef.current = stream;
 
 
-// [Milestone 19/30: component logic refinement]
+// [Milestone 20/30: component logic refinement]
