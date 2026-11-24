@@ -1401,6 +1401,64 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
             <div className="practice-stage-grid">
               {/* Left Panel: Reference Video */}
               <div className="stage-panel">
+                <h4>
+                  <span>Reference Demonstration</span>
+                  <div className="speed-selectors">
+                    {[0.5, 0.75, 1.0].map((spd) => (
+                      <button
+                        key={spd}
+                        className={`speed-chip ${playbackSpeed === spd ? "active" : ""}`}
+                        onClick={() => setPlaybackSpeed(spd)}
+                      >
+                        {spd}x
+                      </button>
+                    ))}
+                  </div>
+                </h4>
+
+                <div className="video-box">
+                  <video
+                    key={`${activeWord.gloss}-${playbackSpeed}`}
+                    controls
+                    loop
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    ref={(el) => {
+                      if (el) {
+                        el.defaultMuted = true;
+                        el.muted = true;
+                        el.playbackRate = playbackSpeed;
+                        el.play().catch(() => {});
+                      }
+                    }}
+                  >
+                    <source
+                      src={`${activeWord.video_url}${activeWord.video_url.includes("?") ? "&" : "?"}v=h264_v2`}
+                      type="video/mp4"
+                    />
+                    Your browser does not support HTML5 video.
+                  </video>
+                </div>
+
+                <div className="tip-box">
+                  <strong>💡 Signing Guidance</strong>
+                  {activeWord.tip}
+                </div>
+              </div>
+
+              {/* Right Panel: Practice Camera */}
+              <div className="stage-panel">
+                <h4>
+                  <span>Your Camera Stream</span>
+                  {cameraActive && (
+                    <span style={{ color: "var(--green)", fontSize: "11px" }}>● Live Cam Ready</span>
+                  )}
+                </h4>
+
+                <div className="video-box">
+                  <video
 
 
-// [Milestone 24/30: component logic refinement]
+// [Milestone 25/30: component logic refinement]
