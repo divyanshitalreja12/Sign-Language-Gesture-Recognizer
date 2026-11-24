@@ -875,6 +875,64 @@ function Training({ metrics }) {
 
 function Vocabulary({ classes }) {
   const [query, setQuery] = useState("");
+  const [filterCustom, setFilterCustom] = useState(false);
+
+  const filtered = classes.filter((item) => {
+    const matchesQuery = item.gloss.includes(query.trim().toLowerCase());
+    const matchesCustom = !filterCustom || item.is_custom;
+    return matchesQuery && matchesCustom;
+  });
+
+  return (
+    <section className="vocabulary-section" id="vocabulary">
+      <div className="section-heading split-heading">
+        <div>
+          <span className="section-number">05</span>
+          <h2>Vocabulary ({classes.length} signs)</h2>
+        </div>
+        <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+          <button
+            style={{
+              padding: "6px 12px",
+              border: "1px solid var(--line)",
+              background: filterCustom ? "var(--green)" : "transparent",
+              color: filterCustom ? "#fff" : "var(--ink)",
+              fontSize: 12,
+              borderRadius: 3,
+              cursor: "pointer",
+            }}
+            onClick={() => setFilterCustom(!filterCustom)}
+          >
+            {filterCustom ? "Showing Custom Only ✓" : "Filter Custom Signs"}
+          </button>
+          <label className="search-box">
+            <span>Search</span>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Try: book, drink, help…" />
+          </label>
+        </div>
+      </div>
+      <div className="word-grid">
+        {filtered.map((item) => (
+          <span key={item.id}>
+            <b>{String(item.id + 1).padStart(2, "0")}</b>
+            {item.gloss}
+            {item.is_custom && <span className="custom-tag">Custom</span>}
+          </span>
+        ))}
+      </div>
+      {!filtered.length && <p className="no-results">No vocabulary matches “{query}”.</p>}
+    </section>
+  );
+}
+
+function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode = "login", onContinueGuest }) {
+  const [isRegister, setIsRegister] = useState(initialMode === "register");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
 
-// [Milestone 15/30: component logic refinement]
+
+// [Milestone 16/30: component logic refinement]
