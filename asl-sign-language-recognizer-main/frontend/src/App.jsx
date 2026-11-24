@@ -1167,6 +1167,64 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
           audio: false,
         });
         streamRef.current = stream;
+        setCameraActive(true);
+      }
+      if (webcamRef.current && streamRef.current) {
+        webcamRef.current.srcObject = streamRef.current;
+        await webcamRef.current.play().catch(() => {});
+      }
+
+      // 3-second countdown
+      setCountdown(3);
+      let count = 3;
+      const cdTimer = setInterval(() => {
+        count -= 1;
+        if (count > 0) {
+          setCountdown(count);
+        } else {
+          clearInterval(cdTimer);
+          setCountdown(null);
+          beginRecordClip();
+        }
+      }, 1000);
+    } catch (err) {
+      setEvalError("Could not access camera. Please allow camera permissions in your browser.");
+    }
+  };
+
+  const beginRecordClip = () => {
+    chunksRef.current = [];
+    const stream = streamRef.current;
+    if (!stream) return;
+
+    let mimeType = "video/webm";
+    if (!MediaRecorder.isTypeSupported("video/webm")) {
+      if (MediaRecorder.isTypeSupported("video/mp4")) mimeType = "video/mp4";
+    }
+
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunksRef.current.push(e.data);
+    };
+
+    recorder.onstop = async () => {
+      const blob = new Blob(chunksRef.current, { type: mimeType });
+      await submitAttempt(blob);
+    };
+
+    recorderRef.current = recorder;
+    recorder.start(100);
+    setIsRecording(true);
+    setRecProgress(0);
+
+    const startTime = Date.now();
+    const durationMs = 2500;
+    const progressInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min(100, (elapsed / durationMs) * 100);
+      setRecProgress(pct);
+      if (elapsed >= durationMs) {
+        clearInterval(progressInterval);
 
 
-// [Milestone 20/30: component logic refinement]
+// [Milestone 21/30: component logic refinement]
