@@ -1343,5 +1343,64 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
         </p>
       </div>
 
+      <div className="learning-grid">
+        {currentLevel?.words?.map((word, idx) => {
+          const userStatus = signsMap[word.gloss.toLowerCase()]?.status || "unseen";
+          return (
+            <div
+              key={word.gloss}
+              className="sign-card"
+              onClick={() => openPractice(word, idx)}
+            >
+              <div>
+                <strong>{word.gloss}</strong>
+                {word.is_custom && <span className="custom-tag">Custom</span>}
+                <p
+                  style={{
+                    margin: "8px 0 12px",
+                    fontSize: "12px",
+                    color: "#59645e",
+                    lineHeight: "1.4",
+                    overflow: "hidden",
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                  }}
+                >
+                  {word.tip}
+                </p>
+              </div>
+              <div className="sign-meta">
+                <span className={`status-badge ${userStatus}`}>
+                  {userStatus === "mastered" ? "Mastered" : userStatus === "learning" ? "Practicing" : "New"}
+                </span>
+                <span style={{ fontSize: "11px", fontWeight: "600", color: "var(--green)" }}>
+                  Practice ↗
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-// [Milestone 23/30: component logic refinement]
+      {activeWord && (
+        <div className="modal-overlay" onClick={closePracticeModal}>
+          <div className="practice-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={closePracticeModal}>✕</button>
+
+            <div className="practice-header">
+              <div>
+                <h2>{activeWord.gloss}</h2>
+                <p>{currentLevel?.title} · Watch the reference clip, then click "Try Signing It".</p>
+              </div>
+              {signsMap[activeWord.gloss.toLowerCase()]?.status === "mastered" && (
+                <span className="status-badge mastered">Mastered ✓</span>
+              )}
+            </div>
+
+            <div className="practice-stage-grid">
+              {/* Left Panel: Reference Video */}
+              <div className="stage-panel">
+
+
+// [Milestone 24/30: component logic refinement]
