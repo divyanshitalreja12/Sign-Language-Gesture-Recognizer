@@ -933,6 +933,64 @@ function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode = "login", onCo
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    setIsRegister(initialMode === "register");
+    setError("");
+  }, [initialMode, isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const endpoint = isRegister ? "/api/v1/auth/register" : "/api/v1/auth/login";
+      const payload = isRegister ? { username, email, password } : { username_or_email: username, password };
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Authentication failed");
+      }
+      localStorage.setItem("asl_token", data.token);
+      onAuthSuccess(data.user, data.token);
+      onClose();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose}>✕</button>
+        <h2>{isRegister ? "Create Account" : "Sign In"}</h2>
+        <p>Save your sign language learning streak, mastered vocabulary, and custom signs.</p>
+
+        <div className="auth-tabs">
+          <button
+            type="button"
+            className={`auth-tab ${!isRegister ? "active" : ""}`}
+            onClick={() => { setIsRegister(false); setError(""); }}
+          >
+            Log In
+          </button>
+          <button
+            type="button"
+            className={`auth-tab ${isRegister ? "active" : ""}`}
+            onClick={() => { setIsRegister(true); setError(""); }}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        {error && <div className="api-alert" style={{ margin: "0 0 16px" }}>{error}</div>}
 
 
-// [Milestone 16/30: component logic refinement]
+// [Milestone 17/30: component logic refinement]
