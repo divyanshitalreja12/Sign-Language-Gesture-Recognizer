@@ -1576,6 +1576,65 @@ function App() {
   const refreshData = async () => {
     try {
       const [nextHealth, nextMetrics, vocabulary, customData, currData] = await Promise.all([
+        getJson("/api/v1/health"),
+        getJson("/api/v1/metrics"),
+        getJson("/api/v1/classes"),
+        getJson("/api/v1/custom/signs").catch(() => ({ signs: [] })),
+        getJson("/api/v1/learn/curriculum").catch(() => null),
+      ]);
+      setHealth(nextHealth);
+      setMetrics(nextMetrics);
+      setClasses(vocabulary.classes || []);
+      setCustomSigns(customData.signs || []);
+      if (currData) setCurriculum(currData);
+      setApiError("");
+    } catch (error) {
+      setApiError(error.message);
+    }
+  };
+
+  useEffect(() => {
+    refreshData();
+    fetchUserData(token);
+    const timer = setInterval(() => {
+      refreshData();
+      if (token) fetchUserData(token);
+    }, 7000);
+    return () => clearInterval(timer);
+  }, [token]);
+
+  const handleAuthSuccess = (newUser, newToken) => {
+    setUser(newUser);
+    setToken(newToken);
+    setGuestEntered(false);
+    setActiveTab("signing");
+    fetchUserData(newToken);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("asl_token");
+    setToken("");
+    setGuestEntered(false);
+    setUser({ is_guest: true, username: "Guest", xp: 0 });
+    setUserProgress({ mastered_count: 0, xp: 0, signs: {} });
+  };
+
+  const ready = Boolean(health?.model_loaded);
+
+  // Flow 1: Not logged in / unlocked -> Show minimal landing page only
+  if (!isUnlocked) {
+    return (
+      <>
+        <Header
+          ready={ready}
+          modelStatus={health?.model_status}
+          customModelActive={health?.custom_model_active}
+          isUnlocked={false}
+          onOpenAuth={(mode) => {
+            setAuthMode(mode || "login");
+            setAuthModalOpen(true);
+          }}
+        />
 
 
-// [Milestone 27/30: component logic refinement]
+// [Milestone 28/30: component logic refinement]
