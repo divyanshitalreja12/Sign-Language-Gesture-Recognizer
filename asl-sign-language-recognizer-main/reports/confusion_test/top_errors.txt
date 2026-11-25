@@ -15,5 +15,3 @@ paper                      2       0 0.0%   school×2
 right                      2       0 0.0%   later×1, no×1
 thursday                   2       0 0.0%   candy×1, dog×1
 before                     4       1 25.0%   pull×1, cousin×1, cook×1
-
-# Test error analysis pass 19

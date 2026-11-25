@@ -15,5 +15,3 @@ bed                        3       0 0.0%   tall×1, kiss×1, city×1
 fish                       4       0 0.0%   bowling×2, help×1, meet×1
 kiss                       4       0 0.0%   computer×2, pink×1, candy×1
 language                   4       0 0.0%   but×2, finish×1, play×1
-
-# Validation error analysis pass 13
