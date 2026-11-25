@@ -109,6 +109,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-# [Milestone 3/3: architecture refinement]

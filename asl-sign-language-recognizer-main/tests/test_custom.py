@@ -40,6 +40,3 @@ def test_custom_sign_train_requires_signs(monkeypatch, tmp_path):
     res = client.post("/api/v1/custom/train")
     assert res.status_code == 400
 
-
-
-# [Milestone 15/15: architecture refinement]
