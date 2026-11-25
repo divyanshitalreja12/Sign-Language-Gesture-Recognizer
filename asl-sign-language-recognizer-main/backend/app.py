@@ -523,6 +523,3 @@ if frontend_dist.is_dir():
     @app.get("/")
     def serve_index():
         return FileResponse(frontend_dist / "index.html")
-
-
-# [Milestone 20/20: architecture refinement]

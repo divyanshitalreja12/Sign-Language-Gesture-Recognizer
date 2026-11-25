@@ -203,6 +203,3 @@ class Predictor:
                 return cnn_res
 
             raise RuntimeError("No prediction model could process this video clip.")
-
-
-# [Milestone 35/35: architecture refinement]
