@@ -1752,6 +1752,3 @@ function App() {
 }
 
 export default App;
-
-
-// [Milestone 30/30: component logic refinement]
