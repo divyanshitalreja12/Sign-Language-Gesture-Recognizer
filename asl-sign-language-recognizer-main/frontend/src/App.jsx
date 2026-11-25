@@ -1636,5 +1636,63 @@ function App() {
           }}
         />
 
+        <AuthModal
+          isOpen={authModalOpen}
+          initialMode={authMode}
+          onClose={() => setAuthModalOpen(false)}
+          onAuthSuccess={handleAuthSuccess}
+          onContinueGuest={() => {
+            setGuestEntered(true);
+            setActiveTab("signing");
+          }}
+        />
 
-// [Milestone 28/30: component logic refinement]
+        <main id="top">
+          <LandingHero
+            onOpenAuth={(mode) => {
+              setAuthMode(mode || "login");
+              setAuthModalOpen(true);
+            }}
+            onContinueGuest={() => {
+              setGuestEntered(true);
+              setActiveTab("signing");
+            }}
+          />
+        </main>
+
+        <footer>
+          <span>SignScope ASL Recognition & Learning Space</span>
+          <span>Local Privacy First · Video Stays on Device</span>
+        </footer>
+      </>
+    );
+  }
+
+  // Flow 2: Logged in / Guest unlocked -> Show full app
+  return (
+    <>
+      <Header
+        ready={ready}
+        modelStatus={health?.model_status}
+        customModelActive={health?.custom_model_active}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        isUnlocked={true}
+        user={user}
+        onOpenAuth={(mode) => {
+          setAuthMode(mode || "login");
+          setAuthModalOpen(true);
+        }}
+        onLogout={handleLogout}
+        progress={userProgress}
+      />
+
+      <AuthModal
+        isOpen={authModalOpen}
+        initialMode={authMode}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthSuccess={handleAuthSuccess}
+      />
+
+
+// [Milestone 29/30: component logic refinement]
