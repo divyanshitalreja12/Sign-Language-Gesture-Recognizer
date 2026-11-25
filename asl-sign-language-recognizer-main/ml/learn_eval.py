@@ -206,6 +206,3 @@ def evaluate_sign_attempt(
             "motion_energy": round(kinematics["motion_energy"], 4),
         },
     }
-
-
-# [Milestone 40/40: architecture refinement]

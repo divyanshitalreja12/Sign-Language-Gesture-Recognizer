@@ -310,6 +310,3 @@ def resolve_reference_video(gloss: str, is_custom: bool = False) -> Optional[Pat
 if __name__ == "__main__":
     curr = build_curriculum(save=True)
     print(f"Successfully generated curriculum with {curr['total_words']} words across {curr['total_levels']} levels.")
-
-
-# [Milestone 35/35: architecture refinement]
