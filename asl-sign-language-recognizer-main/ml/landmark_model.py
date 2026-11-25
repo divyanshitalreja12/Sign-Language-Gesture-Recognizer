@@ -107,6 +107,3 @@ class LandmarkClassifier(nn.Module):
         # Classification logits
         logits = self.classifier(pooled)  # (Batch, num_classes)
         return logits
-
-
-# [Milestone 15/15: architecture refinement]

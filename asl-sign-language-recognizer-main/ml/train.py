@@ -341,5 +341,3 @@ def extract_features(manifest, frames=16, device="auto", seed=17, views=3):
                 print(f"{split}: {idx + 1}/{len(rows)}", flush=True)
         counts[split] = len(rows)
     return counts
-
-# ML train entrypoint calibration 7

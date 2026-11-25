@@ -87,6 +87,3 @@ def test_mps_cpu_prediction_parity():
         cpu = model(clip)
         accelerated = model.to("mps")(clip.to("mps")).cpu()
     torch.testing.assert_close(cpu, accelerated, atol=1e-4, rtol=1e-4)
-
-
-# [Milestone 3/3: architecture refinement]

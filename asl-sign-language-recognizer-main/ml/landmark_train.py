@@ -348,5 +348,3 @@ def train_landmark_model(
 
 if __name__ == "__main__":
     train_landmark_model()
-
-# Training loop checkpoint verified step 9

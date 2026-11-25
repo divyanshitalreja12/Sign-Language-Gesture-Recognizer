@@ -95,6 +95,3 @@ class LandmarkPredictor:
             "model_type": "mediapipe_spatial_temporal_bilstm",
             "device": str(self.device),
         }
-
-
-# [Milestone 4/4: architecture refinement]
