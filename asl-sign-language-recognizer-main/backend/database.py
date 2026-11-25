@@ -219,6 +219,3 @@ def get_user_progress(user_id: int) -> Dict[str, Any]:
         }
     finally:
         conn.close()
-
-
-# [Milestone 30/30: architecture refinement]

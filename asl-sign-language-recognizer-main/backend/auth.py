@@ -142,6 +142,3 @@ def get_optional_current_user(credentials: Optional[HTTPAuthorizationCredentials
         "streak": 1,
         "is_guest": True,
     }
-
-
-# [Milestone 25/25: architecture refinement]
