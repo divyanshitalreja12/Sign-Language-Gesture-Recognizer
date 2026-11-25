@@ -380,6 +380,3 @@ def train_custom_model(
 if __name__ == "__main__":
     train_custom_model()
 
-
-
-# [Milestone 35/35: architecture refinement]

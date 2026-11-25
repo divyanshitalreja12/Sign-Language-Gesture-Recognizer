@@ -93,6 +93,3 @@ def test_learning_progress_recording():
     assert prog["mastered_count"] == 1
     assert prog["signs"]["book"]["status"] == "mastered"
     assert prog["signs"]["book"]["best_score"] == 0.92
-
-
-# [Milestone 30/30: architecture refinement]
