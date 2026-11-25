@@ -1694,5 +1694,64 @@ function App() {
         onAuthSuccess={handleAuthSuccess}
       />
 
+      <main id="top">
+        {apiError && <div className="api-alert">Backend note: {apiError}</div>}
 
-// [Milestone 29/30: component logic refinement]
+        {/* Tab 1: Interactive Learning Space */}
+        {activeTab === "learn" && (
+          <LearningSpace
+            curriculum={curriculum}
+            progress={userProgress}
+            onProgressUpdated={() => {
+              fetchUserData(token);
+              refreshData();
+            }}
+            token={token}
+          />
+        )}
+
+        {/* Tab 2: Signing Studio (Live Inference & Video Upload) */}
+        {activeTab === "signing" && (
+          <section style={{ paddingTop: "20px" }}>
+            <CameraDemo ready={ready} health={health} customSigns={customSigns} />
+          </section>
+        )}
+
+        {/* Tab 3: Custom Sign Studio */}
+        {activeTab === "custom" && (
+          <section style={{ paddingTop: "20px" }}>
+            <CustomSignsStudio onSignsUpdated={setCustomSigns} />
+          </section>
+        )}
+
+        {/* Tab 4: Accuracy, Diagnostics & Vocabulary */}
+        {activeTab === "diagnostics" && (
+          <>
+            <Accuracy metrics={metrics} />
+            <Training metrics={metrics} />
+            <Vocabulary classes={classes} />
+            <section className="limitations">
+              <span className="section-number">06</span>
+              <div>
+                <h2>How it works & limits</h2>
+                <p>
+                  The system analyzes isolated sign gestures. Hand and upper-body keypoints are normalized with CLAHE contrast compensation and mid-shoulder centering to resist lighting shifts and camera distance.
+                </p>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+
+      <footer>
+        <span>SignScope ASL Recognition & Learning Space</span>
+        <span>Local Privacy First · Video Stays on Device</span>
+      </footer>
+    </>
+  );
+}
+
+export default App;
+
+
+// [Milestone 30/30: component logic refinement]
