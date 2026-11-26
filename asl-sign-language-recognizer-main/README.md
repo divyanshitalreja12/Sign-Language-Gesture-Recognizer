@@ -19,6 +19,31 @@ pytest
 
 The local Mac uses MPS after an LSTM forward/backward probe; unsupported automatic selection falls back to CPU with an explicit message. `--device cpu` is available for evaluation and inference. Training device selection lives in each JSON configuration. No CUDA or cloud account is required.
 
+## AWS deployment
+
+Push to `main` to build the frontend and API, run the Python tests and a real
+video inference, then publish the tested container to ECR and roll it out to
+EC2 via Systems Manager. The same workflow runs build and test checks on pull
+requests. Run **SignScope CI/CD** manually on `main` to redeploy.
+
+- [CI/CD workflow](.github/workflows/deploy.yml) uses the GitHub repository
+  variables `SIGNSCOPE_DEPLOY_ROLE_ARN`, `SIGNSCOPE_INSTANCE_ID`, and
+  `SIGNSCOPE_APP_URL`. AWS authenticates the workflow with GitHub OIDC and
+  a role scoped to `main`.
+- [AWS CI stack](deploy/ci-aws.yml) provisions ECR and the deployment and
+  instance roles. Attach its `InstanceProfileName` to the app instance. The
+  EC2 host needs Docker, AWS CLI, and an online SSM agent.
+- [Caddy configuration](deploy/Caddyfile) serves
+  [signscope.duckdns.org](https://signscope.duckdns.org/) over HTTPS and
+  renews its Let's Encrypt certificate automatically. The hostname's IPv4
+  record points to the EC2 Elastic IP. The security group accepts HTTPS on
+  TCP 443. Caddy runs with host networking, uses `SIGNSCOPE_PUBLIC_IP` for
+  direct-IP access, and persists certificates in the `signscope-tls` volume.
+- [EC2 rollout script](scripts/deploy_aws.sh) checks the frontend and API
+  before completing the release and restores the previous container if the new
+  one fails to start. SQLite, custom recordings, and trained custom models
+  persist in `/var/lib/signscope-deploy/state` on the instance.
+
 ## 1. Acquire and audit data
 
 ```sh

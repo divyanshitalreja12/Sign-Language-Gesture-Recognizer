@@ -1,0 +1,17 @@
+{
+  "revision": "ac00e6be631c1a2a486621b65f202219f3964d6b",
+  "sources": {
+    "C-UDA-1.0.pdf": {
+      "sha256": "5272611ade37cdbc9cff3a203e07fe856a72c71a0cc275eaab1e631101d48509",
+      "url": "https://raw.githubusercontent.com/dxli94/WLASL/ac00e6be631c1a2a486621b65f202219f3964d6b/start_kit/C-UDA-1.0.pdf"
+    },
+    "WLASL_v0.3.json": {
+      "sha256": "31ba5a5c421bdbff87494ee22ca6d4e276a8dfac44f43cc9a58b76ed1c4cd684",
+      "url": "https://raw.githubusercontent.com/dxli94/WLASL/ac00e6be631c1a2a486621b65f202219f3964d6b/start_kit/WLASL_v0.3.json"
+    },
+    "nslt_100.json": {
+      "sha256": "aaa4bb4300e4efd50e162d8b7aad00486ddf76cd0f74f1236a9cd774a3871a77",
+      "url": "https://raw.githubusercontent.com/dxli94/WLASL/ac00e6be631c1a2a486621b65f202219f3964d6b/code/I3D/preprocess/nslt_100.json"
+    }
+  }
+}

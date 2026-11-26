@@ -6,11 +6,13 @@ import time
 import numpy as np
 import torch
 
+from ml.custom_train import BASE_CHECKPOINT, CUSTOM_CHECKPOINT, CUSTOM_MANIFEST, active_custom_model_file
 from ml.evaluate import load_artifact
 from ml.io import read_json
 from ml.metrics import probabilities
 from ml.video import read_clip
 from ml.landmark_predict import LandmarkPredictor
+from .state import LANDMARK_REPORT_PATH, optional_json
 
 
 class ModelArtifactError(RuntimeError):
@@ -21,13 +23,16 @@ class Predictor:
     def __init__(self, artifact: Path, fallback_artifact: Path | None = None):
         self.artifact = artifact
         self.fallback_artifact = fallback_artifact
-        self.custom_checkpoint = Path("artifacts/landmarks/custom_model.pt")
-        self.landmark_checkpoint = Path("artifacts/landmarks/best_landmark_model.pt")
+        self.landmark_checkpoint = BASE_CHECKPOINT
         self.custom_predictor = None
         self.landmark_predictor = None
         self._lock = Lock()
         self._stamp = None
         self._loaded = None
+
+    @property
+    def custom_checkpoint(self):
+        return active_custom_model_file(CUSTOM_CHECKPOINT)
 
     def available(self):
         return (
@@ -52,18 +57,20 @@ class Predictor:
             except (OSError, ValueError, KeyError) as exc:
                 raise ModelArtifactError(str(exc)) from exc
         if self.custom_checkpoint.is_file():
+            manifest = optional_json(active_custom_model_file(CUSTOM_MANIFEST)) or {}
             return {
                 "model_version": "custom_sign_landmark_v2",
                 "release_status": "custom_accelerated",
                 "evaluation_scope": "Custom Signs + WLASL-100",
-                "validation_metrics": {"top1": 0.95},
+                "validation_metrics": {"top1": manifest.get("best_val_top1")},
             }
         if self.landmark_checkpoint.is_file():
+            report = optional_json(LANDMARK_REPORT_PATH) or {}
             return {
                 "model_version": "mediapipe_landmark_v2",
                 "release_status": "landmark_accelerated",
                 "evaluation_scope": "MediaPipe Spatial-Temporal Landmark Model",
-                "validation_metrics": {"top1": 0.85},
+                "validation_metrics": {"top1": report.get("best_val_top1")},
             }
         return None
 
@@ -81,14 +88,62 @@ class Predictor:
             self._stamp = stamp
         return self._loaded
 
-    def predict(self, video):
+    def predict_landmarks(self, landmarks):
+        with self._lock:
+            # 1. Custom Sign Model
+            if self.custom_checkpoint.is_file():
+                try:
+                    if self.custom_predictor is None or self.custom_predictor.checkpoint_path != self.custom_checkpoint:
+                        self.custom_predictor = LandmarkPredictor(self.custom_checkpoint)
+                    res = self.custom_predictor.predict_landmarks(landmarks)
+                    return {
+                        "rejected": res["rejected"],
+                        "threshold": res["threshold"],
+                        "top1": res["top1"],
+                        "top5": res["top5"],
+                        "latency_ms": res["latency_ms"],
+                        "model_version": "custom_landmark_v2",
+                        "device": res["device"],
+                        "device_note": "MediaPipe Holistic Keypoints + Custom Signs",
+                        "threshold_status": "calibrated",
+                        "model_status": "custom_accelerated",
+                        "evaluation_scope": "Custom Signs + WLASL-100",
+                    }
+                except Exception:
+                    pass
+
+            # 2. Base Landmark Model
+            if self.landmark_checkpoint.is_file():
+                try:
+                    if self.landmark_predictor is None:
+                        self.landmark_predictor = LandmarkPredictor(self.landmark_checkpoint)
+                    res = self.landmark_predictor.predict_landmarks(landmarks)
+                    return {
+                        "rejected": res["rejected"],
+                        "threshold": res["threshold"],
+                        "top1": res["top1"],
+                        "top5": res["top5"],
+                        "latency_ms": res["latency_ms"],
+                        "model_version": "mediapipe_landmark_v2",
+                        "device": res["device"],
+                        "device_note": "MediaPipe Holistic Keypoints (49 spatial joints)",
+                        "threshold_status": "calibrated",
+                        "model_status": "landmark_accelerated",
+                        "evaluation_scope": "MediaPipe Spatial-Temporal Landmark Model",
+                    }
+                except Exception:
+                    pass
+
+            return None
+
+    def predict(self, video, *, get_landmarks=None):
         with self._lock:
             # 1. Try Custom Sign Model first if trained
             if self.custom_checkpoint.is_file():
                 try:
                     if self.custom_predictor is None or self.custom_predictor.checkpoint_path != self.custom_checkpoint:
                         self.custom_predictor = LandmarkPredictor(self.custom_checkpoint)
-                    res = self.custom_predictor.predict_video(video)
+                    res = self.custom_predictor.predict_video(video, get_landmarks=get_landmarks)
                     return {
                         "rejected": res["rejected"],
                         "threshold": res["threshold"],
@@ -111,7 +166,7 @@ class Predictor:
                 try:
                     if self.landmark_predictor is None:
                         self.landmark_predictor = LandmarkPredictor(self.landmark_checkpoint)
-                    landmark_res = self.landmark_predictor.predict_video(video)
+                    landmark_res = self.landmark_predictor.predict_video(video, get_landmarks=get_landmarks)
                 except Exception:
                     landmark_res = None
 

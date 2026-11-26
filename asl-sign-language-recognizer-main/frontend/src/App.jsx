@@ -1,4 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import confetti from "canvas-confetti";
+
+function triggerConfettiShower() {
+  const duration = 3500;
+  const end = Date.now() + duration;
+  const colors = ["#1f6b4a", "#cbe86b", "#e0b034", "#4a90e2", "#f26457", "#2ecc71"];
+
+  const frame = () => {
+    confetti({
+      particleCount: 5,
+      angle: 60,
+      spread: 70,
+      origin: { x: 0, y: 0.15 },
+      colors,
+      zIndex: 10000,
+    });
+    confetti({
+      particleCount: 5,
+      angle: 120,
+      spread: 70,
+      origin: { x: 1, y: 0.15 },
+      colors,
+      zIndex: 10000,
+    });
+    confetti({
+      particleCount: 8,
+      spread: 120,
+      startVelocity: 25,
+      origin: { x: 0.5, y: 0.05 },
+      colors,
+      zIndex: 10000,
+    });
+
+    if (Date.now() < end) {
+      requestAnimationFrame(frame);
+    }
+  };
+  frame();
+}
 
 const pct = (value, digits = 1) => Number.isFinite(value) ? `${(value * 100).toFixed(digits)}%` : "Pending";
 const title = (value = "") => value.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" · ");
@@ -23,10 +62,10 @@ function Header({ ready, modelStatus, customModelActive, activeTab, onTabChange,
           </button>
           <button
             className="primary-button"
-            style={{ padding: "10px 18px", fontSize: "13px" }}
+            style={{ padding: "10px 20px", fontSize: "13px" }}
             onClick={() => onOpenAuth("register")}
           >
-            Sign Up <span>→</span>
+            Sign Up
           </button>
         </div>
       </header>
@@ -772,9 +811,11 @@ function CustomSignsStudio({ onSignsUpdated }) {
 }
 
 function Accuracy({ metrics }) {
-  const best = (metrics?.validation_runs || []).reduce((winner, run) => !winner || run.top1 > winner.top1 ? run : winner, null);
+  const benchmark = metrics?.landmark_benchmark;
   const dataset = metrics?.dataset;
-  const total = dataset?.counts ? Object.values(dataset.counts).reduce((sum, split) => sum + (split.usable || 0), 0) : 2038;
+  const total = dataset?.counts
+    ? Object.values(dataset.counts).reduce((sum, split) => sum + (split.usable || 0), 0)
+    : null;
   return (
     <section className="accuracy-section" id="accuracy">
       <div className="section-heading split-heading">
@@ -782,18 +823,18 @@ function Accuracy({ metrics }) {
           <span className="section-number">03</span>
           <h2>Measured accuracy</h2>
         </div>
-        <p>Combining MediaPipe holistic kinematics + CNN-LSTM ensembling for robust invariant prediction.</p>
+        <p>Base landmark model on the WLASL-100 test split.</p>
       </div>
       <div className="accuracy-grid">
         <article className="accuracy-lead">
-          <span>Target Accuracy</span>
-          <strong>&gt;95%</strong>
-          <p>Ensemble + CLAHE Lighting Normalization</p>
+          <span>Test Top-1</span>
+          <strong>{pct(benchmark?.test_top1)}</strong>
+          <p>Correct as the first prediction</p>
         </article>
         <article>
-          <span>Validation Top-5</span>
-          <strong>{pct(best?.top5 || 0.781)}</strong>
-          <p>Baseline multi-class candidate pool</p>
+          <span>Test Top-5</span>
+          <strong>{pct(benchmark?.test_top5)}</strong>
+          <p>Correct among the first five predictions</p>
         </article>
         <article>
           <span>Spatial Features</span>
@@ -802,8 +843,8 @@ function Accuracy({ metrics }) {
         </article>
         <article>
           <span>Audited dataset</span>
-          <strong>{total.toLocaleString()}</strong>
-          <p>{dataset?.training_eligible?.toLocaleString() || "1,435"} eligible training clips</p>
+          <strong>{total?.toLocaleString() ?? "—"}</strong>
+          <p>{dataset?.training_eligible?.toLocaleString() ?? "—"} eligible training clips</p>
         </article>
       </div>
       <p className="accuracy-note">
@@ -1064,14 +1105,14 @@ function LandingHero({ onOpenAuth, onContinueGuest }) {
       <div style={{ display: "flex", gap: "16px", justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
         <button
           className="primary-button"
-          style={{ fontSize: "15px", padding: "16px 28px", cursor: "pointer" }}
+          style={{ fontSize: "15px", padding: "16px 32px", cursor: "pointer" }}
           onClick={() => onOpenAuth("register")}
         >
-          Sign Up <span>→</span>
+          Sign Up
         </button>
         <button
           className="upload-control"
-          style={{ fontSize: "15px", padding: "16px 28px", cursor: "pointer", background: "white" }}
+          style={{ fontSize: "15px", padding: "16px 32px", cursor: "pointer", background: "white" }}
           onClick={() => onOpenAuth("login")}
         >
           Log In
@@ -1087,6 +1128,143 @@ function LandingHero({ onOpenAuth, onContinueGuest }) {
         </button>
       </div>
     </section>
+  );
+}
+
+function HowToLearnFlowchart() {
+  return (
+    <div className="flowchart-container">
+      <div className="flowchart-header">
+        <div>
+          <div className="eyebrow">A SIMPLE SIGNING ROUTINE</div>
+          <h2>How to learn a sign</h2>
+          <p>Follow the steps at your own pace. Repeat whenever you need.</p>
+        </div>
+        <div className="flowchart-time-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>About 1 minute per sign</span>
+        </div>
+      </div>
+
+      <div className="flowchart-steps-row">
+        {/* Step 1 */}
+        <div className="flowchart-step-wrapper">
+          <div className="flowchart-step-card">
+            <div className="flowchart-card-top">
+              <div className="flowchart-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <span className="flowchart-step-num">01</span>
+            </div>
+            <h3>Choose a sign</h3>
+            <p>Pick a word from your learning path.</p>
+          </div>
+          <div className="flowchart-connector-h" />
+        </div>
+
+        {/* Step 2 */}
+        <div className="flowchart-step-wrapper">
+          <div className="flowchart-step-card">
+            <div className="flowchart-card-top">
+              <div className="flowchart-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </div>
+              <span className="flowchart-step-num">02</span>
+            </div>
+            <h3>Watch the demo</h3>
+            <p>See the sign clearly, at a comfortable pace.</p>
+          </div>
+          <div className="flowchart-connector-h" />
+        </div>
+
+        {/* Step 3 */}
+        <div className="flowchart-step-wrapper">
+          <div className="flowchart-step-card">
+            <div className="flowchart-card-top">
+              <div className="flowchart-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v3"></path>
+                  <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v6"></path>
+                  <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path>
+                  <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+                </svg>
+              </div>
+              <span className="flowchart-step-num">03</span>
+            </div>
+            <h3>Notice the details</h3>
+            <p>Look at handshape, placement and movement.</p>
+          </div>
+          <div className="flowchart-connector-h" />
+        </div>
+
+        {/* Step 4 */}
+        <div className="flowchart-step-wrapper">
+          <div className="flowchart-step-card">
+            <div className="flowchart-card-top">
+              <div className="flowchart-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path>
+                </svg>
+              </div>
+              <span className="flowchart-step-num">04</span>
+            </div>
+            <h3>Try it yourself</h3>
+            <p>Practice the sign and review your feedback.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Decision Node & Branches */}
+      <div className="flowchart-branch-section">
+        <div className="flowchart-stem-vertical" />
+        <div className="flowchart-decision-pill">
+          How did it feel?
+        </div>
+        <div className="flowchart-branch-fork">
+          <div className="flowchart-fork-line-vert" />
+          <div className="flowchart-fork-line-horiz">
+            <div className="flowchart-fork-drop-left" />
+            <div className="flowchart-fork-drop-right" />
+          </div>
+        </div>
+
+        <div className="flowchart-outcomes-row">
+          <div className="flowchart-outcome-card">
+            <div className="flowchart-outcome-icon refresh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+            </div>
+            <div>
+              <strong>Need another try?</strong>
+              <p>Rewatch the demo and practice again.</p>
+            </div>
+          </div>
+
+          <div className="flowchart-outcome-card">
+            <div className="flowchart-outcome-icon check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <strong>Feeling confident?</strong>
+              <p>Mark the sign as practiced and keep going.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -1163,7 +1341,12 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
     try {
       if (!streamRef.current) {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+          video: {
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            frameRate: { ideal: 24, max: 24 },
+            facingMode: "user",
+          },
           audio: false,
         });
         streamRef.current = stream;
@@ -1258,7 +1441,10 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
         throw new Error(data.detail || "Evaluation failed");
       }
       setEvalResult(data.evaluation);
-      onProgressUpdated();
+      if (data.evaluation?.passed) {
+        triggerConfettiShower();
+      }
+      if (data.user_progress || onProgressUpdated) onProgressUpdated();
     } catch (err) {
       setEvalError(err.message);
     } finally {
@@ -1324,24 +1510,7 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
         </div>
       </div>
 
-      <div
-        className="tip-box"
-        style={{
-          marginBottom: "28px",
-          background: "rgba(203,232,107,0.18)",
-          border: "1px solid rgba(31,107,74,0.3)",
-          padding: "16px 20px",
-        }}
-      >
-        <strong style={{ color: "var(--green)", fontSize: "12px", letterSpacing: "0.08em" }}>
-          📖 HOW TO LEARN:
-        </strong>
-        <p style={{ margin: "6px 0 0", color: "#2d3a33", fontSize: "13px", lineHeight: "1.5" }}>
-          1. <strong>Select any sign below</strong> to watch its verified reference demonstration video.<br />
-          2. <strong>Study the gesture guidance</strong> for hand shape, position (chin/chest), and motion.<br />
-          3. Click <strong>"Try Signing It"</strong> — you get a 3-second countdown to position your hands before the local AI verifies your movement!
-        </p>
-      </div>
+      <HowToLearnFlowchart />
 
       <div className="learning-grid">
         {currentLevel?.words?.map((word, idx) => {
@@ -1374,9 +1543,16 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
                 <span className={`status-badge ${userStatus}`}>
                   {userStatus === "mastered" ? "Mastered" : userStatus === "learning" ? "Practicing" : "New"}
                 </span>
-                <span style={{ fontSize: "11px", fontWeight: "600", color: "var(--green)" }}>
-                  Practice ↗
-                </span>
+                <button
+                  type="button"
+                  className="practice-action-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openPractice(word, idx);
+                  }}
+                >
+                  Practice
+                </button>
               </div>
             </div>
           );
@@ -1504,26 +1680,35 @@ function LearningSpace({ curriculum, progress, onProgressUpdated, token }) {
             {evalResult && (
               <div className={`eval-card ${evalResult.passed ? "passed" : "failed"}`}>
                 <div className="eval-card-header">
-                  <h3>{evalResult.passed ? "🎉 Sign Mastered!" : "💡 Almost! Here's what to adjust:"}</h3>
+                  <h3>{evalResult.passed ? "🎉 Sign Mastered!" : "⚠️ Sign Needs Adjustment"}</h3>
                   <span style={{ fontWeight: 600, fontSize: "13px" }}>
                     Confidence: {(evalResult.confidence * 100).toFixed(1)}%
                   </span>
                 </div>
 
-                <p style={{ margin: 0, fontWeight: 500 }}>{evalResult.praise}</p>
+                <p style={{ margin: 0, fontWeight: 600, color: evalResult.passed ? "var(--green)" : "#87570e" }}>
+                  {evalResult.praise}
+                </p>
 
                 {evalResult.feedback && evalResult.feedback.length > 0 && (
-                  <ul className="eval-tips-list">
-                    {evalResult.feedback.map((tip, idx) => (
-                      <li key={idx}>{tip}</li>
-                    ))}
-                  </ul>
+                  <div style={{ marginTop: "4px" }}>
+                    {!evalResult.passed && (
+                      <div style={{ fontSize: "12px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.06em", color: "#a23e2a", marginBottom: "8px" }}>
+                        🔍 What was not correct:
+                      </div>
+                    )}
+                    <ul className="eval-tips-list">
+                      {evalResult.feedback.map((tip, idx) => (
+                        <li key={idx} style={{ marginBottom: "6px" }}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
 
                 <div className="eval-actions">
                   {evalResult.passed ? (
                     <button className="next-sign-btn" onClick={handleNextSign}>
-                      Learn Next Sign ➔
+                      Learn Next Sign
                     </button>
                   ) : (
                     <button className="retry-sign-btn" onClick={startPracticeAttempt}>
@@ -1662,7 +1847,7 @@ function App() {
 
         <footer>
           <span>SignScope ASL Recognition & Learning Space</span>
-          <span>Local Privacy First · Video Stays on Device</span>
+          <span>Practice videos are processed by the app server</span>
         </footer>
       </>
     );
@@ -1745,7 +1930,7 @@ function App() {
 
       <footer>
         <span>SignScope ASL Recognition & Learning Space</span>
-        <span>Local Privacy First · Video Stays on Device</span>
+        <span>Custom sign recordings are stored in the shared studio</span>
       </footer>
     </>
   );

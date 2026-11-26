@@ -1,0 +1,29 @@
+{
+    admin off
+    auto_https disable_redirects
+    default_sni {$SIGNSCOPE_PUBLIC_IP}
+}
+
+(signscope_app) {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:80
+}
+
+signscope.duckdns.org {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            disable_http_challenge
+        }
+    }
+    import signscope_app
+}
+
+https://{$SIGNSCOPE_PUBLIC_IP} {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            profile shortlived
+            disable_http_challenge
+        }
+    }
+    import signscope_app
+}

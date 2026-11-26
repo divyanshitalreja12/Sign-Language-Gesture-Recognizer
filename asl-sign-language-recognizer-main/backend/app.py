@@ -1,4 +1,5 @@
 """FastAPI routes for the local WLASL-100 & Custom Sign website."""
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -36,10 +37,11 @@ from ml.custom_train import (
     CUSTOM_CHECKPOINT,
     CUSTOM_DATA_DIR,
     CUSTOM_MANIFEST,
+    active_custom_model_file,
     scan_custom_dataset,
     train_custom_model,
 )
-from ml.landmarks import extract_video_landmarks
+from ml.landmarks import extract_inference_landmarks, extract_video_landmarks, temporal_resample
 from ml.learn_eval import evaluate_sign_attempt
 
 MAX_VIDEO_BYTES = 50 * 1024 * 1024
@@ -81,7 +83,7 @@ def health():
         metadata = None
         model_error = str(exc)
 
-    custom_active = CUSTOM_CHECKPOINT.is_file()
+    custom_active = active_custom_model_file(CUSTOM_CHECKPOINT).is_file()
     custom_signs = list(scan_custom_dataset().keys())
 
     return {
@@ -90,7 +92,7 @@ def health():
         "model_version": metadata.get("model_version") if metadata else ("custom_sign_v2" if custom_active else "mediapipe_landmark_v2"),
         "model_status": metadata.get("release_status") if metadata else ("custom_accelerated" if custom_active else "landmark_ready"),
         "evaluation_scope": metadata.get("evaluation_scope") if metadata else "MediaPipe Spatial-Temporal Landmark Model",
-        "validation_metrics": metadata.get("validation_metrics") if metadata else {"top1": 0.85},
+        "validation_metrics": metadata.get("validation_metrics") if metadata else None,
         "model_error": model_error,
         "num_classes": len(optional_json(LABELS_PATH) or []),
         "custom_signs_count": len(custom_signs),
@@ -181,9 +183,10 @@ def get_custom_signs():
     """List all user-recorded custom signs and sample counts."""
     signs_map = scan_custom_dataset()
     custom_manifest = {}
-    if CUSTOM_MANIFEST.is_file():
+    manifest_path = active_custom_model_file(CUSTOM_MANIFEST)
+    if manifest_path.is_file():
         try:
-            with open(CUSTOM_MANIFEST) as f:
+            with open(manifest_path) as f:
                 custom_manifest = json.load(f)
         except Exception:
             pass
@@ -199,7 +202,7 @@ def get_custom_signs():
     return {
         "count": len(items),
         "signs": items,
-        "model_trained": CUSTOM_CHECKPOINT.is_file(),
+        "model_trained": active_custom_model_file(CUSTOM_CHECKPOINT).is_file(),
         "manifest": custom_manifest,
         "training_state": custom_train_state,
     }
@@ -262,6 +265,8 @@ def record_custom_sign(
 def delete_custom_sign(sign_name: str):
     """Delete a custom sign and its recorded clips."""
     clean_name = re.sub(r"[^a-zA-Z0-9_\- ]", "", sign_name).strip().lower().replace(" ", "_")
+    if not clean_name:
+        raise HTTPException(400, "Invalid sign name")
     sign_dir = CUSTOM_DATA_DIR / clean_name
     if not sign_dir.exists():
         raise HTTPException(404, f"Custom sign '{clean_name}' does not exist")
@@ -434,7 +439,7 @@ def stream_reference_video(gloss: str, custom: bool = False):
 
 
 @app.post("/api/v1/learn/evaluate")
-async def evaluate_learning_attempt(
+def evaluate_learning_attempt(
     target_gloss: str = Form(...),
     is_custom: bool = Form(False),
     video: UploadFile = File(...),
@@ -444,7 +449,7 @@ async def evaluate_learning_attempt(
     if not predictor.available():
         raise HTTPException(status_code=503, detail="Inference engine is currently unavailable")
 
-    raw = await video.read()
+    raw = video.file.read(MAX_VIDEO_BYTES + 1)
     if not raw:
         raise HTTPException(status_code=400, detail="Empty video upload")
     if len(raw) > MAX_VIDEO_BYTES:
@@ -459,14 +464,23 @@ async def evaluate_learning_attempt(
         temp_path = Path(tmp.name)
 
     try:
-        # Run inference
-        pred_res = predictor.predict(temp_path)
-        # Run kinematic diagnostics
+        @cache
+        def get_landmarks():
+            return extract_inference_landmarks(temp_path)
+
+        try:
+            pred_res = predictor.predict(temp_path, get_landmarks=get_landmarks)
+        except ModelArtifactError as exc:
+            raise HTTPException(503, f"The model artifact is incompatible or damaged: {exc}") from exc
+        except (ValueError, RuntimeError) as exc:
+            raise HTTPException(422, f"Video could not be processed: {exc}") from exc
+
         eval_res = evaluate_sign_attempt(
             prediction_result=pred_res,
             target_gloss=target_gloss,
             video_path=temp_path,
             is_custom=is_custom,
+            get_landmarks=get_landmarks,
         )
 
         # Record progress in database if user is authenticated
@@ -518,8 +532,16 @@ def get_user_learning_progress(user: dict = Depends(get_optional_current_user)):
 # ==========================================
 frontend_dist = Path("frontend/dist")
 if frontend_dist.is_dir():
+    frontend_dist = frontend_dist.resolve()
     app.mount("/assets", StaticFiles(directory=frontend_dist / "assets"), name="assets")
 
-    @app.get("/")
-    def serve_index():
+    @app.get("/{full_path:path}")
+    def serve_frontend(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="API endpoint not found")
+        target = (frontend_dist / full_path).resolve()
+        if not target.is_relative_to(frontend_dist):
+            raise HTTPException(status_code=404, detail="Page not found")
+        if target.is_file():
+            return FileResponse(target)
         return FileResponse(frontend_dist / "index.html")

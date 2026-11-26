@@ -6,36 +6,61 @@ and common confusion patterns.
 """
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from ml.curriculum import SIGN_HINTS, get_curriculum, resolve_reference_video
-from ml.landmarks import extract_video_landmarks
+from ml.curriculum import SIGN_HINTS
+from ml.landmarks import (
+    NUM_HAND_LANDMARKS,
+    TOTAL_LANDMARKS,
+    extract_video_landmarks,
+    temporal_resample,
+)
 
 
 # Curated confusion tips between commonly confused signs
 CONFUSION_TIPS: Dict[Tuple[str, str], str] = {
     ("mother", "father"): "For 'mother', touch your chin with your thumb; for 'father', touch your forehead.",
     ("father", "mother"): "For 'father', touch your forehead; for 'mother', touch your chin.",
-    ("drink", "eat"): "'Drink' tilts a C-cup shape toward your mouth, while 'eat' taps bunched fingertips to your lips.",
-    ("eat", "drink"): "'Eat' taps pinched fingers to the lips; 'drink' tilts a curved cup shape.",
-    ("yes", "no"): "'Yes' is a nodding fist from the wrist; 'no' snaps the index and middle fingers to the thumb.",
-    ("good", "bad"): "'Good' places dominant fingers on lips and drops into flat palm; 'bad' flips outward facing down.",
-    ("water", "drink"): "'Water' repeatedly taps a 'W' hand shape against your chin; 'drink' uses a C-hand shape tilting.",
+    ("mother", "woman"): "For 'mother', tap your open 5-hand thumb on your chin; for 'woman', move your thumb from chin down to chest.",
+    ("woman", "mother"): "For 'woman', move your thumb from chin down to touch your chest; for 'mother', keep your thumb at your chin.",
+    ("man", "woman"): "'Man' moves from forehead down to chest; 'woman' moves from chin down to chest.",
+    ("woman", "man"): "'Woman' touches the chin before chest; 'man' touches the forehead before chest.",
+    ("drink", "eat"): "'Drink' tilts a C-cup shape toward your mouth; 'eat' taps bunched fingertips to your lips.",
+    ("eat", "drink"): "'Eat' taps pinched fingers to the lips; 'drink' tilts a curved cup shape toward your mouth.",
+    ("yes", "no"): "'Yes' nods a closed 'S' fist from the wrist; 'no' snaps index and middle fingers to the thumb.",
+    ("no", "yes"): "'No' snaps index and middle fingers to the thumb; 'yes' nods an 'S' fist down from the wrist.",
+    ("apple", "candy"): "'Apple' twists a bent index knuckle against your cheek; 'candy' twists an extended index finger at the jaw.",
+    ("candy", "apple"): "'Candy' twists an extended index finger at the jaw; 'apple' twists a bent knuckle into the cheek.",
     ("book", "school"): "'Book' opens two joined flat palms; 'school' claps the dominant palm twice onto the base palm.",
-    ("man", "woman"): "'Man' moves from forehead to chest; 'woman' moves from chin to chest.",
-    ("me", "you"): "'Me' points directly to your own chest; 'you' points forward toward the other person.",
+    ("school", "book"): "'School' claps the dominant palm onto the base palm; 'book' opens two joined palms like a hinge.",
+    ("chair", "table"): "'Chair' taps curved fingers down twice; 'table' crosses forearms horizontally.",
+    ("table", "chair"): "'Table' taps horizontal forearms together; 'chair' taps curved index/middle fingers.",
+    ("who", "what"): "'Who' wiggles your index finger at your chin; 'what' shakes both open palms up at chest/waist level.",
+    ("what", "who"): "'What' shakes both open palms up; 'who' wiggles an index finger in front of the chin.",
+    ("white", "like"): "'White' pulls an open palm from chest into bunched fingers; 'like' pinches thumb and middle finger from chest.",
+    ("like", "white"): "'Like' pulls thumb and middle finger forward; 'white' closes all 5 fingers into an O-bunch.",
+    ("black", "brown"): "'Black' swipes index finger across forehead; 'brown' slides a 'B' hand down the cheek.",
+    ("brown", "black"): "'Brown' slides down the cheek; 'black' strokes across the brow.",
+    ("study", "book"): "'Study' flutters fingertips toward an open palm; 'book' opens two joined flat palms.",
+    ("accident", "meet"): "'Accident' clashes knuckles forcefully in the center; 'meet' gently brings knuckles together.",
+    ("help", "give"): "'Help' places a fist on a flat palm and lifts; 'give' pushes flattened O-hands forward.",
+    ("good", "bad"): "'Good' places fingers on lips and drops to flat palm; 'bad' flips outward facing down.",
+    ("water", "drink"): "'Water' repeatedly taps a 'W' handshape against your chin; 'drink' tilts a C-cup shape.",
 }
 
 
-def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
-    """Extract MediaPipe landmarks from user clip to diagnose kinematics."""
+def analyze_kinematics(video_path: Path, precomputed_coords=None, *, get_landmarks=None) -> Dict[str, Any]:
+    """Diagnose hand presence, elevation, and motion from the clip's landmarks."""
     try:
-        # Extract at 30 frames
-        coords = extract_video_landmarks(video_path, target_frames=30)
+        if precomputed_coords is not None:
+            coords = precomputed_coords
+        elif get_landmarks is not None:
+            coords = temporal_resample(get_landmarks(), 30)
+        else:
+            coords = extract_video_landmarks(video_path, target_frames=30)
     except Exception as exc:
         return {
             "success": False,
@@ -44,19 +69,15 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
             "left_hand_active": False,
             "right_hand_active": False,
             "hand_count": 0,
-            "avg_elevation": 0.0,
+            "elevation": 0.0,
             "motion_energy": 0.0,
         }
 
-    # 49 keypoints:
-    # 0..6: 7 pose points (nose=0, l_shoulder=1, r_shoulder=2, l_elbow=3, r_elbow=4, l_wrist=5, r_wrist=6)
-    # 7..27: 21 left hand points
-    # 28..48: 21 right hand points
-    pts = coords.reshape(30, 49, 3)
+    pts = coords.reshape(-1, TOTAL_LANDMARKS, 3)
 
     # Hand presence
-    left_hand_pts = pts[:, 7:28, :]
-    right_hand_pts = pts[:, 28:49, :]
+    left_hand_pts = pts[:, :NUM_HAND_LANDMARKS, :]
+    right_hand_pts = pts[:, NUM_HAND_LANDMARKS:2 * NUM_HAND_LANDMARKS, :]
 
     left_present = np.any(np.abs(left_hand_pts) > 1e-4, axis=(1, 2))
     right_present = np.any(np.abs(right_hand_pts) > 1e-4, axis=(1, 2))
@@ -70,10 +91,9 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
     right_active = rh_ratio >= 0.25
     active_hand_count = (1 if left_active else 0) + (1 if right_active else 0)
 
-    # Elevation: y-position relative to nose (0) and shoulders (1, 2)
-    # MediaPipe: y is inverted (lower y = higher up in the frame)
-    nose_y = pts[:, 0, 1]
-    shoulders_y = (pts[:, 1, 1] + pts[:, 2, 1]) / 2.0
+    # Pose points follow the two hands. Lower y is higher in the frame.
+    pose = pts[:, 2 * NUM_HAND_LANDMARKS:, :]
+    shoulders_y = pose[:, 1:3, 1].mean(axis=1)
 
     all_hand_y = []
     if left_active:
@@ -83,9 +103,7 @@ def analyze_kinematics(video_path: Path) -> Dict[str, Any]:
 
     if all_hand_y:
         avg_hand_y = float(np.mean(all_hand_y))
-        avg_nose_y = float(np.mean(nose_y))
         avg_shoulder_y = float(np.mean(shoulders_y))
-        # Elevation score: negative means above shoulders towards nose/head, positive means below shoulders
         elevation_rel_shoulder = avg_shoulder_y - avg_hand_y
     else:
         elevation_rel_shoulder = 0.0
@@ -111,6 +129,9 @@ def evaluate_sign_attempt(
     target_gloss: str,
     video_path: Path,
     is_custom: bool = False,
+    precomputed_coords: Optional[np.ndarray] = None,
+    *,
+    get_landmarks=None,
 ) -> Dict[str, Any]:
     """Evaluate a user attempt against a target gloss and output diagnostic guidance."""
     target = target_gloss.strip().lower()
@@ -140,8 +161,8 @@ def evaluate_sign_attempt(
     elif target_rank == 1 and not prediction_result.get("rejected", False):
         passed = True
 
-    # Check kinematic features from the user's video
-    kinematics = analyze_kinematics(video_path)
+    # Check kinematic features from the user's video (reusing precomputed coords / get_landmarks when available)
+    kinematics = analyze_kinematics(video_path, precomputed_coords=precomputed_coords, get_landmarks=get_landmarks)
 
     # Generate feedback
     tips: List[str] = []
@@ -160,36 +181,42 @@ def evaluate_sign_attempt(
         xp_earned = 0
         praise = f"Almost! Your attempt was close, but the model identified '{top1_gloss or 'unclear'}' instead."
 
-        # Diagnostic 1: Hand visibility
+        # Diagnostic 1: Identified Gesture Mismatch vs Expected
+        if top1_gloss and top1_gloss != target:
+            tips.append(f"Gesture Mismatch: Model identified '{top1_gloss}' (confidence {top1_score * 100:.1f}%) instead of '{target_gloss}'.")
+        else:
+            tips.append(f"Gesture Mismatch: Gesture could not be confidently identified as '{target_gloss}'.")
+
+        # Diagnostic 2: Hand count check
+        if expected_hand_count == "two" and kinematics["hand_count"] < 2:
+            tips.append(f"Hand Count: '{target_gloss}' requires BOTH hands engaged, but only {kinematics['hand_count']} active hand was detected.")
+        elif expected_hand_count == "one" and kinematics["hand_count"] > 1 and not is_custom:
+            tips.append(f"Hand Count: '{target_gloss}' is signed using ONE dominant hand, but 2 active hands were detected.")
+
+        # Diagnostic 3: Spatial elevation / Placement
+        if any(p in expected_pos for p in ["mouth", "chin", "face", "forehead", "cheek", "temple", "ear"]):
+            if kinematics["elevation"] < 0.05 and kinematics["hands_detected_ratio"] >= 0.40:
+                tips.append(f"Placement Error: Hands were held too low. '{target_gloss}' should be placed near your {expected_pos}.")
+        elif "chest" in expected_pos or "waist" in expected_pos:
+            if kinematics["elevation"] > 0.35 and kinematics["hands_detected_ratio"] >= 0.40:
+                tips.append(f"Placement Error: Hands were positioned too high. Lower your hands to {expected_pos} level.")
+
+        # Diagnostic 4: Motion dynamics
+        if kinematics["motion_energy"] < 0.005 and kinematics["hands_detected_ratio"] >= 0.40:
+            tips.append(f"Movement: Gesture was held too still. Ensure you perform the '{target_hint.get('motion', 'gesture')}' clearly.")
+
+        # Diagnostic 5: Hand visibility
         if kinematics["hands_detected_ratio"] < 0.40:
-            tips.append("Your hands were not detected consistently. Keep both hands clearly within the camera frame.")
+            tips.append("Visibility: Hand landmarks were lost. Keep both hands clearly within the camera frame.")
 
-        # Diagnostic 2: Hand count mismatch
-        if expected_hand_count == "two" and kinematics["hand_count"] == 1:
-            tips.append(f"Notice: '{target}' requires both hands working together. Make sure both hands are engaged.")
-        elif expected_hand_count == "one" and kinematics["hand_count"] == 2 and not is_custom:
-            tips.append(f"Notice: '{target}' is typically signed with just one dominant hand.")
-
-        # Diagnostic 3: Spatial elevation
-        if "mouth" in expected_pos or "chin" in expected_pos or "face" in expected_pos:
-            if kinematics["elevation"] < 0.05 and kinematics["hands_detected_ratio"] >= 0.4:
-                tips.append(f"Position tip: Raise your hand higher toward your chin/face for '{target}'.")
-        elif "chest" in expected_pos:
-            if kinematics["elevation"] > 0.35:
-                tips.append(f"Position tip: Lower your hand slightly to chest level for '{target}'.")
-
-        # Diagnostic 4: Movement dynamic
-        if kinematics["motion_energy"] < 0.005 and kinematics["hands_detected_ratio"] >= 0.4:
-            tips.append("Motion tip: Try signing with a more fluid, dynamic motion rather than holding still.")
-
-        # Diagnostic 5: Confusion pair guidance
+        # Diagnostic 6: Confusion pair guidance
         pair_key = (target, top1_gloss)
         if pair_key in CONFUSION_TIPS:
-            tips.append(f"💡 Key Difference: {CONFUSION_TIPS[pair_key]}")
+            tips.append(f"💡 Key Distinction: {CONFUSION_TIPS[pair_key]}")
 
-        # General hint fallback
+        # Diagnostic 7: Correct Technique guide
         if target_hint.get("tip"):
-            tips.append(f"Signing Rule: {target_hint['tip']}")
+            tips.append(f"Correct Technique: {target_hint['tip']}")
 
     return {
         "passed": passed,

@@ -7,12 +7,13 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import sqlite3
 from typing import Any, Dict, List, Optional
 
 
-DB_PATH = Path("data/app.db")
+DB_PATH = Path(os.getenv("SIGNSCOPE_DATA_DIR", "data")) / "app.db"
 
 
 def get_db_connection() -> sqlite3.Connection:

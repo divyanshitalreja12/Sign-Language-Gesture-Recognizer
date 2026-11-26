@@ -15,6 +15,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
+from ml.curriculum import CUSTOM_SIGNS_DIR
 from ml.landmark_model import LandmarkClassifier
 from ml.landmarks import (
     ENHANCED_FEATURE_DIM,
@@ -26,11 +27,17 @@ from ml.landmarks import (
 from ml.landmark_train import FocalLoss, LandmarkDataset, seed_everything, train_epoch, evaluate
 
 
-CUSTOM_DATA_DIR = Path("data/custom_signs")
-CUSTOM_CHECKPOINT = Path("artifacts/landmarks/custom_model.pt")
-CUSTOM_MANIFEST = Path("artifacts/landmarks/custom_manifest.json")
-BASE_CHECKPOINT = Path("artifacts/landmarks/best_landmark_model.pt")
+BUNDLED_MODELS = Path("artifacts/landmarks")
+CUSTOM_DATA_DIR = CUSTOM_SIGNS_DIR
+CUSTOM_MODEL_DIR = CUSTOM_DATA_DIR.parent / "models" if os.getenv("SIGNSCOPE_DATA_DIR") else BUNDLED_MODELS
+CUSTOM_CHECKPOINT = CUSTOM_MODEL_DIR / "custom_model.pt"
+CUSTOM_MANIFEST = CUSTOM_MODEL_DIR / "custom_manifest.json"
+BASE_CHECKPOINT = BUNDLED_MODELS / "best_landmark_model.pt"
 LABELS_PATH = Path("data/wlasl100/metadata/label_map.json")
+
+
+def active_custom_model_file(path: Path) -> Path:
+    return path if path.is_file() else BUNDLED_MODELS / path.name
 
 
 def scan_custom_dataset(data_dir=CUSTOM_DATA_DIR, extract_missing=False):

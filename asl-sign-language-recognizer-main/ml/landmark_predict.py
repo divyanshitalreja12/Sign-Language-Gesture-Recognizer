@@ -6,7 +6,13 @@ import torch
 import torch.nn.functional as F
 
 from ml.landmark_model import LandmarkClassifier
-from ml.landmarks import extract_video_landmarks, compute_enhanced_features, ENHANCED_FEATURE_DIM
+from ml.landmarks import (
+    ENHANCED_FEATURE_DIM,
+    NUM_HAND_LANDMARKS,
+    compute_enhanced_features,
+    extract_inference_landmarks,
+    temporal_resample,
+)
 
 
 class LandmarkPredictor:
@@ -57,7 +63,43 @@ class LandmarkPredictor:
         self.model.eval()
 
     @torch.no_grad()
-    def predict_video(self, video_path, threshold=0.20):
+    @torch.no_grad()
+    def predict_landmarks(self, landmarks, threshold=0.20):
+        if not self.is_available():
+            raise RuntimeError("Landmark model checkpoint not available")
+
+        current_mtime = self.checkpoint_path.stat().st_mtime_ns
+        if self.model is None or getattr(self, "_mtime", None) != current_mtime:
+            self._load()
+
+        if self.model is None:
+            raise RuntimeError("Landmark model could not be loaded")
+
+        start = time.monotonic()
+        if self.in_features == ENHANCED_FEATURE_DIM:
+            feats = compute_enhanced_features(landmarks)
+        else:
+            feats = landmarks
+        x = torch.from_numpy(feats).unsqueeze(0).to(self.device)
+        logits = self.model(x)
+        probs = F.softmax(logits, dim=-1)[0].cpu().numpy()
+        ranking = np.argsort(-probs, kind="stable")[:5]
+        top5 = [{"gloss": self.labels[idx], "score": float(probs[idx])} for idx in ranking]
+        top1_score = top5[0]["score"]
+        rejected = top1_score < threshold
+
+        return {
+            "rejected": rejected,
+            "threshold": threshold,
+            "top1": None if rejected else top5[0],
+            "top5": top5,
+            "latency_ms": (time.monotonic() - start) * 1000,
+            "model_type": "mediapipe_spatial_temporal_bilstm",
+            "device": str(self.device),
+        }
+
+    @torch.no_grad()
+    def predict_video(self, video_path, threshold=0.20, *, get_landmarks=None):
         if not self.is_available():
             raise RuntimeError("Landmark model checkpoint not available")
 
@@ -70,28 +112,27 @@ class LandmarkPredictor:
 
         start = time.monotonic()
         target_frames = getattr(self, "target_frames", 45)
-        landmarks = extract_video_landmarks(video_path, target_frames=target_frames)
-        if self.in_features == ENHANCED_FEATURE_DIM:
-            feats = compute_enhanced_features(landmarks)
-        else:
-            feats = landmarks
-        x = torch.from_numpy(feats).unsqueeze(0).to(self.device)
+        sequence = extract_inference_landmarks(video_path) if get_landmarks is None else get_landmarks()
+        hand_coordinates = sequence[:, :2 * NUM_HAND_LANDMARKS * 3]
+        top5 = []
+        if np.any(np.abs(hand_coordinates) > 1e-4):
+            landmarks = temporal_resample(sequence, target_frames)
+            if self.in_features == ENHANCED_FEATURE_DIM:
+                landmarks = compute_enhanced_features(landmarks)
+            x = torch.from_numpy(landmarks).unsqueeze(0).to(self.device)
+            logits = self.model(x)
+            probs = F.softmax(logits, dim=-1)[0].cpu().numpy()
+            ranking = np.argsort(-probs, kind="stable")[:5]
+            top5 = [{"gloss": self.labels[idx], "score": float(probs[idx])} for idx in ranking]
 
-        logits = self.model(x)
-        probs = F.softmax(logits, dim=-1)[0].cpu().numpy()
-        elapsed_ms = (time.monotonic() - start) * 1000
-
-        ranking = np.argsort(-probs, kind="stable")[:5]
-        top5 = [{"gloss": self.labels[idx], "score": float(probs[idx])} for idx in ranking]
-        top1_score = top5[0]["score"]
-        rejected = top1_score < threshold
+        rejected = not top5 or top5[0]["score"] < threshold
 
         return {
             "rejected": rejected,
             "threshold": threshold,
             "top1": None if rejected else top5[0],
             "top5": top5,
-            "latency_ms": elapsed_ms,
+            "latency_ms": (time.monotonic() - start) * 1000,
             "model_type": "mediapipe_spatial_temporal_bilstm",
             "device": str(self.device),
         }

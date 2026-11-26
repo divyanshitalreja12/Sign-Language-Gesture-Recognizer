@@ -1,5 +1,6 @@
 """Tests for the interactive learning path, curriculum, and authentication."""
 from pathlib import Path
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -7,6 +8,8 @@ from backend.app import app
 from backend.auth import create_access_token, decode_access_token, hash_password, verify_password
 from backend.database import get_user_progress, record_sign_progress
 from ml.curriculum import get_curriculum, resolve_reference_video
+from ml.landmark_predict import LandmarkPredictor
+from ml.landmarks import NUM_HAND_LANDMARKS, TOTAL_LANDMARKS
 
 
 client = TestClient(app)
@@ -93,3 +96,79 @@ def test_learning_progress_recording():
     assert prog["mastered_count"] == 1
     assert prog["signs"]["book"]["status"] == "mastered"
     assert prog["signs"]["book"]["best_score"] == 0.92
+
+
+def test_evaluate_sign_attempt_feedback():
+    from ml.learn_eval import evaluate_sign_attempt
+    import numpy as np
+
+    dummy_coords = np.zeros((30, 49 * 3), dtype=np.float32)
+
+    # Simulate a failed attempt where user tried 'what' but model saw 'table'
+    pred_res = {
+        "top1": {"gloss": "table", "score": 0.82},
+        "top5": [
+            {"gloss": "table", "score": 0.82},
+            {"gloss": "chair", "score": 0.10},
+        ],
+        "rejected": False,
+    }
+
+    eval_res = evaluate_sign_attempt(
+        prediction_result=pred_res,
+        target_gloss="what",
+        video_path=Path("dummy.webm"),
+        precomputed_coords=dummy_coords,
+    )
+
+    assert eval_res["passed"] is False
+    assert len(eval_res["feedback"]) > 0
+    # Must specifically mention the gesture mismatch
+    assert any("Gesture Mismatch" in tip for tip in eval_res["feedback"])
+    assert any("table" in tip for tip in eval_res["feedback"])
+    # Must mention correct technique
+    assert any("Correct Technique" in tip for tip in eval_res["feedback"])
+
+
+def test_evaluation_reuses_extraction_and_counts_the_detected_hand(monkeypatch):
+    frames = np.zeros((3, TOTAL_LANDMARKS, 3), dtype=np.float32)
+    frames[:, :NUM_HAND_LANDMARKS, 1] = -0.2
+    frames[:, 2 * NUM_HAND_LANDMARKS + 1:2 * NUM_HAND_LANDMARKS + 3, 0] = 0.5
+    files = []
+
+    def extract(video_path):
+        assert video_path.read_bytes() == b"video"
+        files.append(video_path)
+        return frames.reshape(3, -1)
+
+    def predict(video_path, *, get_landmarks):
+        assert get_landmarks().shape == (3, TOTAL_LANDMARKS * 3)
+        book = {"gloss": "book", "score": 0.9}
+        return {"rejected": False, "top1": book, "top5": [book]}
+
+    monkeypatch.setattr("backend.app.extract_inference_landmarks", extract)
+    monkeypatch.setattr("backend.app.predictor.predict", predict)
+    response = client.post(
+        "/api/v1/learn/evaluate",
+        data={"target_gloss": "book"},
+        files={"video": ("book.mp4", b"video", "video/mp4")},
+    )
+    assert response.status_code == 200
+    evaluation = response.json()["evaluation"]
+    assert evaluation["passed"]
+    assert evaluation["kinematics"]["active_hand_count"] == 1
+    assert len(files) == 1
+    assert not files[0].exists()
+
+
+def test_landmark_prediction_rejects_video_without_hands():
+    predictor = LandmarkPredictor(device="cpu")
+    frames = np.zeros((3, TOTAL_LANDMARKS, 3), dtype=np.float32)
+    frames[:, 2 * NUM_HAND_LANDMARKS:, 1] = 0.5
+
+    result = predictor.predict_video(
+        Path("no-sign.mp4"), get_landmarks=lambda: frames.reshape(3, -1),
+    )
+    assert result["rejected"]
+    assert result["top1"] is None
+    assert result["top5"] == []

@@ -15,11 +15,18 @@ FEATURE_DIM = TOTAL_LANDMARKS * 3  # 147
 def preprocess_for_mediapipe(frame_bgr):
     """
     Mitigate camera, lighting, and background variation:
-    1. CLAHE on L channel in LAB color space (adaptive local contrast normalization).
-    2. Adaptive auto-gamma correction to brighten underexposed or dim webcam clips.
+    1. Downscale frame to width 480 (360p) for 4x faster CPU processing.
+    2. CLAHE on L channel in LAB color space (adaptive local contrast normalization).
+    3. Adaptive auto-gamma correction to brighten underexposed or dim webcam clips.
     """
     if frame_bgr is None or frame_bgr.size == 0:
         return frame_bgr
+
+    # Downscale high-res webcam frames to 360p for fast inference without landmark degradation
+    h, w = frame_bgr.shape[:2]
+    if w > 480:
+        scale = 480.0 / w
+        frame_bgr = cv2.resize(frame_bgr, (480, max(1, int(h * scale))), interpolation=cv2.INTER_AREA)
 
     lab = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2LAB)
     l_channel, a_channel, b_channel = cv2.split(lab)
@@ -127,55 +134,91 @@ def temporal_resample(seq, target_len=45):
     return resampled
 
 
-def extract_video_landmarks(video_path, holistic=None, target_frames=45):
-    """
-    Process a video file into a normalized landmark tensor (target_frames, 147).
-    Applies CLAHE + auto-gamma lighting normalization and highest-complexity holistic model.
-    """
+_WARM_HOLISTIC = None
+_HOLISTIC_LOCK = None
+
+
+def get_shared_holistic():
+    global _WARM_HOLISTIC, _HOLISTIC_LOCK
+    if _HOLISTIC_LOCK is None:
+        from threading import Lock
+        _HOLISTIC_LOCK = Lock()
+    with _HOLISTIC_LOCK:
+        if _WARM_HOLISTIC is None:
+            _WARM_HOLISTIC = mp.solutions.holistic.Holistic(
+                static_image_mode=False,
+                model_complexity=1,
+                min_detection_confidence=0.5,
+                min_tracking_confidence=0.5,
+                smooth_landmarks=True,
+                enable_segmentation=False,
+            )
+        return _WARM_HOLISTIC, _HOLISTIC_LOCK
+
+
+def extract_video_landmark_sequence(video_path, holistic=None, *, max_frames=120, max_side=None):
+    """Decode and normalize a clip's landmark sequence before temporal resampling."""
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         cap.release()
         raise ValueError(f"Cannot open video: {video_path}")
 
     frames = []
-    while cap.isOpened():
-        ret, frame = cap.read()
-        if not ret:
-            break
-        frames.append(preprocess_for_mediapipe(frame))
-    cap.release()
+    stride = 1
+    frame_index = 0
+    try:
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                break
+            if frame_index % stride == 0:
+                height, width = frame.shape[:2]
+                if max_side is not None and max(height, width) > max_side:
+                    scale = max_side / max(height, width)
+                    frame = cv2.resize(
+                        frame, (max(1, round(width * scale)), max(1, round(height * scale))),
+                        interpolation=cv2.INTER_AREA,
+                    )
+                frames.append(frame)
+                if max_side is not None and len(frames) > 2 * max_frames:
+                    frames = frames[::2]
+                    stride *= 2
+            frame_index += 1
+    finally:
+        cap.release()
 
     if not frames:
-        return np.zeros((target_frames, FEATURE_DIM), dtype=np.float32)
+        return np.zeros((0, FEATURE_DIM), dtype=np.float32)
 
-    # Subsample if video is overly long to speed up extraction
-    if len(frames) > 120:
-        step = len(frames) / 120.0
-        frames = [frames[int(i * step)] for i in range(120)]
+    if len(frames) > max_frames:
+        step = len(frames) / max_frames
+        frames = [frames[int(index * step)] for index in range(max_frames)]
 
-    own_holistic = holistic is None
-    if own_holistic:
-        holistic = mp.solutions.holistic.Holistic(
-            static_image_mode=False,
-            model_complexity=1,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5,
-            smooth_landmarks=True,
-            enable_segmentation=False,
-        )
-
-    try:
+    if holistic is not None:
         raw_list = []
-        for f in frames:
-            res = holistic.process(f)
+        for frame in frames:
+            res = holistic.process(preprocess_for_mediapipe(frame))
             raw_list.append(extract_raw_frame(res))
-    finally:
-        if own_holistic:
-            holistic.close()
+    else:
+        shared_h, lock = get_shared_holistic()
+        with lock:
+            raw_list = []
+            for frame in frames:
+                res = shared_h.process(preprocess_for_mediapipe(frame))
+                raw_list.append(extract_raw_frame(res))
 
-    raw_arr = np.array(raw_list, dtype=np.float32)
-    norm_seq = normalize_landmarks(raw_arr)
-    return temporal_resample(norm_seq, target_frames)
+    return normalize_landmarks(np.array(raw_list, dtype=np.float32))
+
+
+def extract_video_landmarks(video_path, holistic=None, target_frames=45):
+    """Process a clip into a normalized landmark tensor of shape (target_frames, 147)."""
+    sequence = extract_video_landmark_sequence(video_path, holistic)
+    return temporal_resample(sequence, target_frames)
+
+
+def extract_inference_landmarks(video_path):
+    """Bound video processing for interactive inference while retaining the full clip."""
+    return extract_video_landmark_sequence(video_path, max_frames=60, max_side=640)
 
 
 ENHANCED_FEATURE_DIM = 705

@@ -1,0 +1,33 @@
+{
+  "folder_labels_sha256": "b5f7235a4c4407c5b92675228c165414a6129002695957eddb6eedb6bfbe9117",
+  "folder_labels_url": "https://huggingface.co/datasets/aipieces/WLASL100/resolve/a708d6b065e79ba6880dbea2618e744a15852bb4/folder2label_str.txt",
+  "repo": "aipieces/WLASL100",
+  "revision": "a708d6b065e79ba6880dbea2618e744a15852bb4",
+  "shards": [
+    {
+      "bytes": 47151739,
+      "sha256": "8087dc00a7bab6dacf414eb86b07888320550f5f83753a2070ce62c84ea74049",
+      "url": "https://huggingface.co/datasets/aipieces/WLASL100/resolve/a708d6b065e79ba6880dbea2618e744a15852bb4/WLASL100/shard_001_005.zip?download=true"
+    },
+    {
+      "bytes": 42234527,
+      "sha256": "4cda97c41808573f80dbff0c053eb1eee347983651d273950b31678a9c22c5fa",
+      "url": "https://huggingface.co/datasets/aipieces/WLASL100/resolve/a708d6b065e79ba6880dbea2618e744a15852bb4/WLASL100/shard_002_005.zip?download=true"
+    },
+    {
+      "bytes": 41549225,
+      "sha256": "779c566bae9288ddd86e646552890fba6073de260b052c699cc4e9e4fc579322",
+      "url": "https://huggingface.co/datasets/aipieces/WLASL100/resolve/a708d6b065e79ba6880dbea2618e744a15852bb4/WLASL100/shard_003_005.zip?download=true"
+    },
+    {
+      "bytes": 38926316,
+      "sha256": "a9f4a5994718630a4c9d904a1ccc411f7a6872c7de7a1cbfe72f055f1300d5c2",
+      "url": "https://huggingface.co/datasets/aipieces/WLASL100/resolve/a708d6b065e79ba6880dbea2618e744a15852bb4/WLASL100/shard_004_005.zip?download=true"
+    },
+    {
+      "bytes": 42128823,
+      "sha256": "e610257f456b8dcbb0ae604911f60ad53646d17c62db4fa0778b5f149a5c574e",
+      "url": "https://huggingface.co/datasets/aipieces/WLASL100/resolve/a708d6b065e79ba6880dbea2618e744a15852bb4/WLASL100/shard_005_005.zip?download=true"
+    }
+  ]
+}

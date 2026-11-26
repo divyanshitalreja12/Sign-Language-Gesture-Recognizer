@@ -1,0 +1,1054 @@
+{
+  "total_levels": 6,
+  "total_words": 100,
+  "levels": [
+    {
+      "id": "level-1",
+      "title": "Level 1: Daily Essentials & Questions",
+      "description": "Fundamental conversational words and question markers for everyday exchange.",
+      "icon": "\ud83d\udcac",
+      "words": [
+        {
+          "gloss": "yes",
+          "video_id": "64283",
+          "video_url": "/api/v1/learn/reference/yes",
+          "tip": "Make an 'S' fist and nod it forward from the wrist twice like a nodding head.",
+          "hand_count": "one",
+          "position": "chest/shoulder",
+          "motion": "wrist nod down",
+          "is_custom": false
+        },
+        {
+          "gloss": "no",
+          "video_id": "38527",
+          "video_url": "/api/v1/learn/reference/no",
+          "tip": "Snap your extended index and middle fingers together with your thumb quickly.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "quick finger snap",
+          "is_custom": false
+        },
+        {
+          "gloss": "help",
+          "video_id": "27207",
+          "video_url": "/api/v1/learn/reference/help",
+          "tip": "Place your dominant 'thumbs up' fist on top of your flat non-dominant palm, then lift both together upward.",
+          "hand_count": "two",
+          "position": "chest rising up",
+          "motion": "upward lift",
+          "is_custom": false
+        },
+        {
+          "gloss": "fine",
+          "video_id": "21872",
+          "video_url": "/api/v1/learn/reference/fine",
+          "tip": "Touch the thumb of your open 5-hand with fingers spread against the center of your chest.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "thumb tap chest",
+          "is_custom": false
+        },
+        {
+          "gloss": "who",
+          "video_id": "63227",
+          "video_url": "/api/v1/learn/reference/who",
+          "tip": "Place your thumb tip on your chin and wiggle your extended index finger in and out.",
+          "hand_count": "one",
+          "position": "chin/mouth",
+          "motion": "index wiggle",
+          "is_custom": false
+        },
+        {
+          "gloss": "what",
+          "video_id": "62966",
+          "video_url": "/api/v1/learn/reference/what",
+          "tip": "Hold both open flat hands facing upward at chest/waist level and shake them gently side to side.",
+          "hand_count": "two",
+          "position": "waist/chest",
+          "motion": "palms up shake",
+          "is_custom": false
+        },
+        {
+          "gloss": "how",
+          "video_id": "28204",
+          "video_url": "/api/v1/learn/reference/how",
+          "tip": "Place backs of both bent hands together with curled fingers, then roll both hands outward so palms face up.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "roll knuckles outward",
+          "is_custom": false
+        },
+        {
+          "gloss": "now",
+          "video_id": "38994",
+          "video_url": "/api/v1/learn/reference/now",
+          "tip": "Form 'Y' handshapes with both hands (thumb and pinky extended) at chest level, then drop both hands down sharply.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "drop downward",
+          "is_custom": false
+        },
+        {
+          "gloss": "later",
+          "video_id": "32321",
+          "video_url": "/api/v1/learn/reference/later",
+          "tip": "Form an 'L' handshape with your dominant hand, then pivot your index finger downward from the thumb.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "thumb pivot forward",
+          "is_custom": false
+        },
+        {
+          "gloss": "before",
+          "video_id": "05728",
+          "video_url": "/api/v1/learn/reference/before",
+          "tip": "Place your flat dominant palm slightly in front of your shoulder and move it backward over your shoulder.",
+          "hand_count": "one",
+          "position": "shoulder",
+          "motion": "pull backward",
+          "is_custom": false
+        },
+        {
+          "gloss": "last",
+          "video_id": "32248",
+          "video_url": "/api/v1/learn/reference/last",
+          "tip": "Hold non-dominant pinky finger out horizontally, then strike it downward with your dominant pinky finger.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "strike pinky downward",
+          "is_custom": false
+        },
+        {
+          "gloss": "year",
+          "video_id": "64212",
+          "video_url": "/api/v1/learn/reference/year",
+          "tip": "Form both hands into 'S' fists. Orbit your dominant fist in a circle around your non-dominant fist and land on top.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "orbit around fist",
+          "is_custom": false
+        },
+        {
+          "gloss": "time",
+          "video_id": "58498",
+          "video_url": "/api/v1/learn/reference/time",
+          "tip": "Tap the index finger of your dominant hand twice on the back of your non-dominant wrist like tapping a watch.",
+          "hand_count": "two",
+          "position": "wrist",
+          "motion": "tap wrist twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "right",
+          "video_id": "48106",
+          "video_url": "/api/v1/learn/reference/right",
+          "tip": "Form index-finger fists on both hands. Bring dominant fist down so pinky edge lands on index finger of base fist.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "chop on fist",
+          "is_custom": false
+        },
+        {
+          "gloss": "wrong",
+          "video_id": "64086",
+          "video_url": "/api/v1/learn/reference/wrong",
+          "tip": "Form a 'Y' handshape (thumb and pinky out) and firmly tap the middle knuckles against the center of your chin.",
+          "hand_count": "one",
+          "position": "chin",
+          "motion": "tap middle knuckles on chin",
+          "is_custom": false
+        },
+        {
+          "gloss": "same",
+          "video_id": "49174",
+          "video_url": "/api/v1/learn/reference/same",
+          "tip": "Form a 'Y' handshape with palm facing down, and slide it horizontally side to side between the reference points.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "slide side to side",
+          "is_custom": false
+        },
+        {
+          "gloss": "but",
+          "video_id": "08425",
+          "video_url": "/api/v1/learn/reference/but",
+          "tip": "Cross your extended index fingers in front of your chest, then pull them apart horizontally to the sides.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "cross and separate",
+          "is_custom": false
+        }
+      ]
+    },
+    {
+      "id": "level-2",
+      "title": "Level 2: Food & Drinks",
+      "description": "Common nourishment, fruit, meal, and dining vocabulary.",
+      "icon": "\ud83c\udf4e",
+      "words": [
+        {
+          "gloss": "drink",
+          "video_id": "17711",
+          "video_url": "/api/v1/learn/reference/drink",
+          "tip": "Form a 'C' handshape as if holding a cup, and tilt it upward toward your mouth.",
+          "hand_count": "one",
+          "position": "mouth",
+          "motion": "tilting toward face",
+          "is_custom": false
+        },
+        {
+          "gloss": "eat",
+          "video_id": "18324",
+          "video_url": "/api/v1/learn/reference/eat",
+          "tip": "Bring your bunched, pinched fingertips (flattened O-shape) repeatedly to touch your lips.",
+          "hand_count": "one",
+          "position": "mouth/lips",
+          "motion": "repeated tap at mouth",
+          "is_custom": false
+        },
+        {
+          "gloss": "apple",
+          "video_id": "03001",
+          "video_url": "/api/v1/learn/reference/apple",
+          "tip": "Form an 'X' handshape with your dominant index knuckle and twist it back and forth against your cheek.",
+          "hand_count": "one",
+          "position": "cheek",
+          "motion": "twist knuckle on cheek",
+          "is_custom": false
+        },
+        {
+          "gloss": "candy",
+          "video_id": "08917",
+          "video_url": "/api/v1/learn/reference/candy",
+          "tip": "Press the tip of your extended index finger against the corner of your jaw or cheek and twist it back and forth.",
+          "hand_count": "one",
+          "position": "cheek/jaw",
+          "motion": "twist index at jaw",
+          "is_custom": false
+        },
+        {
+          "gloss": "corn",
+          "video_id": "13326",
+          "video_url": "/api/v1/learn/reference/corn",
+          "tip": "Hold both hands near your mouth as if grasping an ear of corn, twisting them across your mouth as if biting.",
+          "hand_count": "two",
+          "position": "mouth",
+          "motion": "rotate like cob across mouth",
+          "is_custom": false
+        },
+        {
+          "gloss": "fish",
+          "video_id": "22116",
+          "video_url": "/api/v1/learn/reference/fish",
+          "tip": "Extend flat dominant hand forward with thumb up, waving your hand side to side like a swimming fish.",
+          "hand_count": "one",
+          "position": "chest/waist",
+          "motion": "wiggle forward like swimming",
+          "is_custom": false
+        },
+        {
+          "gloss": "orange",
+          "video_id": "40117",
+          "video_url": "/api/v1/learn/reference/orange",
+          "tip": "Place your hand below your chin in a 'C' shape and squeeze it repeatedly into a fist as if squeezing an orange.",
+          "hand_count": "one",
+          "position": "chin",
+          "motion": "squeeze fist under chin",
+          "is_custom": false
+        },
+        {
+          "gloss": "pizza",
+          "video_id": "42961",
+          "video_url": "/api/v1/learn/reference/pizza",
+          "tip": "Form a bent 'V' handshape and trace a double 'Z' pattern in the air in front of your chest or mouth.",
+          "hand_count": "one",
+          "position": "chest/mouth",
+          "motion": "trace Z with double fingers",
+          "is_custom": false
+        },
+        {
+          "gloss": "cook",
+          "video_id": "13157",
+          "video_url": "/api/v1/learn/reference/cook",
+          "tip": "Place dominant flat palm on non-dominant flat palm, flip it over to touch back, and flip again like flipping food in a pan.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "flip palm on hand",
+          "is_custom": false
+        },
+        {
+          "gloss": "full",
+          "video_id": "23768",
+          "video_url": "/api/v1/learn/reference/full",
+          "tip": "Make a fist with non-dominant hand at chest level; sweep flat dominant palm across the top of it toward your chin.",
+          "hand_count": "two",
+          "position": "chest/chin",
+          "motion": "sweep flat hand over fist",
+          "is_custom": false
+        }
+      ]
+    },
+    {
+      "id": "level-3",
+      "title": "Level 3: People, Family & Animals",
+      "description": "Words for relatives, professions, identity, and domestic animals.",
+      "icon": "\ud83d\udc65",
+      "words": [
+        {
+          "gloss": "family",
+          "video_id": "20981",
+          "video_url": "/api/v1/learn/reference/family",
+          "tip": "Form 'F' handshapes with both hands touching at thumb and index, circle both outward, and bring pinkies together.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "horizontal outward circle",
+          "is_custom": false
+        },
+        {
+          "gloss": "mother",
+          "video_id": "36931",
+          "video_url": "/api/v1/learn/reference/mother",
+          "tip": "Place your open dominant thumb against your chin with fingers spread open wide, tapping twice.",
+          "hand_count": "one",
+          "position": "chin",
+          "motion": "tap thumb on chin",
+          "is_custom": false
+        },
+        {
+          "gloss": "man",
+          "video_id": "34736",
+          "video_url": "/api/v1/learn/reference/man",
+          "tip": "Touch open dominant thumb to forehead, then bring it down to touch the center of your chest.",
+          "hand_count": "one",
+          "position": "forehead to chest",
+          "motion": "touch forehead and lower to chest",
+          "is_custom": false
+        },
+        {
+          "gloss": "woman",
+          "video_id": "63667",
+          "video_url": "/api/v1/learn/reference/woman",
+          "tip": "Touch open dominant thumb to chin, then bring it down to touch the center of your chest.",
+          "hand_count": "one",
+          "position": "chin to chest",
+          "motion": "touch chin and lower to chest",
+          "is_custom": false
+        },
+        {
+          "gloss": "son",
+          "video_id": "53270",
+          "video_url": "/api/v1/learn/reference/son",
+          "tip": "Salute from your forehead (boy sign), then bring both arms down in front of you into a baby cradling gesture.",
+          "hand_count": "two",
+          "position": "forehead to chest",
+          "motion": "salute and cradle arms",
+          "is_custom": false
+        },
+        {
+          "gloss": "cousin",
+          "video_id": "13633",
+          "video_url": "/api/v1/learn/reference/cousin",
+          "tip": "Form a 'C' handshape and shake it gently near your temple (male cousin) or near your jaw (female cousin).",
+          "hand_count": "one",
+          "position": "temple/jaw",
+          "motion": "shake C hand",
+          "is_custom": false
+        },
+        {
+          "gloss": "doctor",
+          "video_id": "17016",
+          "video_url": "/api/v1/learn/reference/doctor",
+          "tip": "Form an 'M' or bent-finger handshape and tap fingertips twice on the inside of non-dominant wrist like checking a pulse.",
+          "hand_count": "two",
+          "position": "wrist",
+          "motion": "tap bent fingers on wrist",
+          "is_custom": false
+        },
+        {
+          "gloss": "secretary",
+          "video_id": "50039",
+          "video_url": "/api/v1/learn/reference/secretary",
+          "tip": "Bring dominant index/thumb from ear or mouth down across flat non-dominant palm as if writing notes.",
+          "hand_count": "two",
+          "position": "mouth to palm",
+          "motion": "lick pencil and write on palm",
+          "is_custom": false
+        },
+        {
+          "gloss": "deaf",
+          "video_id": "14884",
+          "video_url": "/api/v1/learn/reference/deaf",
+          "tip": "Touch dominant index fingertip near your ear, then arc it down to touch near the corner of your mouth.",
+          "hand_count": "one",
+          "position": "ear to mouth",
+          "motion": "touch ear then mouth",
+          "is_custom": false
+        },
+        {
+          "gloss": "hearing",
+          "video_id": "26973",
+          "video_url": "/api/v1/learn/reference/hearing",
+          "tip": "Hold dominant index finger horizontally in front of your mouth and roll it in small forward circles.",
+          "hand_count": "one",
+          "position": "mouth",
+          "motion": "small circular roll forward",
+          "is_custom": false
+        },
+        {
+          "gloss": "meet",
+          "video_id": "35511",
+          "video_url": "/api/v1/learn/reference/meet",
+          "tip": "Hold both index fingers pointing upward with knuckles facing each other; bring both hands together until knuckles meet.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "bring index fingers together",
+          "is_custom": false
+        },
+        {
+          "gloss": "kiss",
+          "video_id": "31752",
+          "video_url": "/api/v1/learn/reference/kiss",
+          "tip": "Bring pinched fingertips of both hands together to meet at your lips, then pull them slightly apart.",
+          "hand_count": "two",
+          "position": "mouth",
+          "motion": "touch fingertips at lips",
+          "is_custom": false
+        },
+        {
+          "gloss": "dog",
+          "video_id": "17076",
+          "video_url": "/api/v1/learn/reference/dog",
+          "tip": "Pat your dominant thigh or snap your middle finger off your thumb twice as if calling a dog.",
+          "hand_count": "one",
+          "position": "waist/thigh",
+          "motion": "pat thigh or snap fingers",
+          "is_custom": false
+        },
+        {
+          "gloss": "cow",
+          "video_id": "13697",
+          "video_url": "/api/v1/learn/reference/cow",
+          "tip": "Place the thumb of your 'Y' handshape against your temple and twist it upward twice like a cow's horn.",
+          "hand_count": "one",
+          "position": "temple",
+          "motion": "twist Y hand upward",
+          "is_custom": false
+        },
+        {
+          "gloss": "bird",
+          "video_id": "06333",
+          "video_url": "/api/v1/learn/reference/bird",
+          "tip": "Place the back of your index finger and thumb at your mouth and open and close them twice like a bird's beak.",
+          "hand_count": "one",
+          "position": "mouth",
+          "motion": "open and close beak",
+          "is_custom": false
+        }
+      ]
+    },
+    {
+      "id": "level-4",
+      "title": "Level 4: Everyday Objects & Places",
+      "description": "Household items, attire, learning venues, and calendar occasions.",
+      "icon": "\ud83c\udfe0",
+      "words": [
+        {
+          "gloss": "book",
+          "video_id": "07069",
+          "video_url": "/api/v1/learn/reference/book",
+          "tip": "Put both flat palms together facing inward, then open them like opening a book, keeping pinkies joined.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "palms open outward",
+          "is_custom": false
+        },
+        {
+          "gloss": "chair",
+          "video_id": "09850",
+          "video_url": "/api/v1/learn/reference/chair",
+          "tip": "Curve index and middle fingers of both hands, tapping dominant curved fingers downward twice on base curved fingers.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "tap curved fingers down twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "table",
+          "video_id": "56557",
+          "video_url": "/api/v1/learn/reference/table",
+          "tip": "Cross your dominant forearm over your non-dominant forearm horizontally and tap downward twice.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "tap forearms together twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "bed",
+          "video_id": "05631",
+          "video_url": "/api/v1/learn/reference/bed",
+          "tip": "Place flat dominant palm against your tilted cheek and lean your head slightly as if resting on a pillow.",
+          "hand_count": "one",
+          "position": "cheek",
+          "motion": "rest head on flat palm",
+          "is_custom": false
+        },
+        {
+          "gloss": "clothes",
+          "video_id": "11310",
+          "video_url": "/api/v1/learn/reference/clothes",
+          "tip": "Use both open hands with thumbs pointing back to brush your chest downward twice with your fingertips.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "downward brush twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "shirt",
+          "video_id": "51060",
+          "video_url": "/api/v1/learn/reference/shirt",
+          "tip": "Use dominant thumb and index finger to gently pinch the fabric of your shirt near your chest/shoulder twice.",
+          "hand_count": "one",
+          "position": "chest/shoulder",
+          "motion": "pinch fabric twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "jacket",
+          "video_id": "30834",
+          "video_url": "/api/v1/learn/reference/jacket",
+          "tip": "Form both hands into 'Y' or loose fists near your shoulders and pull them together inward as if pulling on lapels.",
+          "hand_count": "two",
+          "position": "shoulders to chest",
+          "motion": "pull lapels inward",
+          "is_custom": false
+        },
+        {
+          "gloss": "hat",
+          "video_id": "26714",
+          "video_url": "/api/v1/learn/reference/hat",
+          "tip": "Use dominant open palm or cupped hand to gently tap the crown of your head twice as if touching a hat brim.",
+          "hand_count": "one",
+          "position": "head",
+          "motion": "tap crown of head twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "computer",
+          "video_id": "12314",
+          "video_url": "/api/v1/learn/reference/computer",
+          "tip": "Form a 'C' handshape with dominant hand and sweep it in small arcs along your non-dominant forearm.",
+          "hand_count": "two",
+          "position": "forearm",
+          "motion": "circular arc along arm",
+          "is_custom": false
+        },
+        {
+          "gloss": "letter",
+          "video_id": "32947",
+          "video_url": "/api/v1/learn/reference/letter",
+          "tip": "Touch dominant thumb to your lips, then press the thumb down onto the upright thumb of non-dominant fist.",
+          "hand_count": "two",
+          "position": "mouth to fist",
+          "motion": "lick stamp and press on thumb",
+          "is_custom": false
+        },
+        {
+          "gloss": "paper",
+          "video_id": "41028",
+          "video_url": "/api/v1/learn/reference/paper",
+          "tip": "Hold non-dominant palm flat facing up; brush heel of dominant flat palm backward across it twice.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "brush palms backward twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "medicine",
+          "video_id": "35454",
+          "video_url": "/api/v1/learn/reference/medicine",
+          "tip": "Place dominant bent middle finger into center of open non-dominant palm and twist it side to side like crushing a pill.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "grind middle finger on palm",
+          "is_custom": false
+        },
+        {
+          "gloss": "city",
+          "video_id": "10894",
+          "video_url": "/api/v1/learn/reference/city",
+          "tip": "Touch fingertips of both open flat hands together like a roof, separate, and tap again slightly shifted.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "tap fingertips and twist",
+          "is_custom": false
+        },
+        {
+          "gloss": "school",
+          "video_id": "49597",
+          "video_url": "/api/v1/learn/reference/school",
+          "tip": "Clap your dominant flat palm downward onto your non-dominant flat palm twice horizontally.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "horizontal downward clap",
+          "is_custom": false
+        },
+        {
+          "gloss": "africa",
+          "video_id": "01385",
+          "video_url": "/api/v1/learn/reference/africa",
+          "tip": "Hold open hand in front of face, moving downward in a curve while closing fingers into an 'O' shape.",
+          "hand_count": "one",
+          "position": "face",
+          "motion": "outline continent downward",
+          "is_custom": false
+        },
+        {
+          "gloss": "thursday",
+          "video_id": "58362",
+          "video_url": "/api/v1/learn/reference/thursday",
+          "tip": "Form an 'H' handshape (index and middle fingers extended) and rotate it in a small clockwise circle at chest level.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "circle H handshape",
+          "is_custom": false
+        },
+        {
+          "gloss": "birthday",
+          "video_id": "06359",
+          "video_url": "/api/v1/learn/reference/birthday",
+          "tip": "Touch dominant bent middle finger to your chin, then move down to touch the center of your chest.",
+          "hand_count": "one",
+          "position": "chin to chest",
+          "motion": "middle finger tap chin then chest",
+          "is_custom": false
+        },
+        {
+          "gloss": "thanksgiving",
+          "video_id": "57632",
+          "video_url": "/api/v1/learn/reference/thanksgiving",
+          "tip": "Touch fingertips of both open flat hands to your chin, then arc them forward and outward generously toward viewer.",
+          "hand_count": "two",
+          "position": "mouth to chest",
+          "motion": "double hand arc outward",
+          "is_custom": false
+        },
+        {
+          "gloss": "graduate",
+          "video_id": "25323",
+          "video_url": "/api/v1/learn/reference/graduate",
+          "tip": "Form a 'G' handshape with dominant hand, spin it in an arc above flat non-dominant palm, and firmly land down.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "roll G onto flat palm",
+          "is_custom": false
+        }
+      ]
+    },
+    {
+      "id": "level-5",
+      "title": "Level 5: Colors & Descriptions",
+      "description": "Visual hues, physical dimensions, temperature, and quantity descriptors.",
+      "icon": "\ud83c\udfa8",
+      "words": [
+        {
+          "gloss": "black",
+          "video_id": "06473",
+          "video_url": "/api/v1/learn/reference/black",
+          "tip": "Draw the side of your extended dominant index finger straight across your forehead above your eyebrows from left to right.",
+          "hand_count": "one",
+          "position": "forehead",
+          "motion": "swipe index across brow",
+          "is_custom": false
+        },
+        {
+          "gloss": "blue",
+          "video_id": "06834",
+          "video_url": "/api/v1/learn/reference/blue",
+          "tip": "Form a flat 'B' handshape (four fingers upright, thumb tucked) and twist your wrist side to side repeatedly.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "shake B handshape",
+          "is_custom": false
+        },
+        {
+          "gloss": "brown",
+          "video_id": "07962",
+          "video_url": "/api/v1/learn/reference/brown",
+          "tip": "Form a flat 'B' handshape and stroke the side of your index finger down the side of your cheek.",
+          "hand_count": "one",
+          "position": "cheek",
+          "motion": "slide B down cheek",
+          "is_custom": false
+        },
+        {
+          "gloss": "color",
+          "video_id": "11769",
+          "video_url": "/api/v1/learn/reference/color",
+          "tip": "Hold open 5-hand in front of your chin with palm facing you and flutter your fingertips against your chin.",
+          "hand_count": "one",
+          "position": "chin",
+          "motion": "flutter fingertips on chin",
+          "is_custom": false
+        },
+        {
+          "gloss": "dark",
+          "video_id": "14674",
+          "video_url": "/api/v1/learn/reference/dark",
+          "tip": "Hold both open flat hands up beside your eyes and cross them downward in front of your face, eclipsing the light.",
+          "hand_count": "two",
+          "position": "eyes to chest",
+          "motion": "cross open palms down over eyes",
+          "is_custom": false
+        },
+        {
+          "gloss": "pink",
+          "video_id": "42831",
+          "video_url": "/api/v1/learn/reference/pink",
+          "tip": "Form a 'P' handshape and stroke the tip of your extended middle finger down across your lower lip twice.",
+          "hand_count": "one",
+          "position": "chin/lips",
+          "motion": "stroke middle finger down lips",
+          "is_custom": false
+        },
+        {
+          "gloss": "purple",
+          "video_id": "45435",
+          "video_url": "/api/v1/learn/reference/purple",
+          "tip": "Form a 'P' handshape (index forward, middle down, thumb between) and shake your wrist side to side.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "shake P handshape",
+          "is_custom": false
+        },
+        {
+          "gloss": "white",
+          "video_id": "63203",
+          "video_url": "/api/v1/learn/reference/white",
+          "tip": "Place open palm flat on chest, then pull your hand straight out while closing your fingers into an 'O' bunch.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "pull fingers out into bunch",
+          "is_custom": false
+        },
+        {
+          "gloss": "cool",
+          "video_id": "13199",
+          "video_url": "/api/v1/learn/reference/cool",
+          "tip": "Hold both open hands near your chest with bent thumbs and gently fan your fingers toward your face like a breeze.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "fan open hands toward face",
+          "is_custom": false
+        },
+        {
+          "gloss": "hot",
+          "video_id": "28109",
+          "video_url": "/api/v1/learn/reference/hot",
+          "tip": "Form a claw hand at your mouth as if removing hot food, and twist your wrist quickly outward and downward.",
+          "hand_count": "one",
+          "position": "mouth",
+          "motion": "throw claw away from mouth",
+          "is_custom": false
+        },
+        {
+          "gloss": "thin",
+          "video_id": "57936",
+          "video_url": "/api/v1/learn/reference/thin",
+          "tip": "Touch tips of both extended pinky fingers together at chest level, then pull them vertically apart with pursed lips.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "pull pinkies apart vertically",
+          "is_custom": false
+        },
+        {
+          "gloss": "tall",
+          "video_id": "56839",
+          "video_url": "/api/v1/learn/reference/tall",
+          "tip": "Hold flat non-dominant hand vertically; slide dominant index finger straight upward past its fingertips.",
+          "hand_count": "two",
+          "position": "chest to head",
+          "motion": "slide index upward along palm",
+          "is_custom": false
+        },
+        {
+          "gloss": "short",
+          "video_id": "51223",
+          "video_url": "/api/v1/learn/reference/short",
+          "tip": "Hold dominant flat palm facing down at waist level and gently bounce it downward twice to indicate low height.",
+          "hand_count": "one",
+          "position": "waist",
+          "motion": "press flat palm downward",
+          "is_custom": false
+        },
+        {
+          "gloss": "many",
+          "video_id": "34825",
+          "video_url": "/api/v1/learn/reference/many",
+          "tip": "Hold both hands in 'S' fists at chest level with palms up, then flick all fingers open wide into 5-hands while rising.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "flick open from fists upward",
+          "is_custom": false
+        },
+        {
+          "gloss": "all",
+          "video_id": "01987",
+          "video_url": "/api/v1/learn/reference/all",
+          "tip": "Start with flat non-dominant palm facing chest; circle your dominant flat hand out and around to tuck into the palm.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "circle dominant hand into base palm",
+          "is_custom": false
+        }
+      ]
+    },
+    {
+      "id": "level-6",
+      "title": "Level 6: Actions, Verbs & Dynamic Signs",
+      "description": "Dynamic verbs, movement signs, and complex two-handed gestures.",
+      "icon": "\u26a1",
+      "words": [
+        {
+          "gloss": "go",
+          "video_id": "24943",
+          "video_url": "/api/v1/learn/reference/go",
+          "tip": "Hold both index fingers pointing upward at chest level, then pivot your wrists forward so both point away from you.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "roll index fingers forward",
+          "is_custom": false
+        },
+        {
+          "gloss": "walk",
+          "video_id": "62163",
+          "video_url": "/api/v1/learn/reference/walk",
+          "tip": "Hold both flat hands facing down at waist level and alternate tilting them forward and back like walking feet.",
+          "hand_count": "two",
+          "position": "waist",
+          "motion": "step flat palms back and forth",
+          "is_custom": false
+        },
+        {
+          "gloss": "dance",
+          "video_id": "14624",
+          "video_url": "/api/v1/learn/reference/dance",
+          "tip": "Hold non-dominant palm flat facing up; swing the inverted 'V' fingers of your dominant hand side to side above it.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "swing upside-down V fingers",
+          "is_custom": false
+        },
+        {
+          "gloss": "play",
+          "video_id": "43168",
+          "video_url": "/api/v1/learn/reference/play",
+          "tip": "Form 'Y' handshapes with both hands at chest level and shake your wrists back and forth playfully.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "shake Y hands",
+          "is_custom": false
+        },
+        {
+          "gloss": "study",
+          "video_id": "55364",
+          "video_url": "/api/v1/learn/reference/study",
+          "tip": "Hold non-dominant palm flat facing you; aim the fingertips of your dominant hand at it and flutter fingers rapidly.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "flutter fingertips toward palm",
+          "is_custom": false
+        },
+        {
+          "gloss": "work",
+          "video_id": "63791",
+          "video_url": "/api/v1/learn/reference/work",
+          "tip": "Form both hands into 'S' fists with palms down; tap the base of dominant wrist onto the back of base wrist twice.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "tap dominant fist on base fist",
+          "is_custom": false
+        },
+        {
+          "gloss": "want",
+          "video_id": "62245",
+          "video_url": "/api/v1/learn/reference/want",
+          "tip": "Hold both hands forward with palms facing up and fingers curved into claws, pulling them back toward your chest.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "pull claw hands toward body",
+          "is_custom": false
+        },
+        {
+          "gloss": "give",
+          "video_id": "24638",
+          "video_url": "/api/v1/learn/reference/give",
+          "tip": "Hold both hands with fingers bunched together (flat O-shapes) near chest, pushing them forward while opening slightly.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "push flattened O hands forward",
+          "is_custom": false
+        },
+        {
+          "gloss": "tell",
+          "video_id": "57277",
+          "video_url": "/api/v1/learn/reference/tell",
+          "tip": "Touch extended dominant index finger to your chin and flick it straight forward toward the listener.",
+          "hand_count": "one",
+          "position": "chin",
+          "motion": "index finger arcs forward from chin",
+          "is_custom": false
+        },
+        {
+          "gloss": "pull",
+          "video_id": "45263",
+          "video_url": "/api/v1/learn/reference/pull",
+          "tip": "Hold both hands forward as if gripping a rope and pull them back firmly toward your body.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "grab and pull toward chest",
+          "is_custom": false
+        },
+        {
+          "gloss": "change",
+          "video_id": "09954",
+          "video_url": "/api/v1/learn/reference/change",
+          "tip": "Cross both 'X' closed fists at the wrists, then twist your wrists so the bottom hand ends up on top.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "cross fists and twist positions",
+          "is_custom": false
+        },
+        {
+          "gloss": "finish",
+          "video_id": "21943",
+          "video_url": "/api/v1/learn/reference/finish",
+          "tip": "Hold both open 5-hands facing your chest, then snap wrists quickly outward so palms face down and out.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "flick open hands outward",
+          "is_custom": false
+        },
+        {
+          "gloss": "forget",
+          "video_id": "22953",
+          "video_url": "/api/v1/learn/reference/forget",
+          "tip": "Place fingertips of open flat hand on forehead, then wipe across to the side while closing into an 'A' fist.",
+          "hand_count": "one",
+          "position": "forehead",
+          "motion": "wipe hand across forehead into fist",
+          "is_custom": false
+        },
+        {
+          "gloss": "enjoy",
+          "video_id": "19259",
+          "video_url": "/api/v1/learn/reference/enjoy",
+          "tip": "Place dominant hand flat on chest and non-dominant hand on belly; rub both in simultaneous circular motions.",
+          "hand_count": "two",
+          "position": "chest/belly",
+          "motion": "circle flat hands on chest and belly",
+          "is_custom": false
+        },
+        {
+          "gloss": "like",
+          "video_id": "33268",
+          "video_url": "/api/v1/learn/reference/like",
+          "tip": "Place open thumb and middle finger on chest, then pull hand forward while pinching thumb and middle finger together.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "pull thumb and middle finger together",
+          "is_custom": false
+        },
+        {
+          "gloss": "can",
+          "video_id": "08936",
+          "video_url": "/api/v1/learn/reference/can",
+          "tip": "Hold both 'S' fists in front of your chest and drop them downward firmly together with an affirmative nod.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "drop S fists downward",
+          "is_custom": false
+        },
+        {
+          "gloss": "decide",
+          "video_id": "15034",
+          "video_url": "/api/v1/learn/reference/decide",
+          "tip": "Touch dominant index finger to your temple, then bring both hands down into 'F' handshapes at chest level firmly.",
+          "hand_count": "two",
+          "position": "temple to chest",
+          "motion": "touch temple then drop F hands",
+          "is_custom": false
+        },
+        {
+          "gloss": "need",
+          "video_id": "37883",
+          "video_url": "/api/v1/learn/reference/need",
+          "tip": "Form an 'X' handshape with your dominant index finger bent like a hook, and flex your wrist downward firmly.",
+          "hand_count": "one",
+          "position": "chest",
+          "motion": "bend X index downward",
+          "is_custom": false
+        },
+        {
+          "gloss": "paint",
+          "video_id": "40834",
+          "video_url": "/api/v1/learn/reference/paint",
+          "tip": "Hold non-dominant flat palm as a canvas; brush the fingertips of your flat dominant hand up and down across it.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "brush dominant fingers up and down",
+          "is_custom": false
+        },
+        {
+          "gloss": "cheat",
+          "video_id": "10148",
+          "video_url": "/api/v1/learn/reference/cheat",
+          "tip": "Hold non-dominant arm across chest; strike the crook of your elbow with your dominant hand or slide along it.",
+          "hand_count": "two",
+          "position": "elbow/arm",
+          "motion": "slide dominant hand along arm",
+          "is_custom": false
+        },
+        {
+          "gloss": "basketball",
+          "video_id": "05231",
+          "video_url": "/api/v1/learn/reference/basketball",
+          "tip": "Hold both hands curved as if holding a basketball and flick your wrists upward twice like taking a shot.",
+          "hand_count": "two",
+          "position": "chest/face",
+          "motion": "flick wrists upward twice",
+          "is_custom": false
+        },
+        {
+          "gloss": "bowling",
+          "video_id": "07390",
+          "video_url": "/api/v1/learn/reference/bowling",
+          "tip": "Form a three-finger grip (thumb, index, middle) and swing your arm forward from behind your hip like rolling a ball.",
+          "hand_count": "one",
+          "position": "waist/hip",
+          "motion": "swing arm forward like rolling ball",
+          "is_custom": false
+        },
+        {
+          "gloss": "accident",
+          "video_id": "00628",
+          "video_url": "/api/v1/learn/reference/accident",
+          "tip": "Hold both open hands apart at chest level, then bring them quickly together so knuckles clash in the middle.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "clash fists together in center",
+          "is_custom": false
+        },
+        {
+          "gloss": "language",
+          "video_id": "32155",
+          "video_url": "/api/v1/learn/reference/language",
+          "tip": "Form 'L' handshapes with both hands touching at thumbs, then twist and wiggle them outward to opposite sides.",
+          "hand_count": "two",
+          "position": "chest",
+          "motion": "wiggle L hands apart horizontally",
+          "is_custom": false
+        }
+      ]
+    }
+  ]
+}

@@ -8,13 +8,7 @@ htmlcov/
 .DS_Store
 .env
 .env.*
-data/
-artifacts/
 .cache/
-*.pt
-*.mp4
-*.webm
-*.partial
 *.log
 frontend/node_modules/
 frontend/dist/
@@ -23,3 +17,13 @@ reports/acquisition_snapshot/
 reports/dataset/
 reports/webcam_diagnostics/
 reports/test_results.txt
+
+# Heavy raw archives and trial experiments
+*.pem
+artifacts/experiments/
+artifacts/landmarks_trial/
+data/app.db
+data/custom_signs/*
+!data/custom_signs/.gitkeep
+data/wlasl100/processed_archive/
+data/landmarks/

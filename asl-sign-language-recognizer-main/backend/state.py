@@ -9,6 +9,7 @@ MODEL_ROOT = EXPERIMENT_ROOT / "model"
 PREVIEW_MODEL_ROOT = EXPERIMENT_ROOT / "preview-model"
 AUDIT_PATH = PROJECT_ROOT / "reports/dataset/audit.json"
 LABELS_PATH = PROJECT_ROOT / "data/wlasl100/metadata/label_map.json"
+LANDMARK_REPORT_PATH = PROJECT_ROOT / "artifacts/landmarks/report.json"
 
 
 def optional_json(path: Path):
@@ -38,6 +39,7 @@ def public_metrics():
     test = optional_json(EXPERIMENT_ROOT / "test_report.json")
     latency = optional_json(EXPERIMENT_ROOT / "latency.json")
     comparison = optional_json(EXPERIMENT_ROOT / "comparison.json")
+    landmark_report = optional_json(LANDMARK_REPORT_PATH)
     validation_runs = []
     if EXPERIMENT_ROOT.exists():
         for report_path in sorted(EXPERIMENT_ROOT.glob("*/report.json")):
@@ -64,6 +66,10 @@ def public_metrics():
         },
         "comparison": comparison,
         "validation_runs": validation_runs,
+        "landmark_benchmark": {
+            "test_top1": landmark_report.get("test_top1"),
+            "test_top5": landmark_report.get("test_top5"),
+        } if landmark_report else None,
         "test": test,
         "latency": latency,
         "targets": {"top1": 0.30, "top5": 0.55, "stretch_top1": 0.50},
