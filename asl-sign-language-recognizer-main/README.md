@@ -1,29 +1,57 @@
-# ASL recognition experiments
+# SignScope
 
-Local WLASL-100 recognition with **ImageNet MobileNetV2 → two-layer LSTM (hidden 256) → dropout 0.3 → 100 logits**. The project includes the audited training pipeline, a FastAPI inference service, and a React website with webcam recording and video upload. Custom signs, alternate model architectures, and accounts are excluded.
+SignScope is an American Sign Language learning and recognition app. Signing Studio classifies isolated signs from webcam recordings or uploads. Learn ASL offers 100 demonstrations across six levels, practice feedback, and progress tracking for signed-in users. Custom Signs trains separate classifiers for recordings in the shared studio. [Open SignScope](https://signscope.duckdns.org/)
 
-The website runs at **`http://localhost:5134`** and proxies API requests to FastAPI at **`http://localhost:8010`**. Port 8010 avoids a separate local application already using port 8000. The site shows live experiment progress, measured validation results, the full vocabulary, webcam capture, upload, Top-5 predictions, and confidence rejection. While final training continues, it may use an explicitly labeled, calibrated validation-preview artifact. The API automatically prefers the final three-seed artifact when it becomes available; no random-weight fallback is served.
+The production image includes the MediaPipe landmark model. Standard ASL uses the base recognizer. The offline research workflow also supports MobileNetV2 plus LSTM experiments and calibrated model exports.
 
-## Setup
+## Local setup
 
-Requires Python 3.11. The lock file was resolved and tested on Apple Silicon macOS. Install into the isolated environment:
+Use Python 3.11, Node.js 22, and uv for local development.
 
 ```sh
 uv venv --python python3.11 .venv
 uv pip sync requirements.lock --python .venv/bin/python
 uv pip install --no-deps -e . --python .venv/bin/python
-source .venv/bin/activate
-asl --help
-pytest
+npm ci --prefix frontend
 ```
 
-The local Mac uses MPS after an LSTM forward/backward probe; unsupported automatic selection falls back to CPU with an explicit message. `--device cpu` is available for evaluation and inference. Training device selection lives in each JSON configuration. No CUDA or cloud account is required.
+Start the API and frontend in separate terminals.
+
+```sh
+.venv/bin/uvicorn backend.app:app --host 127.0.0.1 --port 8010
+npm --prefix frontend run dev
+```
+
+Open `http://127.0.0.1:5134`. Vite forwards `/api` to FastAPI on port 8010. API documentation is available at `http://127.0.0.1:8010/docs`. The default local SQLite database is `data/app.db`. Set `SIGNSCOPE_DATA_DIR` before starting the API to use a separate directory for app data.
+
+## Where code belongs
+
+Start with the [codebase guide](docs/codebase-guide.md) for request walkthroughs and a file and function reference.
+
+| Area | Responsibilities |
+| --- | --- |
+| `frontend/src/features/` | Accounts, Signing Studio, Learn ASL, Custom Signs, and diagnostics. The app shell owns navigation and app-wide state. |
+| `backend/features/` | HTTP routes, request validation, and responses. The backend services own account rules, learning evaluation, and custom training coordination. |
+| `backend/database.py` | SQLite access for accounts and learning progress. |
+| `ml/inference/` | Load and validate exported artifacts used at runtime. |
+| `ml/datasets/` | Pinned WLASL metadata, clip acquisition, and dataset audits. |
+| `ml/offline/` | Train models, resume experiments, calibrate scores, and export releases. |
+
+## Checks and formatting
+
+```sh
+uv pip install --python .venv/bin/python -r requirements-quality.txt
+.venv/bin/pre-commit install
+.venv/bin/pre-commit run --all-files
+.venv/bin/python -m pytest
+npm --prefix frontend run build
+```
+
+For tests with separate application state, set `SIGNSCOPE_DATA_DIR` to a temporary directory before invoking pytest. Run `npm --prefix frontend run format` to format frontend source. CI runs Ruff, ESLint, and Prettier before building and smoke-testing the production image.
 
 ## AWS deployment
 
-Push to `main` to build the frontend and API, run the Python tests and a real
-video inference, then publish the tested container to ECR and roll it out to
-EC2 via Systems Manager. The same workflow runs build and test checks on pull
+Push to `main` to run quality checks, build the frontend and API, and test real video inference. The workflow publishes the tested container to ECR and deploys it to EC2 through Systems Manager. The same workflow runs build and test checks on pull
 requests. Run **SignScope CI/CD** manually on `main` to redeploy.
 
 - [CI/CD workflow](.github/workflows/deploy.yml) uses the GitHub repository
@@ -44,7 +72,34 @@ requests. Run **SignScope CI/CD** manually on `main` to redeploy.
   one fails to start. SQLite, custom recordings, and trained custom models
   persist in `/var/lib/signscope-deploy/state` on the instance.
 
-## 1. Acquire and audit data
+## Custom signs
+
+Signing Studio starts in **Standard ASL**, which uses the base model. To add
+a custom sign, save at least two clips in one recording session. Change your
+position or lighting, start a new recording session, and save at least two
+more clips. Select **Train custom signs**, then switch Signing Studio to
+**Custom signs**. Existing recordings from before session tracking count as
+one session.
+
+Training uses a frozen landmark encoder and checks each custom sign against
+held-out recordings and ASL reference clips. Adding or deleting recordings
+invalidates the previous custom model, and deletion starts a rebuild when
+the remaining recordings are ready. The app keeps the base model available
+during the rebuild. Custom learning exercises appear once their signs pass
+validation.
+
+## Offline experiments
+
+Activate the Python environment before running the `asl` commands below.
+
+```sh
+source .venv/bin/activate
+asl --help
+```
+
+Training device selection lives in each JSON configuration. Evaluation and inference commands also accept `--device cpu`.
+
+### 1. Acquire and audit data
 
 ```sh
 asl metadata
@@ -82,7 +137,7 @@ Audit outputs:
 
 The audit marks training copies of byte-identical held-out footage as ineligible and records every exclusion in `training_exclusions.json`. Official split assignments and validation/test membership stay unchanged. The training loader also rejects any remaining exact train/held-out overlap. Report the eligible training count and exclusions alongside benchmark results; this is an explicit data-cleaning difference from an unfiltered literature run. Perceptual hashes identify screening candidates, not proven duplicates. Missing training classes block full 100-class training. Incomplete validation/test coverage is explicitly reported; missing examples are never silently replaced. `--limit` on acquisition is for a bounded download trial, never a new evaluation protocol.
 
-## 2. Prove learning on five classes
+### 2. Prove learning on five classes
 
 ```sh
 asl train --config configs/sanity.json --output artifacts/sanity
@@ -90,7 +145,7 @@ asl train --config configs/sanity.json --output artifacts/sanity
 
 This selects the first five official class IDs with at least two usable training examples each and uses two clips per class. There is no augmentation. The gate requires at least 95% accuracy on those **same training clips**, which checks learning ability and is not a recognition benchmark. Selected video IDs are saved with the run.
 
-## 3. Train the baseline, then fine-tune
+### 3. Train the baseline, then fine-tune
 
 ```sh
 asl train --config configs/baseline.json --output artifacts/frozen-16-seed17 \
@@ -119,7 +174,7 @@ asl train --config configs/baseline.json --output artifacts/frozen-16-seed17 \
 
 Ctrl-C preserves the last completed epoch. Optimizer, scheduler, random generators, and progress are restored. Deterministic CPU resume is tested; MPS numerical reproducibility is not promised across different hardware/library versions.
 
-## 4. Run the complete experimental progression
+### 4. Run the complete experimental progression
 
 ```sh
 asl run-experiments --output artifacts/experiments
@@ -152,7 +207,7 @@ asl calibrate --checkpoint artifacts/frozen-16-seed17/best.pt --output artifacts
 
 Temperature is fit on WLASL validation logits. Threshold selection targets 80% accepted accuracy at at least 50% acceptance coverage on calibration data. If unattainable, the report labels threshold 0.40 as an **uncalibrated fallback**, even if temperature fitting succeeded. This is confidence-based rejection, not reliable universal unknown-sign detection.
 
-## 5. Webcam evaluation
+### 5. Webcam evaluation
 
 Labeled recordings must be supplied by actual signers; they cannot be generated as test evidence. The aspirational collection is three signers × 100 signs × three takes, starting with a 10-sign pilot. Smaller collections are valid when their exact scope is reported.
 
@@ -176,7 +231,7 @@ Assign calibration/test roles before measuring results. With three signers use o
 
 Webcam results include actual clips/classes/signers/sessions, per-signer Top-1, pooled accuracy, signer macro-average and range, accepted accuracy/coverage, and negative false acceptance. Calibration participants are excluded from final evaluation. Results are not extrapolated to unobserved classes or people.
 
-## 6. Predict with the evaluated model
+### 6. Predict with the evaluated model
 
 ```sh
 asl predict --artifact artifacts/experiments/model --video /path/to/sign.mp4
@@ -200,21 +255,6 @@ Exports contain weights, labels, preprocessing settings, calibration, release id
 
 The benchmark reports CPU and, where supported, MPS median/p95 latency over ten repetitions after two warmups. It includes decoding, preprocessing, transfer, inference, and softmax; model-loading time is excluded. The experiment runner produces this report automatically using a validation clip.
 
-Start the local website and API in separate terminals:
-
-```sh
-.venv/bin/uvicorn backend.app:app --host 127.0.0.1 --port 8010
-cd frontend && npm install && npm run dev
-```
-
-Open `http://localhost:5134`. Browsers permit webcam access on localhost. Recordings and uploads are sent only to the local API, written to a temporary file for decoding, and removed after each request. Missing or incompatible evaluated artifacts return HTTP 503. The API exposes:
-
-- `GET /api/v1/health`
-- `GET /api/v1/classes`
-- `GET /api/v1/metrics`
-- `GET /api/v1/training`
-- `POST /api/v1/predict`
-
 To create a temporary public HTTPS URL for the local website:
 
 ```sh
@@ -223,7 +263,7 @@ To create a temporary public HTTPS URL for the local website:
 
 The script uses Antigravity's tunnel CLI when present and otherwise uses the compatible Cursor tunnel already installed on this Mac. It does not modify either signed application bundle. The terminal prints the generated `https://...devtunnels.ms/` address and must remain open while the site is public.
 
-There are no custom-sign endpoints or enrollment functionality. Held-out webcam accuracy remains pending until real labeled signer recordings are collected; the website does not present WLASL validation accuracy as webcam accuracy.
+The deployed Diagnostics page reports WLASL test metrics. The webcam evaluation commands above report their separately collected clips, participants, and conditions.
 
 ## References and limitations
 

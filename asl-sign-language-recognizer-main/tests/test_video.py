@@ -1,7 +1,8 @@
+import cv2
 import numpy as np
 import pytest
-import cv2
-from ml.video import boundaries, inspect_video, read_clip, sample_indices, PREPROCESS
+
+from ml.video import PREPROCESS, boundaries, inspect_video, read_clip, sample_indices
 
 
 def test_fps_scaled_boundaries_and_no_double_trim():
@@ -36,7 +37,10 @@ def test_inspection_decodes_interval_and_rejects_invalid(clip, tmp_path):
     info = inspect_video(clip, {}, "pretrimmed")
     assert info["decoded_sign_frames"] == 20
     assert info["duration_s"] == pytest.approx(0.8)
-    assert inspect_video(clip, {"frame_start": 6, "frame_end": 10}, "original")["decoded_sign_frames"] == 5
+    assert (
+        inspect_video(clip, {"frame_start": 6, "frame_end": 10}, "original")["decoded_sign_frames"]
+        == 5
+    )
     with pytest.raises(ValueError):
         read_clip(tmp_path / "missing.mp4")
 

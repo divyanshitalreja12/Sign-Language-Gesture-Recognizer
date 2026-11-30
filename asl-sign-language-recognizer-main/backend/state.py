@@ -1,4 +1,5 @@
 """Read-only project state used by the API and website."""
+
 from pathlib import Path
 
 from ml.io import read_json
@@ -23,7 +24,9 @@ def training_state():
     job = optional_json(EXPERIMENT_ROOT / "job.json")
     experiment = optional_json(EXPERIMENT_ROOT / "status.json")
     current_run = experiment.get("current_run") if experiment else None
-    progress = optional_json(EXPERIMENT_ROOT / current_run / "progress.json") if current_run else None
+    progress = (
+        optional_json(EXPERIMENT_ROOT / current_run / "progress.json") if current_run else None
+    )
     report = optional_json(EXPERIMENT_ROOT / current_run / "report.json") if current_run else None
     return {
         "job": job,
@@ -46,15 +49,17 @@ def public_metrics():
             report = optional_json(report_path)
             result = report.get("best_validation") if report else None
             if result and report_path.parent.name != "sanity":
-                validation_runs.append({
-                    "run": report_path.parent.name,
-                    "top1": result.get("top1"),
-                    "top5": result.get("top5"),
-                    "macro_recall": result.get("macro_recall"),
-                    "macro_f1": result.get("macro_f1"),
-                    "loss": result.get("loss"),
-                    "samples": result.get("samples"),
-                })
+                validation_runs.append(
+                    {
+                        "run": report_path.parent.name,
+                        "top1": result.get("top1"),
+                        "top5": result.get("top5"),
+                        "macro_recall": result.get("macro_recall"),
+                        "macro_f1": result.get("macro_f1"),
+                        "loss": result.get("loss"),
+                        "samples": result.get("samples"),
+                    }
+                )
     return {
         **state,
         "dataset": {
@@ -69,7 +74,9 @@ def public_metrics():
         "landmark_benchmark": {
             "test_top1": landmark_report.get("test_top1"),
             "test_top5": landmark_report.get("test_top5"),
-        } if landmark_report else None,
+        }
+        if landmark_report
+        else None,
         "test": test,
         "latency": latency,
         "targets": {"top1": 0.30, "top5": 0.55, "stretch_top1": 0.50},

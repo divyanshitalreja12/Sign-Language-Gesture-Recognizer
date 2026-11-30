@@ -3,28 +3,21 @@
 Uses Python standard library (hashlib, hmac, base64) for secure, zero-dependency
 PBKDF2-HMAC-SHA256 password hashing and HMAC-SHA256 signed JWT tokens.
 """
+
 from __future__ import annotations
 
 import base64
-from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import json
 import os
 import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
-
-from fastapi import Depends, HTTPException, Request, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
-from backend.database import create_user, get_user_by_id, get_user_by_username_or_email
-
 
 JWT_SECRET = os.getenv("JWT_SECRET", "asl-learning-secret-key-prod-987123")
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 72
-
-security = HTTPBearer(auto_error=False)
 
 
 def hash_password(password: str, salt: Optional[str] = None) -> tuple[str, str]:
@@ -55,7 +48,9 @@ def _b64url_decode(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + padding)
 
 
-def create_access_token(user_id: int, username: str, expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(
+    user_id: int, username: str, expires_delta: Optional[timedelta] = None
+) -> str:
     """Generate a signed JWT token."""
     header = {"alg": JWT_ALGORITHM, "typ": "JWT"}
     exp = datetime.now(timezone.utc) + (expires_delta or timedelta(hours=JWT_EXPIRATION_HOURS))
@@ -98,47 +93,5 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
             return None
 
         return payload
-    except Exception:
+    except (ValueError, TypeError, AttributeError):
         return None
-
-
-def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Dict[str, Any]:
-    """Require valid authenticated JWT user."""
-    if not credentials or not credentials.credentials:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication credentials were not provided",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    payload = decode_access_token(credentials.credentials)
-    if not payload:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    user_id = int(payload["sub"])
-    user = get_user_by_id(user_id)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found")
-    return user
-
-
-def get_optional_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Dict[str, Any]:
-    """Optional user resolver; falls back to guest user (id=0) when unauthenticated."""
-    if credentials and credentials.credentials:
-        payload = decode_access_token(credentials.credentials)
-        if payload:
-            user_id = int(payload["sub"])
-            user = get_user_by_id(user_id)
-            if user:
-                return user
-
-    return {
-        "id": 0,
-        "username": "guest",
-        "email": "guest@asl-learn.local",
-        "xp": 0,
-        "streak": 1,
-        "is_guest": True,
-    }

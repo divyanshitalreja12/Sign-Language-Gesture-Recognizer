@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """High-throughput batch landmark extractor using persistent worker MediaPipe sessions."""
+
 import argparse
-from concurrent.futures import ProcessPoolExecutor, as_completed
 import json
-import os
-from pathlib import Path
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
 
 import numpy as np
-from ml.landmarks import extract_video_landmarks
 
+from ml.landmarks import extract_video_landmarks
 
 _worker_holistic = None
 
@@ -19,6 +19,7 @@ def init_worker():
     """Initialize a single persistent Holistic graph per worker process with high complexity."""
     global _worker_holistic
     import mediapipe as mp
+
     _worker_holistic = mp.solutions.holistic.Holistic(
         static_image_mode=False,
         model_complexity=1,
@@ -40,7 +41,9 @@ def process_sample(sample_data, output_dir_str, target_frames=45):
         return video_id, False, "file_missing"
 
     try:
-        landmarks = extract_video_landmarks(video_path, holistic=_worker_holistic, target_frames=target_frames)
+        landmarks = extract_video_landmarks(
+            video_path, holistic=_worker_holistic, target_frames=target_frames
+        )
         temp_path = out_path.with_suffix(".tmp.npy")
         np.save(temp_path, landmarks, allow_pickle=False)
         temp_path.replace(out_path)
@@ -52,8 +55,12 @@ def process_sample(sample_data, output_dir_str, target_frames=45):
 def main():
     parser = argparse.ArgumentParser(description="Extract landmarks for WLASL-100 dataset")
     parser.add_argument("--manifest", default="reports/dataset/manifest.json", help="Manifest path")
-    parser.add_argument("--output", default="data/landmarks", help="Directory for cached landmark .npy files")
-    parser.add_argument("--workers", type=int, default=4, help="Number of parallel worker processes")
+    parser.add_argument(
+        "--output", default="data/landmarks", help="Directory for cached landmark .npy files"
+    )
+    parser.add_argument(
+        "--workers", type=int, default=4, help="Number of parallel worker processes"
+    )
     parser.add_argument("--limit", type=int, default=None, help="Limit number of clips")
     args = parser.parse_args()
 
@@ -70,11 +77,17 @@ def main():
 
     samples = [s for s in manifest["samples"] if s.get("status") == "usable"]
     if args.limit:
-        samples = samples[:args.limit]
+        samples = samples[: args.limit]
 
     already_done = sum(1 for s in samples if (out_dir / f"{s['video_id']}.npy").exists())
-    items = [(s["video_id"], s["path"]) for s in samples if not (out_dir / f"{s['video_id']}.npy").exists()]
-    print(f"Total samples: {len(samples)} | Already cached: {already_done} | Remaining to extract: {len(items)}")
+    items = [
+        (s["video_id"], s["path"])
+        for s in samples
+        if not (out_dir / f"{s['video_id']}.npy").exists()
+    ]
+    print(
+        f"Total samples: {len(samples)} | Already cached: {already_done} | Remaining to extract: {len(items)}"
+    )
 
     if not items:
         print("All samples are already extracted and cached!")
@@ -98,12 +111,16 @@ def main():
                 elapsed = time.monotonic() - start_time
                 fps = completed / max(elapsed, 0.001)
                 remaining = (len(items) - completed) / max(fps, 0.001)
-                print(f"Progress: {completed}/{len(items)} ({completed/len(items)*100:.1f}%) | "
-                      f"Speed: {fps:.1f} clips/s | Remaining: {remaining/60:.1f} min")
+                print(
+                    f"Progress: {completed}/{len(items)} ({completed / len(items) * 100:.1f}%) | "
+                    f"Speed: {fps:.1f} clips/s | Remaining: {remaining / 60:.1f} min"
+                )
 
     total_time = time.monotonic() - start_time
     cached_total = sum(1 for s in samples if (out_dir / f"{s['video_id']}.npy").exists())
-    print(f"\nExtraction complete! Processed {completed} clips in {total_time/60:.2f} min (Errors: {errors})")
+    print(
+        f"\nExtraction complete! Processed {completed} clips in {total_time / 60:.2f} min (Errors: {errors})"
+    )
     print(f"Total cached: {cached_total}/{len(samples)}")
 
 

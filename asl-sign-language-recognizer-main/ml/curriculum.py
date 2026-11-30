@@ -3,6 +3,7 @@
 Organizes the 100 WLASL signs into progressive thematic levels with signing hints,
 and resolves high-quality reference video clips for both standard and custom signs.
 """
+
 from __future__ import annotations
 
 import json
@@ -10,14 +11,13 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-
 CURRICULUM_PATH = Path("data/wlasl100/metadata/curriculum.json")
 LABEL_MAP_PATH = Path("data/wlasl100/metadata/label_map.json")
 RECORDS_PATH = Path("data/wlasl100/metadata/records.json")
 ARCHIVE_DIR = Path("data/wlasl100/processed_archive")
 WEB_VIDEOS_DIR = Path("data/wlasl100/web_reference_videos")
 CUSTOM_SIGNS_DIR = Path(os.getenv("SIGNSCOPE_DATA_DIR", "data")) / "custom_signs"
-
+LESSON_VIDEO_IDS_PATH = Path("data/wlasl100/metadata/lesson_videos.json")
 
 LEVEL_DEFINITIONS = [
     {
@@ -26,8 +26,23 @@ LEVEL_DEFINITIONS = [
         "description": "Fundamental conversational words and question markers for everyday exchange.",
         "icon": "💬",
         "words": [
-            "yes", "no", "help", "fine", "who", "what", "how", "now",
-            "later", "before", "last", "year", "time", "right", "wrong", "same", "but"
+            "yes",
+            "no",
+            "help",
+            "fine",
+            "who",
+            "what",
+            "how",
+            "now",
+            "later",
+            "before",
+            "last",
+            "year",
+            "time",
+            "right",
+            "wrong",
+            "same",
+            "but",
         ],
     },
     {
@@ -36,8 +51,16 @@ LEVEL_DEFINITIONS = [
         "description": "Common nourishment, fruit, meal, and dining vocabulary.",
         "icon": "🍎",
         "words": [
-            "drink", "eat", "apple", "candy", "corn", "fish", "orange",
-            "pizza", "cook", "full"
+            "drink",
+            "eat",
+            "apple",
+            "candy",
+            "corn",
+            "fish",
+            "orange",
+            "pizza",
+            "cook",
+            "full",
         ],
     },
     {
@@ -46,8 +69,21 @@ LEVEL_DEFINITIONS = [
         "description": "Words for relatives, professions, identity, and domestic animals.",
         "icon": "👥",
         "words": [
-            "family", "mother", "man", "woman", "son", "cousin", "doctor",
-            "secretary", "deaf", "hearing", "meet", "kiss", "dog", "cow", "bird"
+            "family",
+            "mother",
+            "man",
+            "woman",
+            "son",
+            "cousin",
+            "doctor",
+            "secretary",
+            "deaf",
+            "hearing",
+            "meet",
+            "kiss",
+            "dog",
+            "cow",
+            "bird",
         ],
     },
     {
@@ -56,9 +92,25 @@ LEVEL_DEFINITIONS = [
         "description": "Household items, attire, learning venues, and calendar occasions.",
         "icon": "🏠",
         "words": [
-            "book", "chair", "table", "bed", "clothes", "shirt", "jacket",
-            "hat", "computer", "letter", "paper", "medicine", "city", "school",
-            "africa", "thursday", "birthday", "thanksgiving", "graduate"
+            "book",
+            "chair",
+            "table",
+            "bed",
+            "clothes",
+            "shirt",
+            "jacket",
+            "hat",
+            "computer",
+            "letter",
+            "paper",
+            "medicine",
+            "city",
+            "school",
+            "africa",
+            "thursday",
+            "birthday",
+            "thanksgiving",
+            "graduate",
         ],
     },
     {
@@ -67,8 +119,21 @@ LEVEL_DEFINITIONS = [
         "description": "Visual hues, physical dimensions, temperature, and quantity descriptors.",
         "icon": "🎨",
         "words": [
-            "black", "blue", "brown", "color", "dark", "pink", "purple",
-            "white", "cool", "hot", "thin", "tall", "short", "many", "all"
+            "black",
+            "blue",
+            "brown",
+            "color",
+            "dark",
+            "pink",
+            "purple",
+            "white",
+            "cool",
+            "hot",
+            "thin",
+            "tall",
+            "short",
+            "many",
+            "all",
         ],
     },
     {
@@ -77,10 +142,30 @@ LEVEL_DEFINITIONS = [
         "description": "Dynamic verbs, movement signs, and complex two-handed gestures.",
         "icon": "⚡",
         "words": [
-            "go", "walk", "dance", "play", "study", "work", "want", "give",
-            "tell", "pull", "change", "finish", "forget", "enjoy", "like",
-            "can", "decide", "need", "paint", "cheat", "basketball", "bowling",
-            "accident", "language"
+            "go",
+            "walk",
+            "dance",
+            "play",
+            "study",
+            "work",
+            "want",
+            "give",
+            "tell",
+            "pull",
+            "change",
+            "finish",
+            "forget",
+            "enjoy",
+            "like",
+            "can",
+            "decide",
+            "need",
+            "paint",
+            "cheat",
+            "basketball",
+            "bowling",
+            "accident",
+            "language",
         ],
     },
 ]
@@ -107,10 +192,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "upward lift",
     },
     "fine": {
-        "tip": "Touch the thumb of your open 5-hand with fingers spread against the center of your chest.",
+        "tip": "For fine meaning okay, touch the thumb of your open, spread hand to the center of your chest.",
         "hand_count": "one",
         "position": "chest",
-        "motion": "thumb tap chest",
+        "motion": "tap thumb against chest",
     },
     "who": {
         "tip": "Place your thumb tip on your chin and wiggle your extended index finger in and out.",
@@ -119,10 +204,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "index wiggle",
     },
     "what": {
-        "tip": "Hold both open flat hands facing upward at chest/waist level and shake them gently side to side.",
+        "tip": "Turn both open palms up and move them slightly from side to side. Furrow your brows when asking the question.",
         "hand_count": "two",
         "position": "waist/chest",
-        "motion": "palms up shake",
+        "motion": "small palms-up movement",
     },
     "how": {
         "tip": "Place backs of both bent hands together with curled fingers, then roll both hands outward so palms face up.",
@@ -131,28 +216,28 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "roll knuckles outward",
     },
     "now": {
-        "tip": "Form 'Y' handshapes with both hands (thumb and pinky extended) at chest level, then drop both hands down sharply.",
+        "tip": "With both palms up, form two Y hands and lower them together once.",
         "hand_count": "two",
         "position": "chest",
-        "motion": "drop downward",
+        "motion": "drop both Y hands once",
     },
     "later": {
-        "tip": "Form an 'L' handshape with your dominant hand, then pivot your index finger downward from the thumb.",
+        "tip": "Hold an L hand beside your face. Move it forward while turning the index finger from pointing up to pointing forward.",
         "hand_count": "one",
-        "position": "chest",
-        "motion": "thumb pivot forward",
+        "position": "side of face to chest",
+        "motion": "sweep the L hand forward",
     },
     "before": {
-        "tip": "Place your flat dominant palm slightly in front of your shoulder and move it backward over your shoulder.",
+        "tip": "To mean previously or before now, move your dominant hand back toward your shoulder.",
         "hand_count": "one",
         "position": "shoulder",
-        "motion": "pull backward",
+        "motion": "move hand backward",
     },
     "last": {
-        "tip": "Hold non-dominant pinky finger out horizontally, then strike it downward with your dominant pinky finger.",
+        "tip": "For last meaning final in a series, bring the dominant pinky down past the outstretched pinky of your other hand.",
         "hand_count": "two",
         "position": "chest",
-        "motion": "strike pinky downward",
+        "motion": "bring pinkies together in a downward motion",
     },
     "year": {
         "tip": "Form both hands into 'S' fists. Orbit your dominant fist in a circle around your non-dominant fist and land on top.",
@@ -167,10 +252,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "tap wrist twice",
     },
     "right": {
-        "tip": "Form index-finger fists on both hands. Bring dominant fist down so pinky edge lands on index finger of base fist.",
+        "tip": "For right meaning correct, point with both index fingers and bring the dominant hand down onto the other hand.",
         "hand_count": "two",
         "position": "chest",
-        "motion": "chop on fist",
+        "motion": "bring one index-finger hand down onto the other",
     },
     "wrong": {
         "tip": "Form a 'Y' handshape (thumb and pinky out) and firmly tap the middle knuckles against the center of your chin.",
@@ -179,10 +264,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "tap middle knuckles on chin",
     },
     "same": {
-        "tip": "Form a 'Y' handshape with palm facing down, and slide it horizontally side to side between the reference points.",
+        "tip": "Form a Y hand with your palm down and move it side to side between the things you are comparing.",
         "hand_count": "one",
         "position": "chest",
-        "motion": "slide side to side",
+        "motion": "slide the Y hand side to side",
     },
     "but": {
         "tip": "Cross your extended index fingers in front of your chest, then pull them apart horizontally to the sides.",
@@ -190,7 +275,6 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "position": "chest",
         "motion": "cross and separate",
     },
-
     # --- Level 2: Food & Drinks ---
     "drink": {
         "tip": "Form a 'C' handshape as if holding a cup, and tilt it upward toward your mouth.",
@@ -211,16 +295,16 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "twist knuckle on cheek",
     },
     "candy": {
-        "tip": "Press the tip of your extended index finger against the corner of your jaw or cheek and twist it back and forth.",
+        "tip": "Place the tip of your dominant index finger against your cheek and twist it back and forth.",
         "hand_count": "one",
-        "position": "cheek/jaw",
-        "motion": "twist index at jaw",
+        "position": "cheek",
+        "motion": "twist index finger against cheek",
     },
     "corn": {
-        "tip": "Hold both hands near your mouth as if grasping an ear of corn, twisting them across your mouth as if biting.",
-        "hand_count": "two",
+        "tip": "Hold your dominant index finger sideways near your mouth. Twist it forward twice as though turning an ear of corn.",
+        "hand_count": "one",
         "position": "mouth",
-        "motion": "rotate like cob across mouth",
+        "motion": "twist index finger twice",
     },
     "fish": {
         "tip": "Extend flat dominant hand forward with thumb up, waving your hand side to side like a swimming fish.",
@@ -235,10 +319,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "squeeze fist under chin",
     },
     "pizza": {
-        "tip": "Form a bent 'V' handshape and trace a double 'Z' pattern in the air in front of your chest or mouth.",
+        "tip": "Bring your open, curved hand toward the side of your mouth twice, as if taking a bite of a slice.",
         "hand_count": "one",
-        "position": "chest/mouth",
-        "motion": "trace Z with double fingers",
+        "position": "side of mouth",
+        "motion": "bring curved hand toward mouth twice",
     },
     "cook": {
         "tip": "Place dominant flat palm on non-dominant flat palm, flip it over to touch back, and flip again like flipping food in a pan.",
@@ -247,12 +331,11 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "flip palm on hand",
     },
     "full": {
-        "tip": "Make a fist with non-dominant hand at chest level; sweep flat dominant palm across the top of it toward your chin.",
-        "hand_count": "two",
-        "position": "chest/chin",
-        "motion": "sweep flat hand over fist",
+        "tip": "To say you are full after eating, bring a flat, palm-down hand up from your chest to just under your chin.",
+        "hand_count": "one",
+        "position": "chest to chin",
+        "motion": "raise flat hand to throat",
     },
-
     # --- Level 3: People, Family & Animals ---
     "family": {
         "tip": "Form 'F' handshapes with both hands touching at thumb and index, circle both outward, and bring pinkies together.",
@@ -285,10 +368,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "salute and cradle arms",
     },
     "cousin": {
-        "tip": "Form a 'C' handshape and shake it gently near your temple (male cousin) or near your jaw (female cousin).",
+        "tip": "Hold a C hand beside your head and twist it twice.",
         "hand_count": "one",
-        "position": "temple/jaw",
-        "motion": "shake C hand",
+        "position": "side of head",
+        "motion": "twist the C hand twice",
     },
     "doctor": {
         "tip": "Form an 'M' or bent-finger handshape and tap fingertips twice on the inside of non-dominant wrist like checking a pulse.",
@@ -309,10 +392,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "touch ear then mouth",
     },
     "hearing": {
-        "tip": "Hold dominant index finger horizontally in front of your mouth and roll it in small forward circles.",
+        "tip": "To refer to a hearing person, hold your index finger sideways in front of your mouth and make small forward circles.",
         "hand_count": "one",
         "position": "mouth",
-        "motion": "small circular roll forward",
+        "motion": "circle index finger forward",
     },
     "meet": {
         "tip": "Hold both index fingers pointing upward with knuckles facing each other; bring both hands together until knuckles meet.",
@@ -321,10 +404,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "bring index fingers together",
     },
     "kiss": {
-        "tip": "Bring pinched fingertips of both hands together to meet at your lips, then pull them slightly apart.",
+        "tip": "Make two flattened O hands and bring their fingertips together in front of you as you pucker your lips.",
         "hand_count": "two",
-        "position": "mouth",
-        "motion": "touch fingertips at lips",
+        "position": "in front of chest/face",
+        "motion": "bring flattened O fingertips together",
     },
     "dog": {
         "tip": "Pat your dominant thigh or snap your middle finger off your thumb twice as if calling a dog.",
@@ -333,10 +416,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "pat thigh or snap fingers",
     },
     "cow": {
-        "tip": "Place the thumb of your 'Y' handshape against your temple and twist it upward twice like a cow's horn.",
-        "hand_count": "one",
-        "position": "temple",
-        "motion": "twist Y hand upward",
+        "tip": "Place a Y hand at each temple, like horns, then pivot your wrists. A one-handed version also exists.",
+        "hand_count": "one_or_two",
+        "position": "temples",
+        "motion": "pivot Y hands like horns",
     },
     "bird": {
         "tip": "Place the back of your index finger and thumb at your mouth and open and close them twice like a bird's beak.",
@@ -344,7 +427,6 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "position": "mouth",
         "motion": "open and close beak",
     },
-
     # --- Level 4: Everyday Objects & Places ---
     "book": {
         "tip": "Put both flat palms together facing inward, then open them like opening a book, keeping pinkies joined.",
@@ -377,22 +459,22 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "downward brush twice",
     },
     "shirt": {
-        "tip": "Use dominant thumb and index finger to gently pinch the fabric of your shirt near your chest/shoulder twice.",
-        "hand_count": "one",
-        "position": "chest/shoulder",
-        "motion": "pinch fabric twice",
+        "tip": "Pinch your shirt near both shoulders with your thumbs and index fingers, then tug the fabric outward.",
+        "hand_count": "two",
+        "position": "upper chest/shoulders",
+        "motion": "pinch and tug shirt fabric",
     },
     "jacket": {
-        "tip": "Form both hands into 'Y' or loose fists near your shoulders and pull them together inward as if pulling on lapels.",
+        "tip": "Hold two loose A hands near your shoulders and draw them down and inward as if putting on a jacket.",
         "hand_count": "two",
         "position": "shoulders to chest",
-        "motion": "pull lapels inward",
+        "motion": "pull hands down and inward",
     },
     "hat": {
-        "tip": "Use dominant open palm or cupped hand to gently tap the crown of your head twice as if touching a hat brim.",
+        "tip": "Pat the top of your head twice with your open dominant hand.",
         "hand_count": "one",
-        "position": "head",
-        "motion": "tap crown of head twice",
+        "position": "top of head",
+        "motion": "pat head twice",
     },
     "computer": {
         "tip": "Form a 'C' handshape with dominant hand and sweep it in small arcs along your non-dominant forearm.",
@@ -401,10 +483,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "circular arc along arm",
     },
     "letter": {
-        "tip": "Touch dominant thumb to your lips, then press the thumb down onto the upright thumb of non-dominant fist.",
+        "tip": "For a letter you mail, bring the thumb of your dominant A hand from your mouth to your other hand as though putting a stamp on an envelope.",
         "hand_count": "two",
-        "position": "mouth to fist",
-        "motion": "lick stamp and press on thumb",
+        "position": "mouth to other hand",
+        "motion": "move thumb to the other hand like placing a stamp",
     },
     "paper": {
         "tip": "Hold non-dominant palm flat facing up; brush heel of dominant flat palm backward across it twice.",
@@ -431,16 +513,16 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "horizontal downward clap",
     },
     "africa": {
-        "tip": "Hold open hand in front of face, moving downward in a curve while closing fingers into an 'O' shape.",
+        "tip": "Start with your hand open near the side of your face. Arc it down and bring your fingertips together as you trace the shape of Africa.",
         "hand_count": "one",
-        "position": "face",
-        "motion": "outline continent downward",
+        "position": "side of face to chest",
+        "motion": "arc down while closing the hand",
     },
     "thursday": {
-        "tip": "Form an 'H' handshape (index and middle fingers extended) and rotate it in a small clockwise circle at chest level.",
+        "tip": "Hold an H hand with the index and middle fingers together, and make a small circular movement in front of you.",
         "hand_count": "one",
         "position": "chest",
-        "motion": "circle H handshape",
+        "motion": "circle the H hand",
     },
     "birthday": {
         "tip": "Touch dominant bent middle finger to your chin, then move down to touch the center of your chest.",
@@ -449,10 +531,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "middle finger tap chin then chest",
     },
     "thanksgiving": {
-        "tip": "Touch fingertips of both open flat hands to your chin, then arc them forward and outward generously toward viewer.",
-        "hand_count": "two",
-        "position": "mouth to chest",
-        "motion": "double hand arc outward",
+        "tip": "Bring your dominant Q hand from your chin down toward your chest.",
+        "hand_count": "one",
+        "position": "chin to chest",
+        "motion": "move the Q hand from chin to chest",
     },
     "graduate": {
         "tip": "Form a 'G' handshape with dominant hand, spin it in an arc above flat non-dominant palm, and firmly land down.",
@@ -460,7 +542,6 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "position": "chest",
         "motion": "roll G onto flat palm",
     },
-
     # --- Level 5: Colors & Descriptions ---
     "black": {
         "tip": "Draw the side of your extended dominant index finger straight across your forehead above your eyebrows from left to right.",
@@ -523,22 +604,22 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "throw claw away from mouth",
     },
     "thin": {
-        "tip": "Touch tips of both extended pinky fingers together at chest level, then pull them vertically apart with pursed lips.",
-        "hand_count": "two",
-        "position": "chest",
-        "motion": "pull pinkies apart vertically",
+        "tip": "For a thin person, hold a G hand in front of your lower face and move it downward while drawing in your cheeks.",
+        "hand_count": "one",
+        "position": "face to chest",
+        "motion": "move the G hand down",
     },
     "tall": {
-        "tip": "Hold flat non-dominant hand vertically; slide dominant index finger straight upward past its fingertips.",
-        "hand_count": "two",
-        "position": "chest to head",
-        "motion": "slide index upward along palm",
+        "tip": "To describe a tall person, hold a slightly bent, palm-down hand beside your head and raise it to show the height.",
+        "hand_count": "one",
+        "position": "beside head",
+        "motion": "raise a palm-down hand",
     },
     "short": {
-        "tip": "Hold dominant flat palm facing down at waist level and gently bounce it downward twice to indicate low height.",
+        "tip": "To describe a short person, lower a slightly bent, palm-down hand to indicate the person's height.",
         "hand_count": "one",
-        "position": "waist",
-        "motion": "press flat palm downward",
+        "position": "chest/waist",
+        "motion": "lower palm to indicate height",
     },
     "many": {
         "tip": "Hold both hands in 'S' fists at chest level with palms up, then flick all fingers open wide into 5-hands while rising.",
@@ -552,7 +633,6 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "position": "chest",
         "motion": "circle dominant hand into base palm",
     },
-
     # --- Level 6: Actions, Verbs & Dynamic Signs ---
     "go": {
         "tip": "Hold both index fingers pointing upward at chest level, then pivot your wrists forward so both point away from you.",
@@ -561,10 +641,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "roll index fingers forward",
     },
     "walk": {
-        "tip": "Hold both flat hands facing down at waist level and alternate tilting them forward and back like walking feet.",
+        "tip": "Move both hands alternately forward and down, like feet taking turns stepping.",
         "hand_count": "two",
-        "position": "waist",
-        "motion": "step flat palms back and forth",
+        "position": "chest/waist",
+        "motion": "alternate the hands like footsteps",
     },
     "dance": {
         "tip": "Hold non-dominant palm flat facing up; swing the inverted 'V' fingers of your dominant hand side to side above it.",
@@ -591,16 +671,16 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "tap dominant fist on base fist",
     },
     "want": {
-        "tip": "Hold both hands forward with palms facing up and fingers curved into claws, pulling them back toward your chest.",
+        "tip": "Start with both palms up and fingers open. Curl them into loose claws as you pull your hands toward your chest.",
         "hand_count": "two",
         "position": "chest",
-        "motion": "pull claw hands toward body",
+        "motion": "pull in and curl fingers",
     },
     "give": {
-        "tip": "Hold both hands with fingers bunched together (flat O-shapes) near chest, pushing them forward while opening slightly.",
-        "hand_count": "two",
+        "tip": "Bring the fingertips of your dominant hand together and move that hand toward the person receiving the item.",
+        "hand_count": "one",
         "position": "chest",
-        "motion": "push flattened O hands forward",
+        "motion": "move flattened O toward the receiver",
     },
     "tell": {
         "tip": "Touch extended dominant index finger to your chin and flick it straight forward toward the listener.",
@@ -621,10 +701,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "cross fists and twist positions",
     },
     "finish": {
-        "tip": "Hold both open 5-hands facing your chest, then snap wrists quickly outward so palms face down and out.",
-        "hand_count": "two",
-        "position": "chest",
-        "motion": "flick open hands outward",
+        "tip": "Hold up an open hand and flick the palm outward to mean done. You may also see this signed with both hands.",
+        "hand_count": "one_or_two",
+        "position": "chest/face",
+        "motion": "flick open palm outward",
     },
     "forget": {
         "tip": "Place fingertips of open flat hand on forehead, then wipe across to the side while closing into an 'A' fist.",
@@ -639,10 +719,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "circle flat hands on chest and belly",
     },
     "like": {
-        "tip": "Place open thumb and middle finger on chest, then pull hand forward while pinching thumb and middle finger together.",
+        "tip": "To say you like something, start with your thumb and middle finger near your chest. Pull your hand forward and bring the two fingertips together.",
         "hand_count": "one",
         "position": "chest",
-        "motion": "pull thumb and middle finger together",
+        "motion": "draw thumb and middle finger together away from chest",
     },
     "can": {
         "tip": "Hold both 'S' fists in front of your chest and drop them downward firmly together with an affirmative nod.",
@@ -663,16 +743,16 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "bend X index downward",
     },
     "paint": {
-        "tip": "Hold non-dominant flat palm as a canvas; brush the fingertips of your flat dominant hand up and down across it.",
+        "tip": "Hold your non-dominant palm upright. Brush against it with the dominant index and middle fingers, as if using a small paintbrush.",
         "hand_count": "two",
         "position": "chest",
-        "motion": "brush dominant fingers up and down",
+        "motion": "brush two fingers against an upright palm",
     },
     "cheat": {
-        "tip": "Hold non-dominant arm across chest; strike the crook of your elbow with your dominant hand or slide along it.",
+        "tip": "Lift your non-dominant forearm across your body. Brush the index-finger side of your dominant hand down near the other elbow with the index finger and pinky extended.",
         "hand_count": "two",
-        "position": "elbow/arm",
-        "motion": "slide dominant hand along arm",
+        "position": "forearm/elbow",
+        "motion": "brush your forearm near the elbow",
     },
     "basketball": {
         "tip": "Hold both hands curved as if holding a basketball and flick your wrists upward twice like taking a shot.",
@@ -687,10 +767,10 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
         "motion": "swing arm forward like rolling ball",
     },
     "accident": {
-        "tip": "Hold both open hands apart at chest level, then bring them quickly together so knuckles clash in the middle.",
+        "tip": "For an accident involving a collision, bring both curved hands together in front of your chest and close them as they meet.",
         "hand_count": "two",
         "position": "chest",
-        "motion": "clash fists together in center",
+        "motion": "close both hands as they collide",
     },
     "language": {
         "tip": "Form 'L' handshapes with both hands touching at thumbs, then twist and wiggle them outward to opposite sides.",
@@ -703,6 +783,7 @@ SIGN_HINTS: Dict[str, Dict[str, str]] = {
 
 def build_curriculum(save: bool = True) -> Dict[str, Any]:
     """Scan archive and metadata to generate comprehensive curriculum JSON."""
+    lesson_video_ids = json.loads(LESSON_VIDEO_IDS_PATH.read_text())
     records_by_gloss: Dict[str, List[Dict[str, Any]]] = {}
     if RECORDS_PATH.exists():
         with open(RECORDS_PATH) as f:
@@ -719,7 +800,9 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
         def _score(item):
             src = str(item.get("source", "")).lower()
             src_score = 10 if "signschool" in src else (8 if "asl" in src else 5)
-            split_score = 3 if item.get("split") == "train" else (2 if item.get("split") == "val" else 1)
+            split_score = (
+                3 if item.get("split") == "train" else (2 if item.get("split") == "val" else 1)
+            )
             return src_score + split_score
 
         best = max(items, key=_score)
@@ -732,31 +815,44 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
         words_data = []
         for word in lvl["words"]:
             vid_id = best_video_by_gloss.get(word, "")
-            hint = SIGN_HINTS.get(word, {
-                "tip": f"Perform the natural sign for '{word}'. Keep hand shapes distinct and within frame.",
-                "hand_count": "one_or_two",
-                "position": "chest/face",
-                "motion": "clear gesture",
-            })
-            words_data.append({
-                "gloss": word,
-                "video_id": vid_id,
-                "video_url": f"/api/v1/learn/reference/{word}",
-                "tip": hint.get("tip"),
-                "hand_count": hint.get("hand_count"),
-                "position": hint.get("position"),
-                "motion": hint.get("motion"),
-                "is_custom": False,
-            })
+            lesson_id = lesson_video_ids.get(word)
+            if lesson_id and (WEB_VIDEOS_DIR / f"{word}.mp4").is_file():
+                vid_id = lesson_id
+            video_url = f"/api/v1/learn/reference/{word}"
+            if lesson_id and vid_id == lesson_id:
+                video_url += f"?clip={lesson_id}"
+            hint = SIGN_HINTS.get(
+                word,
+                {
+                    "tip": f"Perform the natural sign for '{word}'. Keep hand shapes distinct and within frame.",
+                    "hand_count": "one_or_two",
+                    "position": "chest/face",
+                    "motion": "clear gesture",
+                },
+            )
+            words_data.append(
+                {
+                    "gloss": word,
+                    "video_id": vid_id,
+                    "video_url": video_url,
+                    "tip": hint.get("tip"),
+                    "hand_count": hint.get("hand_count"),
+                    "position": hint.get("position"),
+                    "motion": hint.get("motion"),
+                    "is_custom": False,
+                }
+            )
             total_words += 1
 
-        processed_levels.append({
-            "id": lvl["id"],
-            "title": lvl["title"],
-            "description": lvl["description"],
-            "icon": lvl["icon"],
-            "words": words_data,
-        })
+        processed_levels.append(
+            {
+                "id": lvl["id"],
+                "title": lvl["title"],
+                "description": lvl["description"],
+                "icon": lvl["icon"],
+                "words": words_data,
+            }
+        )
 
     curriculum = {
         "total_levels": len(processed_levels),
@@ -772,7 +868,9 @@ def build_curriculum(save: bool = True) -> Dict[str, Any]:
     return curriculum
 
 
-def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
+def get_curriculum(
+    include_custom: bool = True, *, custom_labels=None, custom_data_dir=CUSTOM_SIGNS_DIR
+) -> Dict[str, Any]:
     """Return cached curriculum or build it, appending custom signs as an active level."""
     if not CURRICULUM_PATH.exists():
         data = build_curriculum(save=True)
@@ -780,25 +878,29 @@ def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
         with open(CURRICULUM_PATH) as f:
             data = json.load(f)
 
-    if include_custom and CUSTOM_SIGNS_DIR.exists():
+    if include_custom and custom_data_dir.exists():
         custom_words = []
-        for sign_dir in sorted(CUSTOM_SIGNS_DIR.iterdir()):
+        for sign_dir in sorted(custom_data_dir.iterdir()):
             if not sign_dir.is_dir() or sign_dir.name.startswith("."):
                 continue
             sign_name = sign_dir.name
+            if custom_labels is not None and sign_name not in custom_labels:
+                continue
             # Look for video clips
-            clips = sorted(list(sign_dir.glob("*.webm")) + list(sign_dir.glob("*.mp4")))
+            clips = _custom_videos(sign_dir)
             if clips:
-                custom_words.append({
-                    "gloss": sign_name,
-                    "video_id": clips[0].stem,
-                    "video_url": f"/api/v1/learn/reference/{sign_name}?custom=true",
-                    "tip": f"User-created custom sign '{sign_name}'. Matches your recorded demonstration.",
-                    "hand_count": "dynamic",
-                    "position": "custom",
-                    "motion": "custom motion",
-                    "is_custom": True,
-                })
+                custom_words.append(
+                    {
+                        "gloss": sign_name,
+                        "video_id": clips[0].stem,
+                        "video_url": f"/api/v1/learn/reference/{sign_name}?custom=true",
+                        "tip": f"User-created custom sign '{sign_name}'. Matches your recorded demonstration.",
+                        "hand_count": "dynamic",
+                        "position": "custom",
+                        "motion": "custom motion",
+                        "is_custom": True,
+                    }
+                )
 
         if custom_words:
             custom_level = {
@@ -819,15 +921,26 @@ def get_curriculum(include_custom: bool = True) -> Dict[str, Any]:
     return data
 
 
-def resolve_reference_video(gloss: str, is_custom: bool = False) -> Optional[Path]:
+def _custom_videos(directory):
+    return sorted(
+        path
+        for path in directory.iterdir()
+        if path.is_file() and path.suffix.lower() in {".mp4", ".webm", ".mov", ".avi"}
+    )
+
+
+def resolve_reference_video(
+    gloss: str, is_custom: bool = False, *, custom_data_dir=CUSTOM_SIGNS_DIR
+) -> Optional[Path]:
     """Resolve file path to the reference video for a standard or custom sign."""
     clean_gloss = gloss.lower().strip()
-    if is_custom or (CUSTOM_SIGNS_DIR / clean_gloss).is_dir():
-        custom_dir = CUSTOM_SIGNS_DIR / clean_gloss
+    if is_custom:
+        custom_dir = custom_data_dir / clean_gloss
         if custom_dir.is_dir():
-            clips = sorted(list(custom_dir.glob("*.webm")) + list(custom_dir.glob("*.mp4")))
+            clips = _custom_videos(custom_dir)
             if clips:
                 return clips[0]
+        return None
 
     # 1. Prefer web-compatible H.264 video
     web_clip = WEB_VIDEOS_DIR / f"{clean_gloss}.mp4"
@@ -861,4 +974,6 @@ def resolve_reference_video(gloss: str, is_custom: bool = False) -> Optional[Pat
 
 if __name__ == "__main__":
     curr = build_curriculum(save=True)
-    print(f"Successfully generated curriculum with {curr['total_words']} words across {curr['total_levels']} levels.")
+    print(
+        f"Successfully generated curriculum with {curr['total_words']} words across {curr['total_levels']} levels."
+    )

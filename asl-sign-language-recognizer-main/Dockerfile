@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 
 COPY backend/ ./backend/
 COPY ml/ ./ml/
-COPY artifacts/landmarks/ ./artifacts/landmarks/
+COPY artifacts/landmarks/best_landmark_model.pt artifacts/landmarks/report.json ./artifacts/landmarks/
 COPY data/wlasl100/metadata/ ./data/wlasl100/metadata/
 COPY data/wlasl100/web_reference_videos/ ./data/wlasl100/web_reference_videos/
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist

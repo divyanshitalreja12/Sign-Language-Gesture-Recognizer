@@ -21,6 +21,8 @@ reports/test_results.txt
 # Heavy raw archives and trial experiments
 *.pem
 artifacts/experiments/
+artifacts/landmarks/custom_heads.json
+artifacts/landmarks/asl_negative_embeddings.json
 artifacts/landmarks_trial/
 data/app.db
 data/custom_signs/*

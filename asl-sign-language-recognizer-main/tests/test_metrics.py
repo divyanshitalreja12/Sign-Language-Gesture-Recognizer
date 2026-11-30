@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
-from ml.metrics import classification_metrics, probabilities, choose_threshold, rejection_metrics
+
+from ml.metrics import choose_threshold, classification_metrics, probabilities, rejection_metrics
 
 
 def test_known_confusion_and_missing_class_denominator():

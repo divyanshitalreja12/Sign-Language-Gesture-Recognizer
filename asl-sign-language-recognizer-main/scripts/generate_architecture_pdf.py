@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from reportlab.graphics.shapes import Drawing, Line, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import letter
@@ -17,7 +18,6 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.graphics.shapes import Drawing, Line, Rect, String
 from reportlab.platypus import (
     Flowable,
     ListFlowable,
@@ -207,7 +207,11 @@ def _table(data: list[list], col_widths: list[float], styles: dict) -> Table:
             if isinstance(cell, Paragraph):
                 out_row.append(cell)
             else:
-                style = styles["head_cell"] if r_i == 0 else (styles["cell_b"] if c_i == 0 else styles["cell"])
+                style = (
+                    styles["head_cell"]
+                    if r_i == 0
+                    else (styles["cell_b"] if c_i == 0 else styles["cell"])
+                )
                 out_row.append(Paragraph(str(cell), style))
         wrapped.append(out_row)
     t = Table(wrapped, colWidths=col_widths, hAlign="LEFT", repeatRows=1)
@@ -242,9 +246,15 @@ def _bullets(items: list[str], styles: dict) -> ListFlowable:
     )
 
 
-def _box_label(d: Drawing, x: float, y: float, w: float, h: float, title: str, lines: list[str]) -> None:
+def _box_label(
+    d: Drawing, x: float, y: float, w: float, h: float, title: str, lines: list[str]
+) -> None:
     d.add(Rect(x, y, w, h, rx=3, ry=3, fillColor=colors.white, strokeColor=NAVY, strokeWidth=1))
-    d.add(Rect(x, y + h - 16, w, 16, rx=3, ry=3, fillColor=TABLE_HEAD, strokeColor=NAVY, strokeWidth=1))
+    d.add(
+        Rect(
+            x, y + h - 16, w, 16, rx=3, ry=3, fillColor=TABLE_HEAD, strokeColor=NAVY, strokeWidth=1
+        )
+    )
     d.add(Rect(x, y + h - 16, w, 5, fillColor=TABLE_HEAD, strokeColor=TABLE_HEAD, strokeWidth=0))
     d.add(
         String(
@@ -288,7 +298,9 @@ class _SystemDiagram(Flowable):
             458,
             46,
             "React SPA",
-            ["Register/Login (JWT)  |  Live Demo  |  Custom Signs  |  Dashboard  |  Accuracy / Limits"],
+            [
+                "Register/Login (JWT)  |  Live Demo  |  Custom Signs  |  Dashboard  |  Accuracy / Limits"
+            ],
         )
         d.add(Line(237, 286, 237, 274, strokeColor=ORANGE, strokeWidth=1.3))
         d.add(
@@ -313,8 +325,28 @@ class _SystemDiagram(Flowable):
         )
         d.add(Line(118, 220, 118, 208, strokeColor=ORANGE, strokeWidth=1.3))
         d.add(Line(348, 220, 348, 208, strokeColor=ORANGE, strokeWidth=1.3))
-        d.add(String(76, 210, "Predict path", fontName="PRDBody", fontSize=6, fillColor=MUTED, textAnchor="start"))
-        d.add(String(312, 210, "Custom-sign path", fontName="PRDBody", fontSize=6, fillColor=MUTED, textAnchor="start"))
+        d.add(
+            String(
+                76,
+                210,
+                "Predict path",
+                fontName="PRDBody",
+                fontSize=6,
+                fillColor=MUTED,
+                textAnchor="start",
+            )
+        )
+        d.add(
+            String(
+                312,
+                210,
+                "Custom-sign path",
+                fontName="PRDBody",
+                fontSize=6,
+                fillColor=MUTED,
+                textAnchor="start",
+            )
+        )
         _box_label(
             d,
             8,
@@ -381,10 +413,26 @@ class _ERDiagram(Flowable):
         self.width = width
         self.height = height
 
-    def _box(self, d: Drawing, x: float, y: float, w: float, h: float, title: str, lines: list[str]) -> None:
+    def _box(
+        self, d: Drawing, x: float, y: float, w: float, h: float, title: str, lines: list[str]
+    ) -> None:
         d.add(Rect(x, y, w, h, rx=3, ry=3, fillColor=colors.white, strokeColor=NAVY, strokeWidth=1))
-        d.add(Rect(x, y + h - 18, w, 18, rx=3, ry=3, fillColor=TABLE_HEAD, strokeColor=NAVY, strokeWidth=1))
-        d.add(Rect(x, y + h - 18, w, 6, fillColor=TABLE_HEAD, strokeColor=TABLE_HEAD, strokeWidth=0))
+        d.add(
+            Rect(
+                x,
+                y + h - 18,
+                w,
+                18,
+                rx=3,
+                ry=3,
+                fillColor=TABLE_HEAD,
+                strokeColor=NAVY,
+                strokeWidth=1,
+            )
+        )
+        d.add(
+            Rect(x, y + h - 18, w, 6, fillColor=TABLE_HEAD, strokeColor=TABLE_HEAD, strokeWidth=0)
+        )
         d.add(
             String(
                 x + w / 2,
@@ -750,7 +798,10 @@ def build() -> Path:
 
     story.append(Paragraph("3.1 Persisted (SQLite)", styles["h2"]))
     story.append(
-        Paragraph("<b>User</b> - demo account; owns custom signs and optional prediction logs.", styles["body"])
+        Paragraph(
+            "<b>User</b> - demo account; owns custom signs and optional prediction logs.",
+            styles["body"],
+        )
     )
     story.append(
         _table(
@@ -835,15 +886,31 @@ def build() -> Path:
     story.append(Paragraph("3.2 File / config artifacts (logical, not SQL)", styles["h2"]))
     artifacts = [
         ["Entity", "Storage", "Role"],
-        ["GlossVocabulary", "label_map.json", "Shared WLASL-100 ids only (not other users' custom glosses)"],
-        ["ModelArtifact", "model_v1.pt + checksum", "Shared CNN-LSTM; num_classes=100 (or 200/300 later)"],
+        [
+            "GlossVocabulary",
+            "label_map.json",
+            "Shared WLASL-100 ids only (not other users' custom glosses)",
+        ],
+        [
+            "ModelArtifact",
+            "model_v1.pt + checksum",
+            "Shared CNN-LSTM; num_classes=100 (or 200/300 later)",
+        ],
         [
             "CustomPrototypeStore",
             "Per-user vectors on disk / SQLite BLOB",
             "Mean LSTM embedding per custom gloss; private to User.id",
         ],
-        ["EvalReport", "metrics.json, webcam_probe.json", "Dashboard + Limitations / domain-shift page"],
-        ["CustomClipFile", "local/server disk .webm/.mp4", "Bytes of enrolled clips; SQLite holds path + duration only"],
+        [
+            "EvalReport",
+            "metrics.json, webcam_probe.json",
+            "Dashboard + Limitations / domain-shift page",
+        ],
+        [
+            "CustomClipFile",
+            "local/server disk .webm/.mp4",
+            "Bytes of enrolled clips; SQLite holds path + duration only",
+        ],
     ]
     story.append(_table(artifacts, [1.7 * inch, 2.2 * inch, 2.7 * inch], styles))
 
@@ -882,7 +949,11 @@ def build() -> Path:
     cards = [
         ["Relationship", "Cardinality", "Rule"],
         ["User owns CustomSign", "1 - N", "A user may enroll up to ~10 custom glosses in v1"],
-        ["CustomSign has CustomSignClip", "1 - N", "At least 3 clips before status can become ready"],
+        [
+            "CustomSign has CustomSignClip",
+            "1 - N",
+            "At least 3 clips before status can become ready",
+        ],
         ["User generates PredictionLog", "1 - N", "Optional; no video blob on the row"],
     ]
     story.append(_table(cards, [2.2 * inch, 1.3 * inch, 3.1 * inch], styles))

@@ -3,11 +3,18 @@ import pytest
 import torch
 
 from ml.cache import FeatureCache
-from ml.io import fingerprint, write_json
-from ml.model import CNNLSTM, choose_device
-from ml.train import atomic_checkpoint, prepare_rows, rng_state, restore_rng, seed_everything, state_hash
 from ml.evaluate import fit_temperature, validate_webcam
+from ml.io import fingerprint, write_json
 from ml.metrics import classification_metrics
+from ml.model import CNNLSTM, choose_device
+from ml.train import (
+    atomic_checkpoint,
+    prepare_rows,
+    restore_rng,
+    rng_state,
+    seed_everything,
+    state_hash,
+)
 
 
 def test_frozen_and_finetuned_gradients_and_bn_statistics():
@@ -24,7 +31,9 @@ def test_frozen_and_finetuned_gradients_and_bn_statistics():
         optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=0.001)
         optimizer.step()
         assert state_hash(model.cnn[:6].state_dict()) == before
-        assert all(not m.training for m in model.cnn.modules() if isinstance(m, torch.nn.BatchNorm2d))
+        assert all(
+            not m.training for m in model.cnn.modules() if isinstance(m, torch.nn.BatchNorm2d)
+        )
 
 
 def test_rng_and_checkpoint_resume(tmp_path):
@@ -50,9 +59,13 @@ def test_feature_cache_provenance_and_budget(tmp_path):
 
 
 def test_missing_training_class_blocks_full_run():
-    manifest = {"labels": ["a", "b"], "samples": [
-        {"split": "train", "status": "usable", "label": 0, "sha256": "a"},
-        {"split": "val", "status": "usable", "label": 0, "sha256": "b"}]}
+    manifest = {
+        "labels": ["a", "b"],
+        "samples": [
+            {"split": "train", "status": "usable", "label": 0, "sha256": "a"},
+            {"split": "val", "status": "usable", "label": 0, "sha256": "b"},
+        ],
+    }
     with pytest.raises(ValueError, match="missing training classes"):
         prepare_rows(manifest, "frozen")
 
@@ -61,12 +74,17 @@ def test_temperature_fit_does_not_increase_validation_loss():
     logits = np.array([[9, 0], [9, 0], [0, 9]], dtype=np.float32)
     targets = np.array([0, 1, 1])
     t = fit_temperature(logits, targets)
-    assert classification_metrics(logits / t, targets, ["a", "b"])["loss"] <= classification_metrics(logits, targets, ["a", "b"])["loss"]
+    assert (
+        classification_metrics(logits / t, targets, ["a", "b"])["loss"]
+        <= classification_metrics(logits, targets, ["a", "b"])["loss"]
+    )
 
 
 def test_webcam_signers_cannot_leak_between_roles(tmp_path):
-    rows = [{"video_id": "a", "role": "calibration", "signer_id": "person1", "sha256": "one"},
-            {"video_id": "b", "role": "test", "signer_id": "person1", "sha256": "two"}]
+    rows = [
+        {"video_id": "a", "role": "calibration", "signer_id": "person1", "sha256": "one"},
+        {"video_id": "b", "role": "test", "signer_id": "person1", "sha256": "two"},
+    ]
     path = tmp_path / "webcam.json"
     write_json(path, {"labels": ["book"], "samples": rows, "fingerprint": fingerprint(rows)})
     with pytest.raises(ValueError, match="disjoint"):

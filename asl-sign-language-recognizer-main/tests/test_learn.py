@@ -1,18 +1,21 @@
 """Tests for the interactive learning path, curriculum, and authentication."""
+
+import json
+from dataclasses import replace
 from pathlib import Path
+
 import numpy as np
-import pytest
 from fastapi.testclient import TestClient
 
-from backend.app import app
+from backend.app import create_app
 from backend.auth import create_access_token, decode_access_token, hash_password, verify_password
-from backend.database import get_user_progress, record_sign_progress
-from ml.curriculum import get_curriculum, resolve_reference_video
+from backend.database import record_sign_progress
+from backend.services import default_services
+from ml.curriculum import RECORDS_PATH, build_curriculum, get_curriculum, resolve_reference_video
 from ml.landmark_predict import LandmarkPredictor
 from ml.landmarks import NUM_HAND_LANDMARKS, TOTAL_LANDMARKS
 
-
-client = TestClient(app)
+client = TestClient(create_app())
 
 
 def test_auth_password_hashing():
@@ -56,26 +59,47 @@ def test_reference_video_resolver():
     assert res.headers["content-type"] in ("video/mp4", "video/webm")
 
 
+def test_bundled_lesson_videos_match_curriculum_and_wlasl():
+    cached = get_curriculum(include_custom=False)
+    rebuilt = build_curriculum(save=False)
+    records = {row["video_id"]: row["gloss"] for row in json.loads(RECORDS_PATH.read_text())}
+
+    assert cached == rebuilt
+    for level in cached["levels"]:
+        for lesson in level["words"]:
+            gloss, clip_id = lesson["gloss"], lesson["video_id"]
+            assert records[clip_id] == gloss
+            assert lesson["video_url"] == f"/api/v1/learn/reference/{gloss}?clip={clip_id}"
+            assert resolve_reference_video(gloss).is_file()
+
+
 def test_auth_api_flow():
     import uuid
+
     uname = f"u_{uuid.uuid4().hex[:8]}"
     email = f"{uname}@example.com"
     pwd = "password123"
 
     # Register
-    reg_res = client.post("/api/v1/auth/register", json={
-        "username": uname,
-        "email": email,
-        "password": pwd,
-    })
+    reg_res = client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": uname,
+            "email": email,
+            "password": pwd,
+        },
+    )
     assert reg_res.status_code == 200
     token = reg_res.json()["token"]
 
     # Login
-    log_res = client.post("/api/v1/auth/login", json={
-        "username_or_email": uname,
-        "password": pwd,
-    })
+    log_res = client.post(
+        "/api/v1/auth/login",
+        json={
+            "username_or_email": uname,
+            "password": pwd,
+        },
+    )
     assert log_res.status_code == 200
 
     # Auth Me
@@ -86,9 +110,11 @@ def test_auth_api_flow():
 
 def test_learning_progress_recording():
     import uuid
+
     uname = f"u_{uuid.uuid4().hex[:8]}"
     pwd_h, salt = hash_password("pass123")
     from backend.database import create_user
+
     u = create_user(uname, f"{uname}@example.com", pwd_h, salt)
     uid = u["id"]
 
@@ -99,8 +125,9 @@ def test_learning_progress_recording():
 
 
 def test_evaluate_sign_attempt_feedback():
-    from ml.learn_eval import evaluate_sign_attempt
     import numpy as np
+
+    from ml.learn_eval import evaluate_sign_attempt
 
     dummy_coords = np.zeros((30, 49 * 3), dtype=np.float32)
 
@@ -133,7 +160,7 @@ def test_evaluate_sign_attempt_feedback():
 def test_evaluation_reuses_extraction_and_counts_the_detected_hand(monkeypatch):
     frames = np.zeros((3, TOTAL_LANDMARKS, 3), dtype=np.float32)
     frames[:, :NUM_HAND_LANDMARKS, 1] = -0.2
-    frames[:, 2 * NUM_HAND_LANDMARKS + 1:2 * NUM_HAND_LANDMARKS + 3, 0] = 0.5
+    frames[:, 2 * NUM_HAND_LANDMARKS + 1 : 2 * NUM_HAND_LANDMARKS + 3, 0] = 0.5
     files = []
 
     def extract(video_path):
@@ -146,8 +173,9 @@ def test_evaluation_reuses_extraction_and_counts_the_detected_hand(monkeypatch):
         book = {"gloss": "book", "score": 0.9}
         return {"rejected": False, "top1": book, "top5": [book]}
 
-    monkeypatch.setattr("backend.app.extract_inference_landmarks", extract)
-    monkeypatch.setattr("backend.app.predictor.predict", predict)
+    services = replace(default_services(), extract_landmarks=extract)
+    monkeypatch.setattr(services.predictor, "predict", predict)
+    client = TestClient(create_app(services))
     response = client.post(
         "/api/v1/learn/evaluate",
         data={"target_gloss": "book"},
@@ -164,10 +192,11 @@ def test_evaluation_reuses_extraction_and_counts_the_detected_hand(monkeypatch):
 def test_landmark_prediction_rejects_video_without_hands():
     predictor = LandmarkPredictor(device="cpu")
     frames = np.zeros((3, TOTAL_LANDMARKS, 3), dtype=np.float32)
-    frames[:, 2 * NUM_HAND_LANDMARKS:, 1] = 0.5
+    frames[:, 2 * NUM_HAND_LANDMARKS :, 1] = 0.5
 
     result = predictor.predict_video(
-        Path("no-sign.mp4"), get_landmarks=lambda: frames.reshape(3, -1),
+        Path("no-sign.mp4"),
+        get_landmarks=lambda: frames.reshape(3, -1),
     )
     assert result["rejected"]
     assert result["top1"] is None

@@ -5,20 +5,20 @@ export default defineConfig({
   plugins: [react()],
   build: {
     commonjsOptions: {
-      strictRequires: true
-    }
+      strictRequires: true,
+    },
   },
   server: {
     host: "127.0.0.1",
     port: 5134,
     strictPort: true,
     proxy: {
-      "/api": "http://127.0.0.1:8010"
-    }
+      "/api": "http://127.0.0.1:8010",
+    },
   },
   preview: {
     host: "127.0.0.1",
     port: 5134,
-    strictPort: true
-  }
+    strictPort: true,
+  },
 });

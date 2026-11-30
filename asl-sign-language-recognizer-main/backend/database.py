@@ -3,15 +3,14 @@
 Provides thread-safe connections, migrations, and operations for users,
 mastery progress, and custom signs.
 """
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
-import json
 import os
-from pathlib import Path
 import sqlite3
-from typing import Any, Dict, List, Optional
-
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Optional
 
 DB_PATH = Path(os.getenv("SIGNSCOPE_DATA_DIR", "data")) / "app.db"
 
@@ -146,7 +145,9 @@ def record_sign_progress(
             if existing:
                 new_best = max(existing["best_score"], score)
                 # Once mastered, keep as mastered
-                new_status = "mastered" if (existing["status"] == "mastered" or passed) else "learning"
+                new_status = (
+                    "mastered" if (existing["status"] == "mastered" or passed) else "learning"
+                )
                 conn.execute(
                     """
                     UPDATE user_progress

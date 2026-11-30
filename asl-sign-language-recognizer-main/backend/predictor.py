@@ -1,17 +1,20 @@
 """Lazy, checksum-validated inference service with artifact hot-reload."""
+
+import time
 from pathlib import Path
 from threading import Lock
-import time
 
 import numpy as np
 import torch
 
-from ml.custom_train import BASE_CHECKPOINT, CUSTOM_CHECKPOINT, CUSTOM_MANIFEST, active_custom_model_file
-from ml.evaluate import load_artifact
+from ml.custom_train import CustomSignStore, score_custom_heads
+from ml.inference.artifacts import load_artifact
 from ml.io import read_json
+from ml.landmark_predict import LandmarkPredictor
+from ml.landmarks import extract_inference_landmarks
 from ml.metrics import probabilities
 from ml.video import read_clip
-from ml.landmark_predict import LandmarkPredictor
+
 from .state import LANDMARK_REPORT_PATH, optional_json
 
 
@@ -19,27 +22,23 @@ class ModelArtifactError(RuntimeError):
     """The exported model cannot be loaded safely."""
 
 
+class CustomModelUnavailable(RuntimeError):
+    """The requested custom recognition model is unavailable or stale."""
+
+
 class Predictor:
-    def __init__(self, artifact: Path, fallback_artifact: Path | None = None):
+    def __init__(self, artifact: Path, fallback_artifact: Path | None = None, *, custom_store=None):
         self.artifact = artifact
         self.fallback_artifact = fallback_artifact
-        self.landmark_checkpoint = BASE_CHECKPOINT
-        self.custom_predictor = None
+        self.custom_store = custom_store if custom_store is not None else CustomSignStore()
+        self.landmark_checkpoint = self.custom_store.base_checkpoint
         self.landmark_predictor = None
         self._lock = Lock()
         self._stamp = None
         self._loaded = None
 
-    @property
-    def custom_checkpoint(self):
-        return active_custom_model_file(CUSTOM_CHECKPOINT)
-
     def available(self):
-        return (
-            self.custom_checkpoint.is_file()
-            or self.landmark_checkpoint.is_file()
-            or self._active_artifact() is not None
-        )
+        return self.landmark_checkpoint.is_file() or self._active_artifact() is not None
 
     def _active_artifact(self):
         if (self.artifact / "artifact.json").is_file():
@@ -56,14 +55,6 @@ class Predictor:
                 return read_json(self._active_artifact() / "artifact.json")
             except (OSError, ValueError, KeyError) as exc:
                 raise ModelArtifactError(str(exc)) from exc
-        if self.custom_checkpoint.is_file():
-            manifest = optional_json(active_custom_model_file(CUSTOM_MANIFEST)) or {}
-            return {
-                "model_version": "custom_sign_landmark_v2",
-                "release_status": "custom_accelerated",
-                "evaluation_scope": "Custom Signs + WLASL-100",
-                "validation_metrics": {"top1": manifest.get("best_val_top1")},
-            }
         if self.landmark_checkpoint.is_file():
             report = optional_json(LANDMARK_REPORT_PATH) or {}
             return {
@@ -88,36 +79,55 @@ class Predictor:
             self._stamp = stamp
         return self._loaded
 
+    def _get_landmark_predictor(self):
+        if self.landmark_predictor is None:
+            self.landmark_predictor = LandmarkPredictor(self.landmark_checkpoint)
+        return self.landmark_predictor
+
+    def _custom_artifact(self, target=None):
+        artifact = self.custom_store.active()
+        if artifact is None or (target is not None and target not in artifact["heads"]):
+            raise CustomModelUnavailable(
+                "Train the current custom signs before using custom recognition."
+            )
+        return artifact
+
+    def predict_custom(self, video, *, get_landmarks=None, target=None):
+        started = time.monotonic()
+        self._custom_artifact(target)
+        sequence = extract_inference_landmarks(video) if get_landmarks is None else get_landmarks()
+        result = self.predict_custom_landmarks(sequence, target=target)
+        result["latency_ms"] = (time.monotonic() - started) * 1000
+        return result
+
+    def predict_custom_landmarks(self, sequence, *, target=None):
+        started = time.monotonic()
+        with self._lock:
+            encoder = self._get_landmark_predictor()
+            embedding = encoder.embedding(sequence)
+            with self.custom_store.lock:
+                # Deletion or training may have changed the roster during extraction.
+                artifact = self._custom_artifact(target)
+                candidates = score_custom_heads(artifact, embedding)
+                return {
+                    "rejected": not candidates,
+                    "threshold": None,
+                    "top1": candidates[0] if candidates else None,
+                    "top5": candidates,
+                    "latency_ms": (time.monotonic() - started) * 1000,
+                    "model_version": "custom_heads_v1",
+                    "model_revision": artifact["revision"],
+                    "recognition_mode": "custom",
+                    "device": str(encoder.device),
+                    "threshold_status": "per_sign_validation",
+                    "evaluation_scope": "Custom signs",
+                }
+
     def predict_landmarks(self, landmarks):
         with self._lock:
-            # 1. Custom Sign Model
-            if self.custom_checkpoint.is_file():
-                try:
-                    if self.custom_predictor is None or self.custom_predictor.checkpoint_path != self.custom_checkpoint:
-                        self.custom_predictor = LandmarkPredictor(self.custom_checkpoint)
-                    res = self.custom_predictor.predict_landmarks(landmarks)
-                    return {
-                        "rejected": res["rejected"],
-                        "threshold": res["threshold"],
-                        "top1": res["top1"],
-                        "top5": res["top5"],
-                        "latency_ms": res["latency_ms"],
-                        "model_version": "custom_landmark_v2",
-                        "device": res["device"],
-                        "device_note": "MediaPipe Holistic Keypoints + Custom Signs",
-                        "threshold_status": "calibrated",
-                        "model_status": "custom_accelerated",
-                        "evaluation_scope": "Custom Signs + WLASL-100",
-                    }
-                except Exception:
-                    pass
-
-            # 2. Base Landmark Model
             if self.landmark_checkpoint.is_file():
                 try:
-                    if self.landmark_predictor is None:
-                        self.landmark_predictor = LandmarkPredictor(self.landmark_checkpoint)
-                    res = self.landmark_predictor.predict_landmarks(landmarks)
+                    res = self._get_landmark_predictor().predict_landmarks(landmarks)
                     return {
                         "rejected": res["rejected"],
                         "threshold": res["threshold"],
@@ -138,35 +148,12 @@ class Predictor:
 
     def predict(self, video, *, get_landmarks=None):
         with self._lock:
-            # 1. Try Custom Sign Model first if trained
-            if self.custom_checkpoint.is_file():
-                try:
-                    if self.custom_predictor is None or self.custom_predictor.checkpoint_path != self.custom_checkpoint:
-                        self.custom_predictor = LandmarkPredictor(self.custom_checkpoint)
-                    res = self.custom_predictor.predict_video(video, get_landmarks=get_landmarks)
-                    return {
-                        "rejected": res["rejected"],
-                        "threshold": res["threshold"],
-                        "top1": res["top1"],
-                        "top5": res["top5"],
-                        "latency_ms": res["latency_ms"],
-                        "model_version": "custom_landmark_v2",
-                        "device": res["device"],
-                        "device_note": "MediaPipe Holistic Keypoints + Custom Signs",
-                        "threshold_status": "calibrated",
-                        "model_status": "custom_accelerated",
-                        "evaluation_scope": "Custom Signs + WLASL-100",
-                    }
-                except Exception as exc:
-                    pass
-
-            # 2. Try Base Landmark Model
             landmark_res = None
             if self.landmark_checkpoint.is_file():
                 try:
-                    if self.landmark_predictor is None:
-                        self.landmark_predictor = LandmarkPredictor(self.landmark_checkpoint)
-                    landmark_res = self.landmark_predictor.predict_video(video, get_landmarks=get_landmarks)
+                    landmark_res = self._get_landmark_predictor().predict_video(
+                        video, get_landmarks=get_landmarks
+                    )
                 except Exception:
                     landmark_res = None
 
@@ -179,17 +166,28 @@ class Predictor:
                     loaded = self._load()
                     model, saved, device, device_note, meta, calibration = loaded
                     started = time.monotonic()
-                    clip = torch.from_numpy(read_clip(video, saved["config"]["frames"])).unsqueeze(0).to(device)
+                    clip = (
+                        torch.from_numpy(read_clip(video, saved["config"]["frames"]))
+                        .unsqueeze(0)
+                        .to(device)
+                    )
                     with torch.no_grad():
-                        cnn_scores = probabilities(model(clip).cpu().numpy(), calibration["temperature"])[0]
+                        cnn_scores = probabilities(
+                            model(clip).cpu().numpy(), calibration["temperature"]
+                        )[0]
                     cnn_labels = saved["labels"]
                     cnn_elapsed = (time.monotonic() - started) * 1000
                     ranking = np.argsort(-cnn_scores, kind="stable")[:5]
-                    cnn_top5 = [{"gloss": cnn_labels[int(idx)], "score": float(cnn_scores[idx])} for idx in ranking]
+                    cnn_top5 = [
+                        {"gloss": cnn_labels[int(idx)], "score": float(cnn_scores[idx])}
+                        for idx in ranking
+                    ]
                     cnn_res = {
                         "rejected": cnn_top5[0]["score"] < calibration["threshold"],
                         "threshold": calibration["threshold"],
-                        "top1": None if cnn_top5[0]["score"] < calibration["threshold"] else cnn_top5[0],
+                        "top1": None
+                        if cnn_top5[0]["score"] < calibration["threshold"]
+                        else cnn_top5[0],
                         "top5": cnn_top5,
                         "latency_ms": cnn_elapsed,
                         "model_version": meta["model_version"],
@@ -215,7 +213,9 @@ class Predictor:
                 combined_scores = {}
                 # Weight landmark 65%, CNN 35% (landmarks are camera/lighting invariant)
                 for entry in landmark_res["top5"]:
-                    combined_scores[entry["gloss"]] = combined_scores.get(entry["gloss"], 0.0) + 0.65 * entry["score"]
+                    combined_scores[entry["gloss"]] = (
+                        combined_scores.get(entry["gloss"], 0.0) + 0.65 * entry["score"]
+                    )
                 for idx, score in enumerate(cnn_scores):
                     gloss = cnn_labels[idx]
                     combined_scores[gloss] = combined_scores.get(gloss, 0.0) + 0.35 * float(score)

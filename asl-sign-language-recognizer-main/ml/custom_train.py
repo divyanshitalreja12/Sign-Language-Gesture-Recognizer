@@ -1,389 +1,336 @@
-"""Custom Sign few-shot fine-tuning pipeline.
+"""Fit and publish custom-sign heads using a frozen ASL landmark encoder."""
 
-Adapts the MediaPipe Spatial-Temporal Landmark model to recognize user-defined custom signs
-alongside the official WLASL-100 vocabulary.
-"""
-from collections import Counter
-import json
 import os
-from pathlib import Path
-import random
 import time
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from threading import RLock
 
 import numpy as np
-import torch
-from torch import nn
-from torch.utils.data import DataLoader, Dataset
 
-from ml.curriculum import CUSTOM_SIGNS_DIR
-from ml.landmark_model import LandmarkClassifier
-from ml.landmarks import (
-    ENHANCED_FEATURE_DIM,
-    FEATURE_DIM,
-    compute_enhanced_features,
-    extract_video_landmarks,
-    temporal_resample,
-)
-from ml.landmark_train import FocalLoss, LandmarkDataset, seed_everything, train_epoch, evaluate
+from ml.curriculum import CUSTOM_SIGNS_DIR, WEB_VIDEOS_DIR
+from ml.io import fingerprint, read_json, sha256, write_json
+from ml.landmark_predict import LandmarkPredictor
+from ml.landmarks import FEATURE_DIM, extract_inference_landmarks
 
-
-BUNDLED_MODELS = Path("artifacts/landmarks")
 CUSTOM_DATA_DIR = CUSTOM_SIGNS_DIR
-CUSTOM_MODEL_DIR = CUSTOM_DATA_DIR.parent / "models" if os.getenv("SIGNSCOPE_DATA_DIR") else BUNDLED_MODELS
-CUSTOM_CHECKPOINT = CUSTOM_MODEL_DIR / "custom_model.pt"
-CUSTOM_MANIFEST = CUSTOM_MODEL_DIR / "custom_manifest.json"
-BASE_CHECKPOINT = BUNDLED_MODELS / "best_landmark_model.pt"
-LABELS_PATH = Path("data/wlasl100/metadata/label_map.json")
+BASE_CHECKPOINT = Path("artifacts/landmarks/best_landmark_model.pt")
+CUSTOM_MODEL_DIR = (
+    CUSTOM_DATA_DIR.parent / "models"
+    if os.getenv("SIGNSCOPE_DATA_DIR")
+    else Path("artifacts/landmarks")
+)
+CUSTOM_HEADS = CUSTOM_MODEL_DIR / "custom_heads.json"
+VIDEO_SUFFIXES = {".mp4", ".webm", ".mov", ".avi"}
+SCHEMA_VERSION = 1
+SAMPLES_PER_SESSION = 2
 
 
-def active_custom_model_file(path: Path) -> Path:
-    return path if path.is_file() else BUNDLED_MODELS / path.name
-
-
-def scan_custom_dataset(data_dir=CUSTOM_DATA_DIR, extract_missing=False):
-    """Scan custom sign directory structure: data/custom_signs/<sign_name>/<clip_id>.mp4/.npy."""
-    data_dir = Path(data_dir)
+def scan_custom_dataset(data_dir=CUSTOM_DATA_DIR):
+    """List published recordings, preferring the landmarks for each clip."""
     signs = {}
     if not data_dir.exists():
         return signs
-
-    for sign_dir in sorted(data_dir.iterdir()):
-        if not sign_dir.is_dir() or sign_dir.name.startswith("."):
+    for directory in sorted(data_dir.iterdir()):
+        if not directory.is_dir() or directory.name.startswith("."):
             continue
-        sign_name = sign_dir.name
-        clips = list(sign_dir.glob("*.npy"))
-
-        # Look for video files
-        video_files = list(sign_dir.glob("*.webm")) + list(sign_dir.glob("*.mp4"))
-        for vid_file in video_files:
-            npy_file = vid_file.with_suffix(".npy")
-            if npy_file.exists():
-                if npy_file not in clips:
-                    clips.append(npy_file)
-            elif extract_missing:
-                try:
-                    coords = extract_video_landmarks(vid_file, target_frames=45)
-                    np.save(npy_file, coords)
-                    clips.append(npy_file)
-                except Exception as exc:
-                    print(f"Warning: could not extract landmarks for {vid_file}: {exc}")
-            else:
-                # Count the video even if npy extraction is deferred to training
-                clips.append(vid_file)
-
+        clips = {}
+        for path in sorted(directory.iterdir()):
+            if path.is_file() and path.suffix.lower() in VIDEO_SUFFIXES:
+                clips.setdefault(path.stem, path)
+        for path in sorted(directory.glob("*.npy")):
+            clips[path.stem] = path
         if clips:
-            signs[sign_name] = sorted(list(set(clips)))
+            signs[directory.name] = sorted(clips.values())
     return signs
 
 
-class CustomLandmarkDataset(Dataset):
-    """Dataset yielding (enhanced_features, label_idx) for custom + base samples."""
-
-    def __init__(self, samples, augment=True, target_frames=45):
-        self.samples = samples
-        self.augment = augment
-        self.target_frames = target_frames
-
-    def __len__(self):
-        return len(self.samples)
-
-    def _augment(self, coords):
-        T = coords.shape[0]
-        pts = coords.reshape(T, -1, 3).copy()
-        mask = np.any(pts != 0, axis=-1, keepdims=True)
-
-        scale = np.random.uniform(0.90, 1.10)
-        pts = np.where(mask, pts * scale, 0.0)
-
-        theta = np.radians(np.random.uniform(-10.0, 10.0))
-        cos_t, sin_t = np.cos(theta), np.sin(theta)
-        rot_mat = np.array([[cos_t, -sin_t], [sin_t, cos_t]], dtype=np.float32)
-
-        for t in range(T):
-            xy = pts[t, :, :2]
-            valid = np.any(xy != 0, axis=-1)
-            pts[t, valid, :2] = np.dot(xy[valid], rot_mat)
-
-        shift_xy = np.random.uniform(-0.025, 0.025, size=(1, 1, 2)).astype(np.float32)
-        pts[:, :, :2] = np.where(mask[:, :, :2], pts[:, :, :2] + shift_xy, 0.0)
-
-        noise = np.random.normal(0, 0.006, pts.shape).astype(np.float32)
-        pts = np.where(mask, pts + noise, 0.0)
-
-        # Mirror/handedness flip with 40% probability
-        if np.random.random() < 0.4:
-            pts[:, :, 0] = -pts[:, :, 0]
-            left_hand = pts[:, 0:21, :].copy()
-            right_hand = pts[:, 21:42, :].copy()
-            pts[:, 0:21, :] = right_hand
-            pts[:, 21:42, :] = left_hand
-
-        return pts.reshape(T, -1).astype(np.float32)
-
-    def __getitem__(self, idx):
-        sample = self.samples[idx]
-        npy_path = Path(sample["path"])
-        if npy_path.exists():
-            coords = np.load(npy_path, allow_pickle=False)
-        else:
-            coords = np.zeros((self.target_frames, FEATURE_DIM), dtype=np.float32)
-
-        # Ensure consistent temporal length across clips
-        if coords.shape[0] != self.target_frames:
-            coords = temporal_resample(coords, target_len=self.target_frames)
-
-        if self.augment:
-            coords = self._augment(coords)
-
-        features = compute_enhanced_features(coords)
-        return torch.from_numpy(features), sample["label"]
+@dataclass(frozen=True)
+class Recording:
+    path: Path
+    session: str
 
 
-def train_custom_model(
-    base_checkpoint_path=BASE_CHECKPOINT,
-    custom_data_dir=CUSTOM_DATA_DIR,
-    output_checkpoint=CUSTOM_CHECKPOINT,
-    epochs=35,
-    batch_size=16,
-    lr=1e-3,
-    device="auto",
-    seed=42,
-    progress_callback=None,
-):
-    """Fine-tune or train custom signs on top of the landmark model."""
-    seed_everything(seed)
-    out_dir = Path(output_checkpoint).parent
-    out_dir.mkdir(parents=True, exist_ok=True)
+@dataclass(frozen=True)
+class CustomSnapshot:
+    recordings: dict[str, tuple[Recording, ...]]
+    revision: str
 
-    if progress_callback:
-        progress_callback("extracting", {"message": "Validating and extracting MediaPipe landmarks..."})
 
-    # 1. Discover custom signs
-    custom_signs = scan_custom_dataset(custom_data_dir, extract_missing=True)
-    if not custom_signs:
-        raise ValueError("No custom sign recordings found in " + str(custom_data_dir))
+@lru_cache(maxsize=4)
+def _checkpoint_hash(path: Path, mtime_ns: int, size: int):
+    return sha256(path)
 
-    # 2. Load base labels
-    base_labels = []
-    if LABELS_PATH.exists():
-        with open(LABELS_PATH) as f:
-            base_labels = json.load(f)
-    elif Path(base_checkpoint_path).exists():
-        chk = torch.load(base_checkpoint_path, map_location="cpu")
-        base_labels = chk.get("labels", [])
 
-    # Merged labels: base classes + custom classes
-    custom_class_names = sorted(list(custom_signs.keys()))
-    merged_labels = list(base_labels)
-    for c_name in custom_class_names:
-        if c_name not in merged_labels:
-            merged_labels.append(c_name)
+class CustomSignStore:
+    def __init__(
+        self, data_dir=CUSTOM_DATA_DIR, artifact=CUSTOM_HEADS, base_checkpoint=BASE_CHECKPOINT
+    ):
+        self.data_dir = Path(data_dir)
+        self.artifact = Path(artifact)
+        self.base_checkpoint = Path(base_checkpoint)
+        self.lock = RLock()
 
-    total_classes = len(merged_labels)
-    label_to_id = {name: idx for idx, name in enumerate(merged_labels)}
+    def base_identity(self):
+        stat = self.base_checkpoint.stat()
+        return _checkpoint_hash(self.base_checkpoint, stat.st_mtime_ns, stat.st_size)
 
-    if progress_callback:
-        progress_callback("preparing", {
-            "message": f"Organizing {len(custom_class_names)} custom sign(s) into vocabulary of {total_classes} classes...",
-            "custom_classes": custom_class_names,
-        })
+    def snapshot(self):
+        recordings = {}
+        identity = {}
+        for label, paths in scan_custom_dataset(self.data_dir).items():
+            sign_recordings = []
+            sign_identity = []
+            for path in paths:
+                try:
+                    metadata = read_json(path.with_suffix(".json"))
+                except (OSError, ValueError):
+                    metadata = {}
+                session = metadata.get("session") if isinstance(metadata, dict) else None
+                if not isinstance(session, str) or not session:
+                    session = "legacy"
+                stat = path.stat()
+                sign_recordings.append(Recording(path, session))
+                sign_identity.append((path.name, session, stat.st_size, stat.st_mtime_ns))
+            recordings[label] = tuple(sign_recordings)
+            identity[label] = sign_identity
+        return CustomSnapshot(recordings, fingerprint(identity))
 
-    # 3. Build training dataset
-    train_samples = []
-    val_samples = []
+    def active(self, snapshot=None):
+        with self.lock:
+            snapshot = snapshot if snapshot is not None else self.snapshot()
+            if not snapshot.recordings:
+                return None
+            try:
+                artifact = read_json(self.artifact)
+                if (
+                    artifact["schema"] != SCHEMA_VERSION
+                    or artifact["revision"] != snapshot.revision
+                    or artifact["base"] != self.base_identity()
+                    or not artifact["heads"]
+                    or not set(artifact["heads"]).issubset(snapshot.recordings)
+                ):
+                    return None
+            except (OSError, ValueError, TypeError, KeyError):
+                return None
+            return artifact
 
-    # Add custom samples
-    for sign_name, clip_paths in custom_signs.items():
-        sign_id = label_to_id[sign_name]
-        paths = list(clip_paths)
-        random.shuffle(paths)
-        if len(paths) >= 4:
-            split_idx = max(1, int(len(paths) * 0.25))
-            val_paths = paths[:split_idx]
-            tr_paths = paths[split_idx:]
-        else:
-            val_paths = paths
-            tr_paths = paths
+    def publish(self, artifact):
+        with self.lock:
+            if (
+                self.snapshot().revision != artifact["revision"]
+                or self.base_identity() != artifact["base"]
+            ):
+                return False
+            write_json(self.artifact, artifact)
+            return True
 
-        for p in tr_paths:
-            # Oversample custom signs so they get sufficient gradient representation
-            repeat = max(2, 24 // len(tr_paths))
-            for _ in range(repeat):
-                train_samples.append({"path": str(p), "label": sign_id, "gloss": sign_name})
-        for p in val_paths:
-            val_samples.append({"path": str(p), "label": sign_id, "gloss": sign_name})
 
-    # Add a representative subset of base classes from data/landmarks if available
-    base_landmark_dir = Path("data/landmarks")
-    if base_landmark_dir.exists():
-        manifest_path = Path("reports/dataset/manifest.json")
-        if manifest_path.exists():
-            with open(manifest_path) as f:
-                manifest = json.load(f)
-            base_train = [s for s in manifest["samples"] if s["split"] == "train"]
-            base_by_class = Counter()
-            for s in base_train:
-                if base_by_class[s["label"]] < 3:
-                    npy = base_landmark_dir / f"{s['video_id']}.npy"
-                    if npy.exists():
-                        train_samples.append({"path": str(npy), "label": s["label"], "gloss": s["gloss"]})
-                        base_by_class[s["label"]] += 1
+def group_sessions(recordings):
+    sessions = {}
+    for recording in recordings:
+        sessions.setdefault(recording.session, []).append(recording)
+    return sessions
 
-    print(f"Custom training samples: {len(train_samples)}, validation samples: {len(val_samples)}")
-    print(f"Total vocabulary: {total_classes} classes ({len(custom_class_names)} custom)")
 
-    # 4. Device selection
-    if device == "auto":
-        dev = torch.device(
-            "mps" if torch.backends.mps.is_available()
-            else ("cuda" if torch.cuda.is_available() else "cpu")
+def split_sessions(recordings):
+    sessions = group_sessions(recordings)
+    for validation in reversed(list(sessions)):
+        held_out = sessions[validation]
+        training = [
+            clip for name, clips in sessions.items() if name != validation for clip in clips
+        ]
+        has_training_session = any(
+            len(clips) >= SAMPLES_PER_SESSION
+            for name, clips in sessions.items()
+            if name != validation
         )
-    else:
-        dev = torch.device(device)
+        if len(held_out) >= SAMPLES_PER_SESSION and has_training_session:
+            return training, held_out
+    return None
 
-    # 5. Model instantiation & weight transfer
-    hidden_dim = 256
-    lstm_layers = 2
-    base_checkpoint_loaded = False
 
-    if Path(base_checkpoint_path).is_file():
+def _sequence(path):
+    if path.suffix == ".npy":
+        sequence = np.load(path, allow_pickle=False)
+        if (
+            sequence.ndim != 2
+            or sequence.shape[1] != FEATURE_DIM
+            or not np.isfinite(sequence).all()
+        ):
+            raise ValueError(f"Invalid landmarks for {path.name}")
+        return sequence.astype(np.float32, copy=False)
+    return extract_inference_landmarks(path)
+
+
+def _fit_head(positives, held_out, negatives, validation_negatives):
+    """Distinguish a custom sign from its closest negative examples."""
+    center = np.mean(positives, axis=0)
+    hardest = negatives[np.argsort(negatives @ center)[-min(8, len(negatives)) :]]
+    weights = center - np.mean(hardest, axis=0)
+    norm = np.linalg.norm(weights)
+    if norm < 1e-6:
+        return None
+    weights = weights / norm
+    threshold = float(np.max(validation_negatives @ weights)) + 0.02
+    weakest_positive = float(np.min(np.asarray(held_out) @ weights))
+    if weakest_positive <= threshold:
+        return None
+    return {
+        "weights": weights.tolist(),
+        "threshold": (max(-1.0, threshold) + 1.0) / 2.0,
+        "validation_clips": len(held_out),
+    }
+
+
+def _background_embeddings(store, encoder, base_identity, progress_callback):
+    labels = set(encoder.labels)
+    references = sorted(path for path in WEB_VIDEOS_DIR.glob("*.mp4") if path.stem in labels)
+    identity = fingerprint(
+        {
+            "schema": SCHEMA_VERSION,
+            "base": base_identity,
+            "references": [(path.name, sha256(path)) for path in references],
+        }
+    )
+    cache_path = store.artifact.with_name("asl_negative_embeddings.json")
+    try:
+        cached = read_json(cache_path)
+        if cached["identity"] == identity:
+            training = np.asarray(cached["training"], dtype=np.float32)
+            validation = np.asarray(cached["validation"], dtype=np.float32)
+            dimensions = encoder.model.hidden_dim * 2
+            if all(
+                group.ndim == 2
+                and group.shape[1] == dimensions
+                and len(group) >= 2
+                and np.isfinite(group).all()
+                for group in (training, validation)
+            ):
+                progress_callback(
+                    "preparing", {"message": "Checking against saved ASL reference embeddings."}
+                )
+                return list(training), list(validation)
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+
+    training = []
+    validation = []
+    for index, path in enumerate(references):
+        progress_callback(
+            "preparing",
+            {
+                "epoch": index + 1,
+                "max_epochs": len(references),
+                "message": f"Checking custom signs against ASL reference clips ({index + 1}/{len(references)}).",
+            },
+        )
         try:
-            chk = torch.load(base_checkpoint_path, map_location="cpu")
-            st = chk["model_state"]
-            if "input_proj.0.weight" in st:
-                hidden_dim = st["input_proj.0.weight"].shape[0]
-            lstm_layers = 3 if "lstm.weight_ih_l2" in st else 2
-        except Exception as exc:
-            print(f"Notice: could not inspect base checkpoint ({exc})")
+            embedding = encoder.embedding(_sequence(path))
+        except (ValueError, RuntimeError):
+            continue
+        if embedding is not None:
+            (validation if index % 4 == 0 else training).append(embedding)
+    if len(training) < 2 or len(validation) < 2:
+        raise ValueError(
+            "Custom training requires usable ASL reference clips for training and validation."
+        )
 
-    model = LandmarkClassifier(
-        in_features=ENHANCED_FEATURE_DIM,
-        num_classes=total_classes,
-        hidden_dim=hidden_dim,
-        lstm_layers=lstm_layers,
+    write_json(
+        cache_path,
+        {
+            "identity": identity,
+            "training": np.asarray(training).tolist(),
+            "validation": np.asarray(validation).tolist(),
+        },
+    )
+    return training, validation
+
+
+def train_custom_model(store, snapshot, progress_callback):
+    """Fit a separate layer and return its artifact without publishing it."""
+    base_identity = store.base_identity()
+    encoder = LandmarkPredictor(store.base_checkpoint, device="cpu")
+    base_labels = set(encoder.labels)
+    pairs = {}
+    for label, recordings in snapshot.recordings.items():
+        split = split_sessions(recordings)
+        if split is None or label in base_labels:
+            continue
+        positive_sets = []
+        for group in split:
+            embeddings = []
+            for recording in group:
+                try:
+                    embedding = encoder.embedding(_sequence(recording.path))
+                except (OSError, ValueError, RuntimeError):
+                    continue
+                if embedding is not None:
+                    embeddings.append(embedding)
+            positive_sets.append(embeddings)
+        if all(len(group) >= SAMPLES_PER_SESSION for group in positive_sets):
+            pairs[label] = positive_sets
+
+    if not pairs:
+        raise ValueError(
+            "Record at least two clips with visible hands in each of two sessions for a custom sign."
+        )
+
+    background_train, background_validation = _background_embeddings(
+        store, encoder, base_identity, progress_callback
     )
 
-    if Path(base_checkpoint_path).is_file():
-        try:
-            chk = torch.load(base_checkpoint_path, map_location="cpu")
-            st = chk["model_state"]
-            model_dict = model.state_dict()
-            matched_count = 0
-            for k, v in st.items():
-                if k in model_dict and model_dict[k].shape == v.shape:
-                    model_dict[k] = v.clone()
-                    matched_count += 1
-                elif k == "classifier.4.weight" and v.shape[1] == model_dict[k].shape[1]:
-                    old_classes = v.shape[0]
-                    model_dict[k][:old_classes] = v.clone()
-                    matched_count += 1
-                elif k == "classifier.4.bias" and len(v.shape) == 1:
-                    old_classes = v.shape[0]
-                    model_dict[k][:old_classes] = v.clone()
-                    matched_count += 1
-            model.load_state_dict(model_dict)
-            base_checkpoint_loaded = True
-            print(f"Successfully transferred {matched_count} layers from base model to custom model.")
-        except Exception as exc:
-            print(f"Notice: initialized fresh custom model ({exc})")
+    heads = {}
+    for label, (positives, held_out) in pairs.items():
+        negatives = background_train + [
+            embedding
+            for other, (train, _) in pairs.items()
+            if other != label
+            for embedding in train
+        ]
+        validation_negatives = background_validation + [
+            embedding
+            for other, (_, validation) in pairs.items()
+            if other != label
+            for embedding in validation
+        ]
+        head = _fit_head(
+            positives, held_out, np.asarray(negatives), np.asarray(validation_negatives)
+        )
+        if head is not None:
+            heads[label] = head
 
-    model.to(dev)
+    if not heads:
+        raise ValueError(
+            "Custom signs were too close to other signs in validation. Record another session with clearer examples."
+        )
 
-    # 6. Dataloaders
-    target_frames = 30
-    train_ds = CustomLandmarkDataset(train_samples, augment=True, target_frames=target_frames)
-    val_ds = CustomLandmarkDataset(val_samples, augment=False, target_frames=target_frames)
-    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, drop_last=False)
-    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
-
-    criterion = FocalLoss(gamma=2.0, label_smoothing=0.08)
-
-    # Differential learning rate: preserve backbone features, adapt classification head
-    backbone_params = [p for n, p in model.named_parameters() if not n.startswith("classifier.4")]
-    head_params = list(model.classifier[4].parameters())
-    optimizer = torch.optim.AdamW([
-        {"params": backbone_params, "lr": lr * 0.15},
-        {"params": head_params, "lr": lr * 1.5},
-    ], weight_decay=1e-3)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)
-
-    best_val_top1 = 0.0
-    history = []
-
-    print(f"\nStarting Custom Sign Training ({epochs} epochs)...")
-    for epoch in range(1, epochs + 1):
-        tr_loss, tr_acc = train_epoch(model, train_loader, criterion, optimizer, scheduler, dev, mixup_prob=0.15)
-        val_loss, val_top1, val_top5, _, _ = evaluate(model, val_loader, criterion, dev)
-
-        is_best = val_top1 >= best_val_top1 or epoch == 1
-        if is_best:
-            best_val_top1 = val_top1
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state": model.state_dict(),
-                    "in_features": ENHANCED_FEATURE_DIM,
-                    "hidden_dim": hidden_dim,
-                    "lstm_layers": lstm_layers,
-                    "num_classes": total_classes,
-                    "labels": merged_labels,
-                    "custom_classes": custom_class_names,
-                    "best_val_top1": best_val_top1,
-                    "target_frames": 45,
-                },
-                output_checkpoint,
-            )
-
-        history.append({
-            "epoch": epoch,
-            "train_loss": tr_loss,
-            "train_acc": tr_acc,
-            "val_loss": val_loss,
-            "val_top1": val_top1,
-        })
-
-        if progress_callback:
-            progress_callback("training", {
-                "epoch": epoch,
-                "max_epochs": epochs,
-                "train_loss": tr_loss,
-                "train_acc": tr_acc,
-                "val_top1": val_top1,
-                "message": f"Training Epoch {epoch}/{epochs} (Loss: {tr_loss:.4f}, Accuracy: {tr_acc*100:.1f}%)",
-            })
-
-        if epoch % 5 == 0 or epoch == epochs:
-            print(f"Epoch {epoch:2d}/{epochs:2d} | Train Loss: {tr_loss:.4f} Acc: {tr_acc*100:5.1f}% | Val Top-1: {val_top1*100:5.1f}%")
-
-    if progress_callback:
-        progress_callback("finalizing", {"message": "Finalizing custom model artifact..."})
-
-    # Save manifest
-    manifest_info = {
+    return {
+        "schema": SCHEMA_VERSION,
+        "revision": snapshot.revision,
+        "base": base_identity,
+        "heads": heads,
         "updated_at": time.time(),
-        "custom_signs": {
-            k: len(v) for k, v in custom_signs.items()
-        },
-        "total_classes": total_classes,
-        "custom_classes": custom_class_names,
-        "labels": merged_labels,
-        "best_val_top1": best_val_top1,
-        "checkpoint": str(output_checkpoint),
+        "unvalidated_classes": sorted(set(snapshot.recordings) - set(heads)),
     }
-    with open(CUSTOM_MANIFEST, "w") as f:
-        json.dump(manifest_info, f, indent=2)
 
-    if progress_callback:
-        progress_callback("complete", {
-            "message": f"Model successfully trained with {len(custom_class_names)} custom sign(s)!",
-            "custom_classes": custom_class_names,
-            "val_top1": best_val_top1,
-        })
 
-    print(f"\nCustom model saved to {output_checkpoint} with {len(custom_class_names)} custom signs!")
-    return manifest_info
+def score_custom_heads(artifact, embedding):
+    if embedding is None:
+        return []
+    candidates = []
+    for label, head in artifact["heads"].items():
+        score = float(np.clip((np.dot(head["weights"], embedding) + 1.0) / 2.0, 0.0, 1.0))
+        if score >= head["threshold"]:
+            candidates.append({"gloss": label, "score": score})
+    return sorted(candidates, key=lambda candidate: -candidate["score"])[:5]
 
 
 if __name__ == "__main__":
-    train_custom_model()
-
+    store = CustomSignStore()
+    artifact = train_custom_model(
+        store, store.snapshot(), lambda _, progress: print(progress["message"])
+    )
+    if not store.publish(artifact):
+        raise SystemExit("Custom recordings changed during training. Run training again.")

@@ -1,23 +1,48 @@
-from copy import deepcopy
-import json
-from pathlib import Path
-from unittest.mock import patch
 import hashlib
 import io
+import json
 import zipfile
+from unittest.mock import patch
 
 import pytest
 
-from ml.data import build_records, source_kind, cross_groups, audit, download_one, acquire_archives
-from ml.io import write_json, require_space
+from ml.data import acquire_archives, audit, build_records, cross_groups, download_one, source_kind
+from ml.io import require_space, write_json
 
 
 def example():
-    meta = [{"gloss": "second", "instances": [{"video_id": "002", "split": "train", "url": "https://example.org/b.mp4",
-             "frame_start": 1, "frame_end": -1, "signer_id": 0}]},
-            {"gloss": "first", "instances": [{"video_id": "001", "split": "val", "url": "https://example.org/a.mp4",
-             "frame_start": 1, "frame_end": -1, "signer_id": 1}]}]
-    splits = {"001": {"subset": "val", "action": [1, 1, 20]}, "002": {"subset": "train", "action": [0, 1, 20]}}
+    meta = [
+        {
+            "gloss": "second",
+            "instances": [
+                {
+                    "video_id": "002",
+                    "split": "train",
+                    "url": "https://example.org/b.mp4",
+                    "frame_start": 1,
+                    "frame_end": -1,
+                    "signer_id": 0,
+                }
+            ],
+        },
+        {
+            "gloss": "first",
+            "instances": [
+                {
+                    "video_id": "001",
+                    "split": "val",
+                    "url": "https://example.org/a.mp4",
+                    "frame_start": 1,
+                    "frame_end": -1,
+                    "signer_id": 1,
+                }
+            ],
+        },
+    ]
+    splits = {
+        "001": {"subset": "val", "action": [1, 1, 20]},
+        "002": {"subset": "train", "action": [0, 1, 20]},
+    }
     return meta, splits
 
 
@@ -46,17 +71,29 @@ def test_original_and_pretrimmed_detection():
 
 
 def test_signer_zero_is_valid_and_cross_split_duplicates_are_reported():
-    rows = [{"video_id": "a", "split": "train", "signer_id": 0},
-            {"video_id": "b", "split": "test", "signer_id": 0}]
+    rows = [
+        {"video_id": "a", "split": "train", "signer_id": 0},
+        {"video_id": "b", "split": "test", "signer_id": 0},
+    ]
     assert cross_groups(rows, "signer_id")[0]["ids"] == ["a", "b"]
 
 
 def test_audit_accounts_for_missing_corrupt_and_usable(tmp_path, clip):
     root = tmp_path / "dataset"
-    records = [{"video_id": f"00{i}", "label": 0, "gloss": "book", "split": split,
-                "url": "https://example.org/clip.mp4", "frame_start": 1, "frame_end": -1,
-                "annotation_fps": 25, "signer_id": 0}
-               for i, split in enumerate(["train", "val", "test"])]
+    records = [
+        {
+            "video_id": f"00{i}",
+            "label": 0,
+            "gloss": "book",
+            "split": split,
+            "url": "https://example.org/clip.mp4",
+            "frame_start": 1,
+            "frame_end": -1,
+            "annotation_fps": 25,
+            "signer_id": 0,
+        }
+        for i, split in enumerate(["train", "val", "test"])
+    ]
     write_json(root / "metadata/records.json", records)
     write_json(root / "metadata/label_map.json", ["book"])
     write_json(root / "metadata/provenance.json", {})
@@ -83,13 +120,15 @@ def test_disk_floor_prevents_writes(tmp_path):
 
 def test_download_resume_skips_existing_file(tmp_path, clip):
     (tmp_path / "123.avi").write_bytes(clip.read_bytes())
-    with patch("ml.data.urlopen") as network:
+    with patch("ml.datasets.acquisition.urlopen") as network:
         result = download_one({"video_id": "123", "url": "https://example.org/v.mp4"}, tmp_path)
     assert result["status"] == "existing"
     network.assert_not_called()
 
 
-def test_archive_import_validates_mapping_checksum_and_preserves_existing(tmp_path, clip, monkeypatch):
+def test_archive_import_validates_mapping_checksum_and_preserves_existing(
+    tmp_path, clip, monkeypatch
+):
     root = tmp_path / "root"
     row = {"video_id": "001", "label": 0, "gloss": "book", "split": "train"}
     write_json(root / "metadata/records.json", [row])
@@ -97,8 +136,13 @@ def test_archive_import_validates_mapping_checksum_and_preserves_existing(tmp_pa
     with zipfile.ZipFile(stream, "w") as z:
         z.writestr("0/001.mp4", clip.read_bytes())
     content = stream.getvalue()
-    tree = [{"path": "WLASL100/shard_001_005.zip", "size": len(content),
-             "lfs": {"oid": hashlib.sha256(content).hexdigest()}}]
+    tree = [
+        {
+            "path": "WLASL100/shard_001_005.zip",
+            "size": len(content),
+            "lfs": {"oid": hashlib.sha256(content).hexdigest()},
+        }
+    ]
 
     def response(url, **kwargs):
         if url.endswith("folder2label_str.txt"):
@@ -107,7 +151,7 @@ def test_archive_import_validates_mapping_checksum_and_preserves_existing(tmp_pa
             return io.BytesIO(json.dumps(tree).encode())
         return io.BytesIO(content)
 
-    monkeypatch.setattr("ml.data.urlopen", response)
+    monkeypatch.setattr("ml.datasets.acquisition.urlopen", response)
     assert acquire_archives(root)["downloaded"] == 1
     path = root / "processed_archive/001.mp4"
     assert path.read_bytes() == clip.read_bytes()
@@ -123,9 +167,20 @@ def test_archive_import_validates_mapping_checksum_and_preserves_existing(tmp_pa
 
 def test_duplicate_training_copy_is_explicitly_excluded_without_moving_splits(tmp_path, clip):
     root = tmp_path / "dataset"
-    rows = [{"video_id": str(i), "label": 0, "gloss": "book", "split": split,
-             "url": "https://example.org/clip.mp4", "frame_start": 1, "frame_end": -1,
-             "annotation_fps": 25, "signer_id": 0} for i, split in enumerate(["train", "val"])]
+    rows = [
+        {
+            "video_id": str(i),
+            "label": 0,
+            "gloss": "book",
+            "split": split,
+            "url": "https://example.org/clip.mp4",
+            "frame_start": 1,
+            "frame_end": -1,
+            "annotation_fps": 25,
+            "signer_id": 0,
+        }
+        for i, split in enumerate(["train", "val"])
+    ]
     write_json(root / "metadata/records.json", rows)
     write_json(root / "metadata/label_map.json", ["book"])
     write_json(root / "metadata/provenance.json", {})
@@ -138,4 +193,6 @@ def test_duplicate_training_copy_is_explicitly_excluded_without_moving_splits(tm
     assert [r["status"] for r in manifest["samples"]] == ["usable", "usable"]
     assert not manifest["samples"][0]["training_eligible"]
     assert "held-out" in manifest["samples"][0]["training_exclusion_reason"]
-    assert json.loads((tmp_path / "report/training_exclusions.json").read_text())[0]["matching_heldout_ids"] == ["1"]
+    assert json.loads((tmp_path / "report/training_exclusions.json").read_text())[0][
+        "matching_heldout_ids"
+    ] == ["1"]

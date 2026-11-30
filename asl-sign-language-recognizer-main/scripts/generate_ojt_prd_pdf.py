@@ -11,6 +11,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from reportlab.graphics.shapes import Drawing, Line, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import letter
@@ -18,7 +19,6 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.graphics.shapes import Drawing, Line, Rect, String
 from reportlab.platypus import (
     Flowable,
     ListFlowable,
@@ -209,7 +209,11 @@ def _table(data: list[list], col_widths: list[float], styles: dict) -> Table:
             if isinstance(cell, Paragraph):
                 out_row.append(cell)
             else:
-                style = styles["head_cell"] if r_i == 0 else (styles["cell_b"] if c_i == 0 else styles["cell"])
+                style = (
+                    styles["head_cell"]
+                    if r_i == 0
+                    else (styles["cell_b"] if c_i == 0 else styles["cell"])
+                )
                 out_row.append(Paragraph(str(cell), style))
         wrapped.append(out_row)
     t = Table(wrapped, colWidths=col_widths, hAlign="LEFT", repeatRows=1)
@@ -261,7 +265,11 @@ class _ArchDiagram(Flowable):
         start_x = 6
         xs = [start_x + i * (bw + gap) for i in range(len(labels))]
         for x, label in zip(xs, labels):
-            d.add(Rect(x, y, bw, bh, rx=4, ry=4, fillColor=TABLE_HEAD, strokeColor=NAVY, strokeWidth=1))
+            d.add(
+                Rect(
+                    x, y, bw, bh, rx=4, ry=4, fillColor=TABLE_HEAD, strokeColor=NAVY, strokeWidth=1
+                )
+            )
             d.add(
                 String(
                     x + bw / 2,
@@ -407,7 +415,10 @@ def build() -> Path:
             "Custom sign",
             "User records ≥3 clips of a new gloss; system adds class and supports predict on it (few-shot / light fine-tune)",
         ],
-        ["Extensibility", "Changing num_classes 100→200/300 is a config + retrain, not an architecture rewrite"],
+        [
+            "Extensibility",
+            "Changing num_classes 100→200/300 is a config + retrain, not an architecture rewrite",
+        ],
         ["Inference latency", "&lt; 3 s per 2–4 s clip on CPU (16 sampled frames)"],
         ["Authentication", "Basic register/login with JWT; hashed passwords"],
         ["API test coverage", "pytest for /health, /predict, /metrics, /custom-signs (+ auth)"],
@@ -487,7 +498,10 @@ def build() -> Path:
     story.append(Spacer(1, 6))
     arch = [
         ["Layer", "Components"],
-        ["Presentation", "React SPA (Vite) - Login · Webcam Demo · Accuracy Report · Dashboard (Recharts)"],
+        [
+            "Presentation",
+            "React SPA (Vite) - Login · Webcam Demo · Accuracy Report · Dashboard (Recharts)",
+        ],
         ["API", "FastAPI - Auth (JWT) · Predict · Metrics · Health"],
         [
             "Vision / sequence",
@@ -586,7 +600,11 @@ def build() -> Path:
     story.append(_table(f1, [1.3 * inch, 5.3 * inch], styles))
     story.append(Spacer(1, 8))
 
-    story.append(Paragraph("<b>Feature 2 - Custom sign enrollment (product differentiator)</b>", styles["body"]))
+    story.append(
+        Paragraph(
+            "<b>Feature 2 - Custom sign enrollment (product differentiator)</b>", styles["body"]
+        )
+    )
     f_custom = [
         ["Aspect", "Detail"],
         ["Goal", "Feel like a usable product, not only a fixed 100-class demo"],
@@ -643,7 +661,9 @@ def build() -> Path:
         )
     )
 
-    story.append(Paragraph("<b>Feature 4 - Model inferencing &amp; extensible head</b>", styles["body"]))
+    story.append(
+        Paragraph("<b>Feature 4 - Model inferencing &amp; extensible head</b>", styles["body"])
+    )
     story.append(
         _bullets(
             [
@@ -658,7 +678,9 @@ def build() -> Path:
         )
     )
 
-    story.append(Paragraph("<b>Feature 5 - Dashboard, limitations &amp; polish</b>", styles["body"]))
+    story.append(
+        Paragraph("<b>Feature 5 - Dashboard, limitations &amp; polish</b>", styles["body"])
+    )
     story.append(
         _bullets(
             [
@@ -739,7 +761,11 @@ def build() -> Path:
     fusion = [
         ["Stream", "Modality", "Role"],
         ["A - spatial", "RGB frame (MobileNetV2)", "Appearance: hand shape, pose, body context"],
-        ["B - temporal", "Sequence of frame embeddings (LSTM)", "Motion: how the sign unfolds over time"],
+        [
+            "B - temporal",
+            "Sequence of frame embeddings (LSTM)",
+            "Motion: how the sign unfolds over time",
+        ],
     ]
     story.append(_table(fusion, [1.5 * inch, 2.5 * inch, 2.6 * inch], styles))
     story.append(Spacer(1, 6))
@@ -851,7 +877,11 @@ def build() -> Path:
             "Custom-sign enrollment; Limitations / domain-shift page; auth; tests; Grad-CAM; Docker; deploy",
             "15-22 November 2026",
         ],
-        ["Final deliverables", "Public live link + demo video (accept / reject / custom / limitations)", "25 November 2026"],
+        [
+            "Final deliverables",
+            "Public live link + demo video (accept / reject / custom / limitations)",
+            "25 November 2026",
+        ],
         ["External final viva", "Defence, code review, live demo", "15-22 December 2026"],
     ]
     story.append(_table(miles, [1.55 * inch, 3.35 * inch, 1.7 * inch], styles))
@@ -921,7 +951,12 @@ def build() -> Path:
     story.append(_table(risks, [2.1 * inch, 1.3 * inch, 3.2 * inch], styles))
 
     story.append(Spacer(1, 12))
-    story.append(Paragraph("<b>Appendix A - Model limitations &amp; dataset bias (graded narrative)</b>", styles["h2"]))
+    story.append(
+        Paragraph(
+            "<b>Appendix A - Model limitations &amp; dataset bias (graded narrative)</b>",
+            styles["h2"],
+        )
+    )
     story.append(
         Paragraph(
             "The Accuracy Report will include a short academic honesty section, not only leaderboard "

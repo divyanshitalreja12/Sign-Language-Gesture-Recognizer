@@ -1,6 +1,8 @@
 """Disposable feature cache with provenance keys and a hard byte budget."""
+
 import os
 from pathlib import Path
+
 import numpy as np
 
 from .io import fingerprint, require_space
@@ -14,8 +16,16 @@ class FeatureCache:
 
     @staticmethod
     def key(backbone, dataset, preprocessing, video, frames, augmentation_seed):
-        return fingerprint({"backbone": backbone, "dataset": dataset, "preprocessing": preprocessing,
-                            "video": video, "frames": frames, "augmentation_seed": augmentation_seed})
+        return fingerprint(
+            {
+                "backbone": backbone,
+                "dataset": dataset,
+                "preprocessing": preprocessing,
+                "video": video,
+                "frames": frames,
+                "augmentation_seed": augmentation_seed,
+            }
+        )
 
     def get(self, key):
         path = self.root / (key + ".npy")

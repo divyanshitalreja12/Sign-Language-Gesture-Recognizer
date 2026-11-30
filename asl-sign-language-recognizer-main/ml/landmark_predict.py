@@ -1,6 +1,8 @@
 """Inference module for MediaPipe Landmark Classifier."""
-from pathlib import Path
+
 import time
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -18,9 +20,15 @@ from ml.landmarks import (
 class LandmarkPredictor:
     def __init__(self, checkpoint_path="artifacts/landmarks/best_landmark_model.pt", device="auto"):
         self.checkpoint_path = Path(checkpoint_path)
-        self.device = torch.device(
-            "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
-        ) if device == "auto" else torch.device(device)
+        self.device = (
+            torch.device(
+                "mps"
+                if torch.backends.mps.is_available()
+                else ("cuda" if torch.cuda.is_available() else "cpu")
+            )
+            if device == "auto"
+            else torch.device(device)
+        )
         self.model = None
         self.labels = None
         self.num_classes = None
@@ -56,13 +64,27 @@ class LandmarkPredictor:
             in_features=self.in_features,
             num_classes=self.num_classes,
             hidden_dim=hidden_dim,
-            lstm_layers=lstm_layers
+            lstm_layers=lstm_layers,
         )
         self.model.load_state_dict(state_dict)
         self.model.to(self.device)
         self.model.eval()
 
     @torch.no_grad()
+    def embedding(self, sequence):
+        """Represent one sign using the frozen base model's temporal encoder."""
+        if not self.is_available():
+            raise RuntimeError("Landmark model checkpoint not available")
+        if self.model is None or self.checkpoint_path.stat().st_mtime_ns != self._mtime:
+            self._load()
+        if not np.any(np.abs(sequence[:, : 2 * NUM_HAND_LANDMARKS * 3]) > 1e-4):
+            return None
+        landmarks = temporal_resample(sequence, self.target_frames)
+        if self.in_features == ENHANCED_FEATURE_DIM:
+            landmarks = compute_enhanced_features(landmarks)
+        x = torch.from_numpy(landmarks).unsqueeze(0).to(self.device)
+        return F.normalize(self.model.encode(x), dim=1)[0].cpu().numpy()
+
     @torch.no_grad()
     def predict_landmarks(self, landmarks, threshold=0.20):
         if not self.is_available():
@@ -112,8 +134,10 @@ class LandmarkPredictor:
 
         start = time.monotonic()
         target_frames = getattr(self, "target_frames", 45)
-        sequence = extract_inference_landmarks(video_path) if get_landmarks is None else get_landmarks()
-        hand_coordinates = sequence[:, :2 * NUM_HAND_LANDMARKS * 3]
+        sequence = (
+            extract_inference_landmarks(video_path) if get_landmarks is None else get_landmarks()
+        )
+        hand_coordinates = sequence[:, : 2 * NUM_HAND_LANDMARKS * 3]
         top5 = []
         if np.any(np.abs(hand_coordinates) > 1e-4):
             landmarks = temporal_resample(sequence, target_frames)

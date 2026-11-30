@@ -1,12 +1,19 @@
 """MediaPipe Holistic landmark extraction and coordinate normalization."""
-from pathlib import Path
+
 import cv2
 import mediapipe as mp
 import numpy as np
 
-
 NUM_HAND_LANDMARKS = 21
-POSE_INDICES = [0, 11, 12, 13, 14, 15, 16]  # nose, l_shoulder, r_shoulder, l_elbow, r_elbow, l_wrist, r_wrist
+POSE_INDICES = [
+    0,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+]  # nose, l_shoulder, r_shoulder, l_elbow, r_elbow, l_wrist, r_wrist
 NUM_POSE_LANDMARKS = len(POSE_INDICES)  # 7
 TOTAL_LANDMARKS = NUM_HAND_LANDMARKS * 2 + NUM_POSE_LANDMARKS  # 21 + 21 + 7 = 49
 FEATURE_DIM = TOTAL_LANDMARKS * 3  # 147
@@ -26,7 +33,9 @@ def preprocess_for_mediapipe(frame_bgr):
     h, w = frame_bgr.shape[:2]
     if w > 480:
         scale = 480.0 / w
-        frame_bgr = cv2.resize(frame_bgr, (480, max(1, int(h * scale))), interpolation=cv2.INTER_AREA)
+        frame_bgr = cv2.resize(
+            frame_bgr, (480, max(1, int(h * scale))), interpolation=cv2.INTER_AREA
+        )
 
     lab = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2LAB)
     l_channel, a_channel, b_channel = cv2.split(lab)
@@ -38,12 +47,16 @@ def preprocess_for_mediapipe(frame_bgr):
     if mean_lum < 95:
         gamma = max(0.6, min(2.2, np.log(128.0) / (np.log(mean_lum + 1e-5) + 1e-5)))
         inv_gamma = 1.0 / gamma
-        table = np.array([((i / 255.0) ** inv_gamma) * 255 for i in np.arange(0, 256)]).astype("uint8")
+        table = np.array([((i / 255.0) ** inv_gamma) * 255 for i in np.arange(0, 256)]).astype(
+            "uint8"
+        )
         cl = cv2.LUT(cl, table)
     elif mean_lum > 185:
         gamma = 1.3
         inv_gamma = 1.0 / gamma
-        table = np.array([((i / 255.0) ** inv_gamma) * 255 for i in np.arange(0, 256)]).astype("uint8")
+        table = np.array([((i / 255.0) ** inv_gamma) * 255 for i in np.arange(0, 256)]).astype(
+            "uint8"
+        )
         cl = cv2.LUT(cl, table)
 
     merged_lab = cv2.merge((cl, a_channel, b_channel))
@@ -89,7 +102,7 @@ def normalize_landmarks(raw_seq):
     # Index 43 is l_shoulder, 44 is r_shoulder, 42 is nose
     l_sh_idx = NUM_HAND_LANDMARKS * 2 + 1  # 43
     r_sh_idx = NUM_HAND_LANDMARKS * 2 + 2  # 44
-    nose_idx = NUM_HAND_LANDMARKS * 2      # 42
+    nose_idx = NUM_HAND_LANDMARKS * 2  # 42
 
     for t in range(T):
         frame = raw_seq[t].copy()
@@ -125,7 +138,11 @@ def temporal_resample(seq, target_len=45):
     if T == target_len:
         return seq
     if T < 2:
-        return np.repeat(seq, target_len, axis=0) if T == 1 else np.zeros((target_len, D), dtype=np.float32)
+        return (
+            np.repeat(seq, target_len, axis=0)
+            if T == 1
+            else np.zeros((target_len, D), dtype=np.float32)
+        )
 
     indices = np.linspace(0, T - 1, target_len)
     resampled = np.zeros((target_len, D), dtype=np.float32)
@@ -142,6 +159,7 @@ def get_shared_holistic():
     global _WARM_HOLISTIC, _HOLISTIC_LOCK
     if _HOLISTIC_LOCK is None:
         from threading import Lock
+
         _HOLISTIC_LOCK = Lock()
     with _HOLISTIC_LOCK:
         if _WARM_HOLISTIC is None:
@@ -176,7 +194,8 @@ def extract_video_landmark_sequence(video_path, holistic=None, *, max_frames=120
                 if max_side is not None and max(height, width) > max_side:
                     scale = max_side / max(height, width)
                     frame = cv2.resize(
-                        frame, (max(1, round(width * scale)), max(1, round(height * scale))),
+                        frame,
+                        (max(1, round(width * scale)), max(1, round(height * scale))),
                         interpolation=cv2.INTER_AREA,
                     )
                 frames.append(frame)
@@ -286,5 +305,6 @@ def compute_enhanced_features(coords):
 
     finger_features = np.concatenate([finger_dists(lh), finger_dists(rh)], axis=-1)
 
-    return np.concatenate([base, vel_flat, acc_flat, hand_to_nose, hand_local, finger_features], axis=-1).astype(np.float32)
-
+    return np.concatenate(
+        [base, vel_flat, acc_flat, hand_to_nose, hand_local, finger_features], axis=-1
+    ).astype(np.float32)

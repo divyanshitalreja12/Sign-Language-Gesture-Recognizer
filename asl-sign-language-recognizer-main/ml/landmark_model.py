@@ -1,17 +1,19 @@
 """Spatial-Temporal 1D-CNN + BiLSTM + Attention classifier for landmark trajectories."""
+
 import torch
-from torch import nn
 import torch.nn.functional as F
+from torch import nn
 
 
 class TemporalAttention(nn.Module):
     """Learned temporal attention pooling over frame sequence."""
+
     def __init__(self, hidden_dim):
         super().__init__()
         self.attn = nn.Sequential(
             nn.Linear(hidden_dim, hidden_dim // 2),
             nn.Tanh(),
-            nn.Linear(hidden_dim // 2, 1, bias=False)
+            nn.Linear(hidden_dim // 2, 1, bias=False),
         )
 
     def forward(self, x):
@@ -24,6 +26,7 @@ class TemporalAttention(nn.Module):
 
 class ConvTemporalBlock(nn.Module):
     """Residual 1D convolutional block to extract local temporal finger dynamics."""
+
     def __init__(self, channels, kernel_size=3, dropout=0.2):
         super().__init__()
         padding = kernel_size // 2
@@ -47,7 +50,10 @@ class LandmarkClassifier(nn.Module):
     State-of-the-art Spatial-Temporal Landmark Model for ASL.
     Input shape: (Batch, Frames=45, Coordinates=705 or 147)
     """
-    def __init__(self, in_features=705, num_classes=100, hidden_dim=512, lstm_layers=3, dropout=0.3):
+
+    def __init__(
+        self, in_features=705, num_classes=100, hidden_dim=512, lstm_layers=3, dropout=0.3
+    ):
         super().__init__()
         self.in_features = in_features
         self.num_classes = num_classes
@@ -59,7 +65,7 @@ class LandmarkClassifier(nn.Module):
             nn.Linear(in_features, hidden_dim),
             nn.LayerNorm(hidden_dim),
             nn.GELU(),
-            nn.Dropout(dropout)
+            nn.Dropout(dropout),
         )
 
         # 2. Multi-scale 1D Temporal Convolutions (finger dynamics & local motion)
@@ -73,7 +79,7 @@ class LandmarkClassifier(nn.Module):
             num_layers=lstm_layers,
             batch_first=True,
             bidirectional=True,
-            dropout=0.35 if lstm_layers > 1 else 0.0
+            dropout=0.35 if lstm_layers > 1 else 0.0,
         )
 
         # 4. Temporal Attention Pooling
@@ -85,10 +91,10 @@ class LandmarkClassifier(nn.Module):
             nn.LayerNorm(hidden_dim),
             nn.GELU(),
             nn.Dropout(0.4),
-            nn.Linear(hidden_dim, num_classes)
+            nn.Linear(hidden_dim, num_classes),
         )
 
-    def forward(self, x):
+    def encode(self, x):
         # x: (Batch, Time, in_features)
         h = self.input_proj(x)  # (Batch, Time, Hidden)
 
@@ -102,8 +108,8 @@ class LandmarkClassifier(nn.Module):
         lstm_out, _ = self.lstm(h)  # (Batch, Time, Hidden*2)
 
         # Attention pooling
-        pooled, attn_weights = self.attention(lstm_out)  # (Batch, Hidden*2)
+        pooled, _ = self.attention(lstm_out)  # (Batch, Hidden*2)
+        return pooled
 
-        # Classification logits
-        logits = self.classifier(pooled)  # (Batch, num_classes)
-        return logits
+    def forward(self, x):
+        return self.classifier(self.encode(x))

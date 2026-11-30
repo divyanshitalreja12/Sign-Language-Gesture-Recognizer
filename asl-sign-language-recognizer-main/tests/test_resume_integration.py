@@ -1,13 +1,13 @@
 """Exercise the actual training/checkpoint loop with a tiny deterministic test model."""
+
 import importlib
-import numpy as np
-import pytest
+
 import torch
 from torch import nn
 
-from ml.io import write_json, sha256
+from ml.io import sha256, write_json
 
-training = importlib.import_module("ml.train")
+training = importlib.import_module("ml.offline.training")
 
 
 class TinyCNNLSTM(nn.Module):
@@ -39,13 +39,37 @@ def test_interrupted_resume_matches_uninterrupted_training(tmp_path, monkeypatch
     monkeypatch.setattr(training, "choose_device", lambda _: (torch.device("cpu"), "test CPU"))
     dummy = tmp_path / "dummy.bin"
     dummy.write_bytes(b"fixture only; no fabricated research data")
-    rows = [{"video_id": str(i), "label": i // 2, "gloss": str(i // 2), "split": "train",
-             "status": "usable", "path": str(dummy), "sha256": sha256(dummy)} for i in range(10)]
+    rows = [
+        {
+            "video_id": str(i),
+            "label": i // 2,
+            "gloss": str(i // 2),
+            "split": "train",
+            "status": "usable",
+            "path": str(dummy),
+            "sha256": sha256(dummy),
+        }
+        for i in range(10)
+    ]
     manifest = tmp_path / "manifest.json"
-    write_json(manifest, {"labels": [str(i) for i in range(5)], "samples": rows, "fingerprint": "test-only"})
-    config = {"stage": "sanity", "frames": 16, "seed": 17, "epochs": 3, "patience": 10,
-              "batch_size": 2, "effective_batch": 4, "learning_rate": 0.001, "cnn_learning_rate": 0.00001,
-              "weight_decay": 0, "augmentation_views": 0, "device": "cpu"}
+    write_json(
+        manifest,
+        {"labels": [str(i) for i in range(5)], "samples": rows, "fingerprint": "test-only"},
+    )
+    config = {
+        "stage": "sanity",
+        "frames": 16,
+        "seed": 17,
+        "epochs": 3,
+        "patience": 10,
+        "batch_size": 2,
+        "effective_batch": 4,
+        "learning_rate": 0.001,
+        "cnn_learning_rate": 0.00001,
+        "weight_decay": 0,
+        "augmentation_views": 0,
+        "device": "cpu",
+    }
     cfg = tmp_path / "config.json"
     write_json(cfg, config)
     training.train(manifest, cfg, tmp_path / "full")

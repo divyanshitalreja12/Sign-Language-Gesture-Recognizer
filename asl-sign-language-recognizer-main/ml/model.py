@@ -1,7 +1,8 @@
 """EfficientNet-B2 backbone + 3-layer LSTM + frame-level attention classifier."""
+
 import torch
 from torch import nn
-from torchvision.models import efficientnet_b2, EfficientNet_B2_Weights
+from torchvision.models import EfficientNet_B2_Weights, efficientnet_b2
 
 # EfficientNet-B2 produces 1408-dim features (vs MobileNetV2's 1280-dim).
 WEIGHTS = "EfficientNet_B2_Weights.IMAGENET1K_V1"
@@ -35,8 +36,11 @@ class CNNLSTM(nn.Module):
         self.pool = backbone.avgpool  # AdaptiveAvgPool2d → (1, 1) output
 
         self.lstm = nn.LSTM(
-            _CNN_FEATURE_DIM, _LSTM_HIDDEN, num_layers=_LSTM_LAYERS,
-            batch_first=True, dropout=0.3,
+            _CNN_FEATURE_DIM,
+            _LSTM_HIDDEN,
+            num_layers=_LSTM_LAYERS,
+            batch_first=True,
+            dropout=0.3,
         )
         self.attention = FrameAttention(_LSTM_HIDDEN, num_heads=_ATTN_HEADS, dropout=0.1)
         self.dropout = nn.Dropout(0.4)
@@ -80,9 +84,9 @@ class CNNLSTM(nn.Module):
 
     def classify(self, features):
         """LSTM → frame attention → mean-pool → classifier."""
-        lstm_out, _ = self.lstm(features)       # (B, T, H)
-        attended = self.attention(lstm_out)     # (B, T, H) – weighted frames
-        pooled = attended.mean(dim=1)           # (B, H) – temporal mean pool
+        lstm_out, _ = self.lstm(features)  # (B, T, H)
+        attended = self.attention(lstm_out)  # (B, T, H) – weighted frames
+        pooled = attended.mean(dim=1)  # (B, H) – temporal mean pool
         return self.classifier(self.dropout(pooled))
 
     def forward(self, clips):
@@ -95,8 +99,9 @@ def choose_device(request="auto"):
     if torch.backends.mps.is_available():
         try:
             with torch.random.fork_rng(devices=[]):
-                probe = nn.LSTM(_CNN_FEATURE_DIM, _LSTM_HIDDEN, num_layers=_LSTM_LAYERS,
-                                batch_first=True).to("mps")
+                probe = nn.LSTM(
+                    _CNN_FEATURE_DIM, _LSTM_HIDDEN, num_layers=_LSTM_LAYERS, batch_first=True
+                ).to("mps")
                 x = torch.zeros(1, 4, _CNN_FEATURE_DIM, device="mps", requires_grad=True)
                 probe(x)[0].square().mean().backward()
                 torch.mps.synchronize()

@@ -1,13 +1,21 @@
 """Bounded video decoding shared by data auditing, training and prediction."""
+
 import hashlib
 import math
 
 import cv2
 import numpy as np
 
-PREPROCESS = {"version": 2, "size": 224, "resize": "aspect_letterbox",
-              "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225],
-              "flip": False, "reverse": False, "augmentation_version": 2}
+PREPROCESS = {
+    "version": 2,
+    "size": 224,
+    "resize": "aspect_letterbox",
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225],
+    "flip": False,
+    "reverse": False,
+    "augmentation_version": 2,
+}
 
 
 def boundaries(record, kind, fps, count):
@@ -19,8 +27,11 @@ def boundaries(record, kind, fps, count):
     if annotation_fps <= 0:
         raise ValueError("Invalid annotation FPS")
     start = max(0, math.ceil((record["frame_start"] - 1) / annotation_fps * fps - 1e-8))
-    end = count if record["frame_end"] == -1 else min(
-        count, math.ceil(record["frame_end"] / annotation_fps * fps - 1e-8))
+    end = (
+        count
+        if record["frame_end"] == -1
+        else min(count, math.ceil(record["frame_end"] / annotation_fps * fps - 1e-8))
+    )
     if start >= end:
         raise ValueError("Annotated sign interval is outside the video")
     return start, end
@@ -76,11 +87,18 @@ def inspect_video(path, record, kind):
             if i in targets:
                 gray = cv2.cvtColor(cv2.resize(frame, (9, 8)), cv2.COLOR_BGR2GRAY)
                 hashes.append(np.packbits(gray[:, 1:] > gray[:, :-1]).tobytes())
-        return {"fps": fps, "declared_frames": declared, "decoded_sign_frames": decoded,
-                "frame_count_adjustment": declared - verified_count,
-                "width": width, "height": height, "duration_s": decoded / fps,
-                "start_index": start, "end_index_exclusive": end,
-                "content_hash": hashlib.sha256(b"".join(hashes)).hexdigest()}
+        return {
+            "fps": fps,
+            "declared_frames": declared,
+            "decoded_sign_frames": decoded,
+            "frame_count_adjustment": declared - verified_count,
+            "width": width,
+            "height": height,
+            "duration_s": decoded / fps,
+            "start_index": start,
+            "end_index_exclusive": end,
+            "content_hash": hashlib.sha256(b"".join(hashes)).hexdigest(),
+        }
     finally:
         cap.release()
 
@@ -91,20 +109,26 @@ def sample_indices(start, end, frames, rng=None):
     if rng is None or end - start < frames:
         return np.linspace(start, end - 1, frames).round().astype(int)
     edges = np.linspace(start, end, frames + 1)
-    return np.array([rng.integers(int(edges[i]), max(int(edges[i]) + 1, int(edges[i + 1])))
-                     for i in range(frames)])
+    return np.array(
+        [
+            rng.integers(int(edges[i]), max(int(edges[i]) + 1, int(edges[i + 1])))
+            for i in range(frames)
+        ]
+    )
 
 
 def letterbox(frame, size=224, scale=1.0, offset=(0.0, 0.0)):
     h, w = frame.shape[:2]
     ratio = min(size / h, size / w) * scale
     nh, nw = max(1, round(h * ratio)), max(1, round(w * ratio))
-    resized = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_AREA if ratio < 1 else cv2.INTER_LINEAR)
+    resized = cv2.resize(
+        frame, (nw, nh), interpolation=cv2.INTER_AREA if ratio < 1 else cv2.INTER_LINEAR
+    )
     output = np.empty((size, size, 3), dtype=np.float32)
     output[:] = np.array(PREPROCESS["mean"]) * 255
     y = int((size - nh) * (0.5 + offset[1]))
     x = int((size - nw) * (0.5 + offset[0]))
-    output[y:y + nh, x:x + nw] = resized
+    output[y : y + nh, x : x + nw] = resized
     return output
 
 
@@ -146,7 +170,8 @@ def read_clip(path, frames=16, record=None, kind="pretrimmed", seed=None):
                 # Brightness + contrast
                 rgb = np.clip(
                     (rgb.astype(np.float32) - 127.5) * contrast + 127.5 + brightness,
-                    0, 255,
+                    0,
+                    255,
                 )
                 # Horizontal flip
                 if do_flip:
@@ -154,7 +179,9 @@ def read_clip(path, frames=16, record=None, kind="pretrimmed", seed=None):
                 sampled[i] = letterbox(rgb, scale=scale, offset=offset)
 
         array = np.stack([sampled[i] for i in indices]) / 255.0
-        array = (array - np.array(PREPROCESS["mean"], np.float32)) / np.array(PREPROCESS["std"], np.float32)
+        array = (array - np.array(PREPROCESS["mean"], np.float32)) / np.array(
+            PREPROCESS["std"], np.float32
+        )
         return np.ascontiguousarray(array.transpose(0, 3, 1, 2), dtype=np.float32)
     finally:
         cap.release()

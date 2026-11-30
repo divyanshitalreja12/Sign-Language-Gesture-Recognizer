@@ -2,11 +2,12 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from backend.app import app, predictor
+from backend.app import create_app
 from backend.predictor import ModelArtifactError
 
-
+app = create_app()
 client = TestClient(app)
+predictor = app.state.services.predictor
 
 
 def test_public_status_and_vocabulary_are_available():

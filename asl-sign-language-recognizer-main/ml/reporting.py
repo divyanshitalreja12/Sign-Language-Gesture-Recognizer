@@ -1,10 +1,12 @@
 """Standalone research plots and tabular training histories."""
+
 import csv
 from pathlib import Path
 
 
 def training_plots(report, output):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -26,11 +28,17 @@ def training_plots(report, output):
     fig.savefig(output / "learning_curves.png", dpi=160)
     plt.close(fig)
     metrics = report["best_validation"]
-    lines = ["# Training experiment", "", f"Evaluation role: **{role}**.",
-             f"Stage: {report['config']['stage']}; frames: {report['config']['frames']}; seed: {report['config']['seed']}.",
-             f"Best {role.lower()} Top-1: **{metrics['top1']:.2%}**; Top-5: **{metrics['top5']:.2%}**.",
-             f"Training examples: {report['training_samples']}; evaluation examples: {report['validation_samples']}.",
-             f"Dataset fingerprint: `{report['dataset_fingerprint']}`.", "",
-             "![Learning curves](learning_curves.png)", "",
-             "This report contains no official test-set or webcam accuracy."]
+    lines = [
+        "# Training experiment",
+        "",
+        f"Evaluation role: **{role}**.",
+        f"Stage: {report['config']['stage']}; frames: {report['config']['frames']}; seed: {report['config']['seed']}.",
+        f"Best {role.lower()} Top-1: **{metrics['top1']:.2%}**; Top-5: **{metrics['top5']:.2%}**.",
+        f"Training examples: {report['training_samples']}; evaluation examples: {report['validation_samples']}.",
+        f"Dataset fingerprint: `{report['dataset_fingerprint']}`.",
+        "",
+        "![Learning curves](learning_curves.png)",
+        "",
+        "This report contains no official test-set or webcam accuracy.",
+    ]
     (output / "report.md").write_text("\n".join(lines) + "\n")

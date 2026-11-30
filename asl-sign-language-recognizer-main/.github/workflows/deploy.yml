@@ -20,8 +20,28 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  quality:
+    name: Lint and format checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r requirements-quality.txt
+      - run: npm ci --prefix frontend
+      - run: pre-commit run --all-files
+
   release:
     name: Build, test, and release
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:

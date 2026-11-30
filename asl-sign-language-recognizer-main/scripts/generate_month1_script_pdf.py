@@ -53,53 +53,125 @@ def _styles(body: str, bold: str) -> dict[str, ParagraphStyle]:
     base = getSampleStyleSheet()
     s: dict[str, ParagraphStyle] = {}
     s["title"] = ParagraphStyle(
-        "m1_title", parent=base["Title"], fontName=bold, fontSize=20, leading=24,
-        textColor=NAVY, spaceAfter=4, alignment=TA_LEFT,
+        "m1_title",
+        parent=base["Title"],
+        fontName=bold,
+        fontSize=20,
+        leading=24,
+        textColor=NAVY,
+        spaceAfter=4,
+        alignment=TA_LEFT,
     )
     s["subtitle"] = ParagraphStyle(
-        "m1_sub", parent=base["Normal"], fontName=bold, fontSize=14, leading=18,
-        textColor=NAVY, spaceAfter=10,
+        "m1_sub",
+        parent=base["Normal"],
+        fontName=bold,
+        fontSize=14,
+        leading=18,
+        textColor=NAVY,
+        spaceAfter=10,
     )
     s["course"] = ParagraphStyle(
-        "m1_course", parent=base["Normal"], fontName=body, fontSize=10, leading=13,
-        textColor=BODY, spaceAfter=12,
+        "m1_course",
+        parent=base["Normal"],
+        fontName=body,
+        fontSize=10,
+        leading=13,
+        textColor=BODY,
+        spaceAfter=12,
     )
     s["h1"] = ParagraphStyle(
-        "m1_h1", parent=base["Heading1"], fontName=bold, fontSize=13, leading=16,
-        textColor=NAVY, spaceBefore=14, spaceAfter=8,
+        "m1_h1",
+        parent=base["Heading1"],
+        fontName=bold,
+        fontSize=13,
+        leading=16,
+        textColor=NAVY,
+        spaceBefore=14,
+        spaceAfter=8,
     )
     s["h2"] = ParagraphStyle(
-        "m1_h2", parent=base["Heading2"], fontName=bold, fontSize=11, leading=14,
-        textColor=NAVY, spaceBefore=10, spaceAfter=5,
+        "m1_h2",
+        parent=base["Heading2"],
+        fontName=bold,
+        fontSize=11,
+        leading=14,
+        textColor=NAVY,
+        spaceBefore=10,
+        spaceAfter=5,
     )
     s["body"] = ParagraphStyle(
-        "m1_body", parent=base["Normal"], fontName=body, fontSize=9.5, leading=12.5,
-        textColor=BODY, alignment=TA_JUSTIFY, spaceAfter=6,
+        "m1_body",
+        parent=base["Normal"],
+        fontName=body,
+        fontSize=9.5,
+        leading=12.5,
+        textColor=BODY,
+        alignment=TA_JUSTIFY,
+        spaceAfter=6,
     )
     s["bullet"] = ParagraphStyle(
-        "m1_bullet", parent=base["Normal"], fontName=body, fontSize=9.5, leading=12.5,
-        textColor=BODY, leftIndent=8, spaceAfter=2,
+        "m1_bullet",
+        parent=base["Normal"],
+        fontName=body,
+        fontSize=9.5,
+        leading=12.5,
+        textColor=BODY,
+        leftIndent=8,
+        spaceAfter=2,
     )
     s["cell"] = ParagraphStyle(
-        "m1_cell", parent=base["Normal"], fontName=body, fontSize=9, leading=11.5, textColor=BODY,
+        "m1_cell",
+        parent=base["Normal"],
+        fontName=body,
+        fontSize=9,
+        leading=11.5,
+        textColor=BODY,
     )
     s["cell_b"] = ParagraphStyle(
-        "m1_cell_b", parent=base["Normal"], fontName=bold, fontSize=9, leading=11.5, textColor=BODY,
+        "m1_cell_b",
+        parent=base["Normal"],
+        fontName=bold,
+        fontSize=9,
+        leading=11.5,
+        textColor=BODY,
     )
     s["head_cell"] = ParagraphStyle(
-        "m1_head", parent=base["Normal"], fontName=bold, fontSize=9, leading=11.5, textColor=NAVY,
+        "m1_head",
+        parent=base["Normal"],
+        fontName=bold,
+        fontSize=9,
+        leading=11.5,
+        textColor=NAVY,
     )
     s["note"] = ParagraphStyle(
-        "m1_note", parent=base["Normal"], fontName=body, fontSize=8.5, leading=11,
-        textColor=MUTED, spaceAfter=8,
+        "m1_note",
+        parent=base["Normal"],
+        fontName=body,
+        fontSize=8.5,
+        leading=11,
+        textColor=MUTED,
+        spaceAfter=8,
     )
     s["script"] = ParagraphStyle(
-        "m1_script", parent=base["Normal"], fontName=body, fontSize=9.5, leading=13,
-        textColor=BODY, alignment=TA_JUSTIFY, spaceAfter=7,
+        "m1_script",
+        parent=base["Normal"],
+        fontName=body,
+        fontSize=9.5,
+        leading=13,
+        textColor=BODY,
+        alignment=TA_JUSTIFY,
+        spaceAfter=7,
     )
     s["time"] = ParagraphStyle(
-        "m1_time", parent=base["Normal"], fontName=bold, fontSize=10, leading=13,
-        textColor=NAVY, spaceBefore=8, spaceAfter=4,
+        "m1_time",
+        parent=base["Normal"],
+        fontName=bold,
+        fontSize=10,
+        leading=13,
+        textColor=NAVY,
+        spaceBefore=8,
+        spaceAfter=4,
     )
     return s
 
@@ -126,7 +198,8 @@ def _header_footer(canvas, doc) -> None:
     canvas.setFont("PRDBody", 8)
     canvas.setFillColor(MUTED)
     canvas.drawCentredString(
-        page_w / 2, 0.4 * inch,
+        page_w / 2,
+        0.4 * inch,
         f"Polaris School of Technology - Month 1 Viva Pack - Page {doc.page}",
     )
     canvas.restoreState()
@@ -140,7 +213,11 @@ def _table(data: list[list], col_widths: list[float], styles: dict) -> Table:
             if isinstance(cell, Paragraph):
                 out_row.append(cell)
             else:
-                style = styles["head_cell"] if r_i == 0 else (styles["cell_b"] if c_i == 0 else styles["cell"])
+                style = (
+                    styles["head_cell"]
+                    if r_i == 0
+                    else (styles["cell_b"] if c_i == 0 else styles["cell"])
+                )
                 out_row.append(Paragraph(str(cell), style))
         wrapped.append(out_row)
     t = Table(wrapped, colWidths=col_widths, hAlign="LEFT", repeatRows=1)
@@ -219,7 +296,9 @@ def build() -> Path:
     )
 
     # 1 Milestones
-    story.append(Paragraph("1. First-month milestones (what Month 1 actually delivered)", styles["h1"]))
+    story.append(
+        Paragraph("1. First-month milestones (what Month 1 actually delivered)", styles["h1"])
+    )
     story.append(
         Paragraph(
             "OJT Month 1 is design-and-foundation, not a trained 100-class demo. "
