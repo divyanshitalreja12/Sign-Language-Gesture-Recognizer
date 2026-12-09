@@ -1,1 +1,0 @@
-"""SignScope API features."""

@@ -1,7 +1,0 @@
-/* This import order preserves the shared rules and feature overrides. */
-@import "./styles/foundation.css";
-@import "./features/custom-signs/styles.css";
-@import "./styles/responsive.css";
-@import "./shell/styles.css";
-@import "./features/accounts/styles.css";
-@import "./features/learning/styles.css";
